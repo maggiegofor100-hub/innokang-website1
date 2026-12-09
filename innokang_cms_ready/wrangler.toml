@@ -10,7 +10,7 @@ run_worker_first = true
 [[d1_databases]]
 binding = "DB"
 database_name = "innokang-products"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "9541b546-9450-428f-b630-3c526d610b3f"
 migrations_dir = "migrations"
 
 [[r2_buckets]]
