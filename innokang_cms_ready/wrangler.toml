@@ -1,0 +1,21 @@
+name = "innokang-cms"
+main = "src/worker.js"
+compatibility_date = "2026-12-08"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "innokang-products"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "IMAGES"
+bucket_name = "innokang-product-images"
+
+[vars]
+ADMIN_USERNAME = "admin"

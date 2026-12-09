@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS categories (id TEXT PRIMARY KEY, name TEXT NOT NULL UNIQUE, sort_order INTEGER NOT NULL DEFAULT 0, is_active INTEGER NOT NULL DEFAULT 1);
+CREATE TABLE IF NOT EXISTS products (id TEXT PRIMARY KEY, name TEXT NOT NULL, category_id TEXT NOT NULL, subcategory TEXT DEFAULT '', specifications TEXT DEFAULT '', description TEXT DEFAULT '', image_key TEXT DEFAULT '', image_type TEXT DEFAULT '', sort_order INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL, updated_at TEXT NOT NULL, FOREIGN KEY(category_id) REFERENCES categories(id));
+CREATE INDEX IF NOT EXISTS idx_products_category_sort ON products(category_id,sort_order);
+CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL DEFAULT '');
+INSERT OR IGNORE INTO categories(id,name,sort_order,is_active) VALUES ('cat-injection','INJECTION & PUNCTURES',1,1),('cat-surgical','SURGICAL BLADE & SUTURES',2,1),('cat-gastro','GASTROENTEROLOGY SERIES',3,1),('cat-circumcision','CIRCUMCISIONS',4,1),('cat-cleaning','MEDICAL CLEANING',5,1),('cat-others','OTHERS',6,1);
+INSERT OR IGNORE INTO settings(key,value) VALUES ('phone','+86 187 2477 1925'),('whatsapp','8618724771925'),('email','sales@innokang.com');

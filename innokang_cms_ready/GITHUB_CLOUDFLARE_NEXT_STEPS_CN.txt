@@ -1,0 +1,10 @@
+INNOKANG 网站代码整理包
+
+项目结构：
+- public/index.html：网站前台
+- public/admin.html：中文可视化管理后台
+- src/worker.js：Cloudflare Worker API、登录、图片服务
+- migrations/0001_initial.sql：D1 数据库初始化
+- wrangler.toml：Cloudflare 部署配置
+
+注意：目前 GitHub 仓库只有 README，尚未上传这些代码。此项目也尚未连接 Cloudflare D1/R2 或部署。不要直接绑定生产域名。先上传项目文件到 GitHub，再按步骤创建测试环境资源、设置 ADMIN_PASSWORD 和 SESSION_SECRET，测试通过后再切换正式域名。
