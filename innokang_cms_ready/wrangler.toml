@@ -1,4 +1,4 @@
-name = "innokang-cms"
+name = "innokang-website1"
 main = "src/worker.js"
 compatibility_date = "2026-12-08"
 
@@ -13,9 +13,9 @@ database_name = "innokang-products"
 database_id = "9541b546-9450-428f-b630-3c526d610b3f"
 migrations_dir = "migrations"
 
-[[r2_buckets]]
-binding = "IMAGES"
-bucket_name = "innokang-product-images"
 
 [vars]
 ADMIN_USERNAME = "admin"
+GITHUB_OWNER = "maggiegofor100-hub"
+GITHUB_REPO = "innokang-website1"
+GITHUB_BRANCH = "main"
