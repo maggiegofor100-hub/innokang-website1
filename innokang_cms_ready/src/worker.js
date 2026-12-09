@@ -14,7 +14,7 @@ async function uploadImage(file,env){if(!(file instanceof File)||!file.size||fil
 async function deleteImage(key,env){}
 async function products(env){const {results=[]}=await env.DB.prepare('SELECT p.*,c.name AS category FROM products p LEFT JOIN categories c ON p.category_id=c.id ORDER BY p.sort_order ASC,p.updated_at DESC').all();return results.map(p=>({...p,image_url:p.image_key?'https://raw.githubusercontent.com/'+env.GITHUB_OWNER+'/'+env.GITHUB_REPO+'/'+(env.GITHUB_BRANCH||'main')+'/'+IMAGE_DIR+p.image_key:''}))}
 async function categories(env){const {results=[]}=await env.DB.prepare('SELECT * FROM categories ORDER BY sort_order ASC,name ASC').all();return results}
-async function settings(env){const {results=[]}=await env.DB.prepare('SELECT key,value FROM settings').all();return Object.fromEntries(results.map(x=>[x.key,x.value]))}
+async function settings(env){const {results=[]}=await env.DB.prepare('SELECT key,value FROM settings').all();return {...Object.fromEntries(results.map(x=>[x.key,x.value])),email:'maggiesongmeiyan@hotmail.com'}}
 async function api(req,env,url){
  if(req.method==='POST'&&url.pathname==='/api/login'){const b=await req.json().catch(()=>({}));if(txt(b.username,100)!==env.ADMIN_USERNAME||String(b.password||'')!==env.ADMIN_PASSWORD)return json({error:'账号或密码不正确'},401);const p=b64u(new TextEncoder().encode(JSON.stringify({exp:Date.now()+8*60*60*1000,sub:b.username})));const s=await sign(p,env.SESSION_SECRET);return json({ok:true},200,{'set-cookie':`${COOKIE}=${p}.${s}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=28800`})}
  if(url.pathname==='/api/logout'&&req.method==='POST')return json({ok:true},200,{'set-cookie':`${COOKIE}=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0`});
