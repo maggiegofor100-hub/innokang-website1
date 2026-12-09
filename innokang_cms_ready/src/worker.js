@@ -1,5 +1,6 @@
 const COOKIE='innokang_admin';
-const MAX_IMAGE=8*1024*1024;
+const MAX_IMAGE=900*1024;
+const IMAGE_DIR='innokang_cms_ready/public/uploads/';
 const DEFAULT_CATEGORIES=['INJECTION & PUNCTURES','SURGICAL BLADE & SUTURES','GASTROENTEROLOGY SERIES','CIRCUMCISIONS','MEDICAL CLEANING','OTHERS'];
 const json=(data,status=200,headers={})=>new Response(JSON.stringify(data),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store',...headers}});
 const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -8,16 +9,16 @@ async function sign(v,secret){const k=await crypto.subtle.importKey('raw',new Te
 async function tokenValid(req,env){const raw=req.headers.get('Cookie')||'';const m=raw.match(new RegExp('(?:^|;\\s*)'+COOKIE+'=([^;]+)'));if(!m)return false;const [p,s]=m[1].split('.');if(!p||!s)return false;try{const expected=await sign(p,env.SESSION_SECRET);if(expected!==s)return false;const d=JSON.parse(new TextDecoder().decode(fromB64u(p)));return d.exp>Date.now()}catch{return false}}
 const txt=(v,n=5000)=>String(v??'').trim().slice(0,n);
 const allowed={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'};
-async function uploadImage(file,env){if(!(file instanceof File)||!file.size||file.size>MAX_IMAGE||!allowed[file.type])throw Error('图片必须为 JPG、PNG、WEBP 或 GIF，且不超过 8MB');const key=crypto.randomUUID()+'.'+allowed[file.type];await env.IMAGES.put(key,file.stream(),{httpMetadata:{contentType:file.type}});return {key,type:file.type}}
-async function deleteImage(key,env){if(key)await env.IMAGES.delete(key)}
-async function products(env){const {results=[]}=await env.DB.prepare('SELECT p.*,c.name AS category FROM products p LEFT JOIN categories c ON p.category_id=c.id ORDER BY p.sort_order ASC,p.updated_at DESC').all();return results.map(p=>({...p,image_url:p.image_key?'/media/'+encodeURIComponent(p.image_key):''}))}
+async function githubRequest(env,path,options={}){if(!env.GITHUB_TOKEN)throw Error('尚未配置 GitHub 图片存储令牌（GITHUB_TOKEN）');const r=await fetch('https://api.github.com/repos/'+env.GITHUB_OWNER+'/'+env.GITHUB_REPO+'/contents/'+path,{...options,headers:{'Authorization':'Bearer '+env.GITHUB_TOKEN,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','content-type':'application/json',...(options.headers||{})}});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error('GitHub 图片存储失败：'+(data.message||r.status));return data}
+async function uploadImage(file,env){if(!(file instanceof File)||!file.size||file.size>MAX_IMAGE||!allowed[file.type])throw Error('图片必须为 JPG、PNG、WEBP 或 GIF，且不超过 900KB');const key=crypto.randomUUID()+'.'+allowed[file.type];const bytes=new Uint8Array(await file.arrayBuffer());let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));const content=btoa(binary);await githubRequest(env,IMAGE_DIR+key,{method:'PUT',body:JSON.stringify({message:'Upload product image '+key,content,branch:env.GITHUB_BRANCH||'main'})});return {key,type:file.type}}
+async function deleteImage(key,env){}
+async function products(env){const {results=[]}=await env.DB.prepare('SELECT p.*,c.name AS category FROM products p LEFT JOIN categories c ON p.category_id=c.id ORDER BY p.sort_order ASC,p.updated_at DESC').all();return results.map(p=>({...p,image_url:p.image_key?'https://raw.githubusercontent.com/'+env.GITHUB_OWNER+'/'+env.GITHUB_REPO+'/'+(env.GITHUB_BRANCH||'main')+'/'+IMAGE_DIR+p.image_key:''}))}
 async function categories(env){const {results=[]}=await env.DB.prepare('SELECT * FROM categories ORDER BY sort_order ASC,name ASC').all();return results}
 async function settings(env){const {results=[]}=await env.DB.prepare('SELECT key,value FROM settings').all();return Object.fromEntries(results.map(x=>[x.key,x.value]))}
 async function api(req,env,url){
  if(req.method==='POST'&&url.pathname==='/api/login'){const b=await req.json().catch(()=>({}));if(txt(b.username,100)!==env.ADMIN_USERNAME||String(b.password||'')!==env.ADMIN_PASSWORD)return json({error:'账号或密码不正确'},401);const p=b64u(new TextEncoder().encode(JSON.stringify({exp:Date.now()+8*60*60*1000,sub:b.username})));const s=await sign(p,env.SESSION_SECRET);return json({ok:true},200,{'set-cookie':`${COOKIE}=${p}.${s}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=28800`})}
  if(url.pathname==='/api/logout'&&req.method==='POST')return json({ok:true},200,{'set-cookie':`${COOKIE}=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0`});
  if(url.pathname==='/api/public'&&req.method==='GET'){const [ps,cs,ss]=await Promise.all([products(env),categories(env),settings(env)]);return json({products:ps,categories:cs,settings:ss})}
- if(url.pathname.startsWith('/media/')&&req.method==='GET'){const key=decodeURIComponent(url.pathname.slice(7));if(!/^[a-f0-9-]+\.(jpg|jpeg|png|webp|gif)$/i.test(key))return new Response('Not found',{status:404});const o=await env.IMAGES.get(key);if(!o)return new Response('Not found',{status:404});return new Response(o.body,{headers:{'content-type':o.httpMetadata?.contentType||'application/octet-stream','cache-control':'public, max-age=3600','x-content-type-options':'nosniff'}})}
  if(!await tokenValid(req,env))return json({error:'请先登录'},401);
  if(url.pathname==='/api/products'&&req.method==='GET')return json(await products(env));
  if(url.pathname==='/api/categories'&&req.method==='GET')return json(await categories(env));
@@ -31,4 +32,4 @@ async function api(req,env,url){
  if(url.pathname==='/api/settings'&&req.method==='PUT'){const b=await req.json();const keys=['phone','whatsapp','email'];for(const k of keys){const v=txt(b[k],200);await env.DB.prepare('INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value').bind(k,v).run()}return json({ok:true})}
  return json({error:'Not found'},404)
 }
-export default {async fetch(req,env){const url=new URL(req.url);if(url.pathname.startsWith('/api/')||url.pathname.startsWith('/media/')){try{return await api(req,env,url)}catch(e){return json({error:'服务器处理失败，请检查 D1/R2 绑定及数据库迁移',detail:env.ENVIRONMENT==='development'?String(e):undefined},500)}}if(url.pathname==='/admin'||url.pathname==='/admin/')return env.ASSETS.fetch(new Request(new URL('/admin.html',url),req));return env.ASSETS.fetch(req)}};
+export default {async fetch(req,env){const url=new URL(req.url);if(url.pathname.startsWith('/api/')||url.pathname.startsWith('/media/')){try{return await api(req,env,url)}catch(e){return json({error:'服务器处理失败，请检查 D1 数据库、迁移及 GitHub 图片存储配置',detail:env.ENVIRONMENT==='development'?String(e):undefined},500)}}if(url.pathname==='/admin'||url.pathname==='/admin/')return env.ASSETS.fetch(new Request(new URL('/admin.html',url),req));return env.ASSETS.fetch(req)}};
