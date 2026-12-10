@@ -1,0 +1,8 @@
+ALTER TABLE products ADD COLUMN name_zh TEXT NOT NULL DEFAULT '';
+ALTER TABLE products ADD COLUMN name_es TEXT NOT NULL DEFAULT '';
+ALTER TABLE products ADD COLUMN subcategory_zh TEXT NOT NULL DEFAULT '';
+ALTER TABLE products ADD COLUMN subcategory_es TEXT NOT NULL DEFAULT '';
+ALTER TABLE products ADD COLUMN specifications_zh TEXT NOT NULL DEFAULT '';
+ALTER TABLE products ADD COLUMN specifications_es TEXT NOT NULL DEFAULT '';
+ALTER TABLE products ADD COLUMN description_zh TEXT NOT NULL DEFAULT '';
+ALTER TABLE products ADD COLUMN description_es TEXT NOT NULL DEFAULT '';
