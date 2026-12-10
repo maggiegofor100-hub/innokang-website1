@@ -104,6 +104,24 @@ Object.assign(D.es,{
 "Contact INNOKANG to discuss available blade types, product specifications, packaging options and your sourcing requirements.":"Póngase en contacto con INNOKANG para hablar sobre los tipos de hojas disponibles, las especificaciones, las opciones de embalaje y sus requisitos de compra."
 });
 
+
+Object.assign(D.zh,{
+"INNOKANG | Medical Products & Surgical Supplies":"INNOKANG｜医疗产品与外科用品",
+"Products | INNOKANG Medical Supplies":"产品中心｜INNOKANG 医疗用品",
+"Product Details | INNOKANG":"产品详情｜INNOKANG",
+"INNOKANG Product Information":"INNOKANG 产品信息",
+"No. 10":"10 号刀片","No. 11":"11 号刀片","No. 12":"12 号刀片","No. 15":"15 号刀片","No. 20–24":"20–24 号刀片",
+"Blade number and profile:":"刀片编号与形状：","Handle compatibility:":"刀柄兼容性：","Sterility and packaging:":"无菌状态与包装：","Documentation:":"文件资料：","Supply requirements:":"供货要求：","← Back to Blog":"← 返回博客"
+});
+Object.assign(D.es,{
+"INNOKANG | Medical Products & Surgical Supplies":"INNOKANG | Productos médicos y suministros quirúrgicos",
+"Products | INNOKANG Medical Supplies":"Productos | Suministros médicos INNOKANG",
+"Product Details | INNOKANG":"Detalles del producto | INNOKANG",
+"INNOKANG Product Information":"Información de productos INNOKANG",
+"No. 10":"Hoja n.º 10","No. 11":"Hoja n.º 11","No. 12":"Hoja n.º 12","No. 15":"Hoja n.º 15","No. 20–24":"Hojas n.º 20–24",
+"Blade number and profile:":"Número y perfil de la hoja:","Handle compatibility:":"Compatibilidad del mango:","Sterility and packaging:":"Esterilidad y embalaje:","Documentation:":"Documentación:","Supply requirements:":"Requisitos de suministro:","← Back to Blog":"← Volver al blog"
+});
+
 let lang=localStorage.getItem('innokang_lang')||'en';
 const clean=s=>(s||'').replace(/\s+/g,' ').trim();
 function tr(s){return (D[lang]&&D[lang][clean(s)])||s}
