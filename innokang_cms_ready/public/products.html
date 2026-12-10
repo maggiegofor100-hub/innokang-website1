@@ -1,29 +1,102 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Products | INNOKANG Medical Supplies</title><meta name="description" content="Explore INNOKANG medical product categories and product specifications."><link rel="stylesheet" href="/assets/site-pages.css"><style>.filters{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px}.filter-group{display:flex;flex-direction:column;align-items:flex-start;gap:5px}.filter-child{margin-left:14px;font-size:.88em;border-style:dashed}.filter-child:before{content:"↳ ";}</style></head><body><header class="site-header"><div class="wrap site-nav"><a class="brand" href="/">INNO<span>KANG</span></a><nav class="site-links"><a href="/">Home</a><a href="/products.html">Products</a><a href="/about.html">About Us</a><a href="/blog.html">Blog</a><a href="/contact.html">Contact</a></nav><a class="nav-cta" href="/contact.html">Get a Quote</a></div></header><main><section class="page-hero"><div class="wrap"><div class="breadcrumbs"><a href="/">Home</a> / Products</div><div class="eyebrow">INNOKANG Product Portfolio</div><h1>Medical Products &amp; Surgical Supplies</h1><p>Browse product categories and explore available product information. Contact us for specifications and quotations.</p></div></section><section class="section"><div class="wrap"><div class="section-head"><div class="kicker">Product Catalogue</div><h2>Explore Our Products</h2><p>Product information is managed by the INNOKANG team and updated through our website management system.</p></div><div id="filters" class="filters"></div><div id="catalogue" class="grid"><div class="empty">Loading product catalogue…</div></div></div></section><section class="cta"><div class="wrap"><h2>Can't Find the Product You Need?</h2><p>Send us your product list or sourcing requirements.</p><a class="btn" href="/contact.html">Contact INNOKANG</a></div></section></main><footer class="site-footer"><div class="wrap"><div class="foot-grid"><div><div class="footbrand">INNO<span>KANG</span></div><p>Medical products and sourcing solutions for global healthcare buyers.</p></div><div><h4>Quick Links</h4><div class="footlinks"><a href="/">Home</a><a href="/about.html">About Us</a><a href="/blog.html">Blog</a></div></div><div><h4>Products</h4><div class="footlinks"><a href="/products.html">All Products</a></div></div><div><h4>Contact</h4><div class="footlinks"><a href="mailto:maggiesongmeiyan@hotmail.com">maggiesongmeiyan@hotmail.com</a><a href="https://wa.me/8618724771925">WhatsApp: +86 187 2477 1925</a></div></div></div><div class="copyright">© 2026 INNOKANG. All rights reserved.</div></div></footer><script>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Products | INNOKANG Medical Supplies</title>
+<meta name="description" content="Explore INNOKANG medical product categories, surgical supplies and product information.">
+<link rel="stylesheet" href="/assets/site-pages.css">
+<style>
+:root{--cat-shadow:0 14px 36px rgba(18,48,74,.09)}
+.catalogue-intro{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:28px}
+.catalogue-intro .section-head{margin:0;text-align:left}
+.category-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.category-card{position:relative;display:flex;flex-direction:column;min-height:310px;overflow:hidden;border:1px solid #e2ebef;border-radius:16px;background:#fff;cursor:pointer;text-align:left;padding:0;transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.category-card:hover,.category-card.active{transform:translateY(-5px);box-shadow:var(--cat-shadow);border-color:#83cbd2}
+.category-visual{height:158px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:linear-gradient(135deg,#e8f5f6,#dcebf1)}
+.category-visual:before,.category-visual:after{content:"";position:absolute;border:1px solid rgba(8,126,155,.18);border-radius:50%;width:190px;height:190px}
+.category-visual:after{width:130px;height:130px}
+.category-visual img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;padding:0;background:transparent;opacity:.88}
+.category-number{position:absolute;left:18px;top:14px;z-index:2;font-size:12px;letter-spacing:2px;font-weight:800;color:#087e9b}
+.category-mark{position:relative;z-index:1;color:#12304a;font-size:38px;font-weight:800;letter-spacing:2px;opacity:.78}
+.category-copy{padding:19px 20px 18px;display:flex;flex-direction:column;flex:1}
+.category-copy h3{margin:0 0 8px;font-size:16px;line-height:1.35;color:#12304a;letter-spacing:.25px}
+.category-copy p{margin:0 0 14px;color:#627789;font-size:13px;line-height:1.55;min-height:40px}
+.category-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto}
+.category-count{font-size:11px;color:#718696;font-weight:700;letter-spacing:.4px}
+.category-action{font-size:12px;color:#087e9b;font-weight:800;letter-spacing:.5px}
+.category-subcats{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 13px}
+.category-subcats span{font-size:10px;letter-spacing:.4px;color:#087e9b;background:#e7f6f7;border-radius:20px;padding:5px 8px;font-weight:800}
+.catalogue-results{padding-top:54px;scroll-margin-top:90px}
+.results-top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px;padding-bottom:15px;border-bottom:1px solid #e2ebef}
+.results-top h2{margin:0;color:#12304a;font-size:25px}
+.results-top p{margin:3px 0 0;color:#718696;font-size:12px}
+.reset-filter{border:1px solid #d9e6eb;border-radius:22px;background:#fff;color:#087e9b;padding:8px 13px;font-size:12px;font-weight:700;cursor:pointer}
+.product-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.product-card{display:block;border:1px solid #e2ebef;border-radius:13px;overflow:hidden;background:#fff;transition:.2s}
+.product-card:hover{transform:translateY(-3px);box-shadow:var(--cat-shadow)}
+.product-card img{display:block;width:100%;height:205px;object-fit:contain;background:#f7fafb;padding:12px}
+.product-card-body{padding:17px}
+.product-card h3{margin:9px 0 6px;color:#12304a;font-size:16px;line-height:1.4}
+.product-card p{margin:5px 0;color:#627789;font-size:12px;white-space:pre-wrap}
+.product-card .product-spec{color:#087e9b;font-weight:700}
+.catalogue-note{margin-top:26px;padding:20px 22px;border-radius:12px;background:#f2f8fa;color:#627789;font-size:13px}
+@media(max-width:850px){.category-grid,.product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.category-grid,.product-grid{grid-template-columns:1fr}.category-card{min-height:0}.category-visual{height:170px}.catalogue-intro,.results-top{align-items:flex-start;flex-direction:column}.catalogue-results{padding-top:40px}}
+</style>
+</head>
+<body>
+<header class="site-header"><div class="wrap site-nav"><a class="brand" href="/">INNO<span>KANG</span></a><nav class="site-links"><a href="/">Home</a><a href="/products.html" aria-current="page">Products</a><a href="/about.html">About Us</a><a href="/blog.html">Blog</a><a href="/contact.html">Contact</a></nav><a class="nav-cta" href="/contact.html">Get a Quote</a></div></header>
+<main>
+<section class="page-hero"><div class="wrap"><div class="breadcrumbs"><a href="/">Home</a> / Products</div><div class="eyebrow">INNOKANG Product Portfolio</div><h1>Medical Products &amp; Surgical Supplies</h1><p>Explore our product range by category. Select a category to view available products, details and specifications.</p></div></section>
+<section class="section"><div class="wrap">
+<div class="catalogue-intro"><div class="section-head"><div class="kicker">Product Catalogue</div><h2>Explore Our Categories</h2><p>Six focused product categories for healthcare professionals and global distributors.</p></div></div>
+<div id="category-grid" class="category-grid"><div class="empty">Loading product categories…</div></div>
+<div class="catalogue-results" id="catalogue-results">
+<div class="results-top"><div><h2 id="results-title">All Products</h2><p id="results-subtitle">Browse products across our catalogue.</p></div><button id="reset-filter" class="reset-filter" type="button">VIEW ALL PRODUCTS</button></div>
+<div id="catalogue" class="product-grid"><div class="empty">Loading product catalogue…</div></div>
+<div class="catalogue-note">Looking for a specific medical product? Contact the INNOKANG team for product specifications, availability and quotations.</div>
+</div>
+</div></section>
+<section class="cta"><div class="wrap"><h2>Can't Find the Product You Need?</h2><p>Send us your product list or sourcing requirements.</p><a class="btn" href="/contact.html">Contact INNOKANG</a></div></section>
+</main>
+<footer class="site-footer"><div class="wrap"><div class="foot-grid"><div><div class="footbrand">INNO<span>KANG</span></div><p>Medical products and sourcing solutions for global healthcare buyers.</p></div><div><h4>Quick Links</h4><div class="footlinks"><a href="/">Home</a><a href="/about.html">About Us</a><a href="/blog.html">Blog</a></div></div><div><h4>Products</h4><div class="footlinks"><a href="/products.html">All Products</a></div></div><div><h4>Contact</h4><div class="footlinks"><a href="mailto:maggiesongmeiyan@hotmail.com">maggiesongmeiyan@hotmail.com</a><a href="https://wa.me/8618724771925">WhatsApp: +86 187 2477 1925</a></div></div></div><div class="copyright">© 2026 INNOKANG. All rights reserved.</div></div></footer>
+<script>
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let all=[],selected='all',selectedSubcategory='';
-const root=document.getElementById('catalogue'),filters=document.getElementById('filters');
-function productText(p,k){return window.INNOKANG_PRODUCT_FIELD?window.INNOKANG_PRODUCT_FIELD(p,k):(p[k]||'')}function trText(s){return window.INNOKANG_TR?window.INNOKANG_TR(s):s}
-function render(){
- const shown=selected==='all'?all:all.filter(p=>p.category_id===selected&&(!selectedSubcategory||String(p.subcategory||'').toUpperCase().includes(selectedSubcategory)));
- root.innerHTML=shown.length?shown.map(p=>'<a class="card" href="/product.html?id='+encodeURIComponent(p.id)+'"><img loading="lazy" src="'+esc(p.image_url||'')+'" alt="'+esc(p.name)+'"><div class="card-body"><span class="pill">'+esc(trText(p.category||'Medical Products'))+'</span><h3>'+esc(productText(p,'name'))+'</h3>'+(productText(p,'subcategory')?'<p>'+esc(productText(p,'subcategory'))+'</p>':'')+(productText(p,'specifications')?'<p class="spec">'+esc(productText(p,'specifications'))+'</p>':'')+'<p>View product details →</p></div></a>').join(''):'<div class="empty">No products are currently listed in this category. Please contact us for more information.</div>';
+const trText=s=>window.INNOKANG_TR?window.INNOKANG_TR(s):s;
+const productText=(p,k)=>window.INNOKANG_PRODUCT_FIELD?window.INNOKANG_PRODUCT_FIELD(p,k):(p[k]||'');
+const categoryInfo=[
+{id:'cat-injection',title:'INJECTION & PUNCTURES',desc:'Injection devices, puncture products and related medical accessories.',mark:'INJ',fallback:'01'},
+{id:'cat-surgical',title:'SURGICAL BLADE & SUTURES',desc:'Precision surgical blades, sutures and essential surgical supplies.',mark:'SUR',fallback:'02'},
+{id:'cat-gastro',title:'GASTROENTEROLOGY SERIES',desc:'Endoscopic and gastrointestinal devices, accessories and procedure kits.',mark:'GAS',fallback:'03'},
+{id:'cat-circumcision',title:'CIRCUMCISIONS',desc:'Circumcision devices, kits and associated medical products.',mark:'MED',fallback:'04'},
+{id:'cat-cleaning',title:'MEDICAL CLEANING',desc:'Medical cleaning products and related healthcare supplies.',mark:'CLN',fallback:'05'},
+{id:'cat-others',title:'OTHERS',desc:'Additional medical products to support your sourcing requirements.',mark:'+',fallback:'06'}
+];
+let all=[],categories=[],selected='all',selectedSubcategory='';
+const categoryGrid=document.getElementById('category-grid'),root=document.getElementById('catalogue');
+const resultsTitle=document.getElementById('results-title'),resultsSubtitle=document.getElementById('results-subtitle');
+function categoryProducts(id){return all.filter(p=>p.category_id===id)}
+function selectCategory(id,sub=''){
+ selected=id;selectedSubcategory=sub;renderCategories();renderProducts();
+ document.getElementById('catalogue-results').scrollIntoView({behavior:'smooth',block:'start'});
 }
-function renderFilters(cats){
- const params=new URLSearchParams(location.search),wanted=params.get('category');
- if(wanted)selected=wanted;
- filters.innerHTML='';
- const allBtn=document.createElement('button');allBtn.className='filter'+(selected==='all'?' active':'');allBtn.textContent='All Products';
- allBtn.onclick=()=>{selected='all';selectedSubcategory='';renderFilters(cats);render()};filters.append(allBtn);
- cats.filter(c=>c.is_active!==0).forEach(c=>{
-  const group=document.createElement('div');group.className='filter-group';
-  const parent=document.createElement('button');parent.className='filter'+(selected===c.id&&!selectedSubcategory?' active':'');parent.textContent=trText(c.id==='cat-injection'?'INJECTION':c.name);
-  parent.onclick=()=>{selected=c.id;selectedSubcategory='';renderFilters(cats);render()};group.append(parent);
-  if(c.id==='cat-injection'){
-   const child=document.createElement('button');child.className='filter filter-child'+(selected===c.id&&selectedSubcategory==='INJECTION PEN'?' active':'');child.textContent=trText('INJECTION PEN');
-   child.setAttribute('aria-label','Show INJECTION PEN products under INJECTION');
-   child.onclick=()=>{selected=c.id;selectedSubcategory='INJECTION PEN';renderFilters(cats);render()};group.append(child);
-  }
-  filters.append(group);
- });
+function renderCategories(){
+ const active=categories.filter(c=>c.is_active!==0);
+ const list=categoryInfo.map((info,i)=>{const c=active.find(x=>x.id===info.id);if(!c)return null;const items=categoryProducts(c.id);const image=items.find(p=>p.image_url)?.image_url||'';const subs=[...new Set(items.map(p=>String(p.subcategory||'').trim()).filter(Boolean))];if(c.id==='cat-injection'&&!subs.some(s=>s.toUpperCase()==='INJECTION PEN'))subs.unshift('INJECTION PEN');return {c,info,image,subs,count:items.length};}).filter(Boolean);
+ categoryGrid.innerHTML=list.map(({c,info,image,subs,count},i)=>'<button type="button" class="category-card'+(selected===c.id?' active':'')+'" data-category="'+esc(c.id)+'"><div class="category-visual"><span class="category-number">'+String(i+1).padStart(2,'0')+'</span>'+(image?'<img loading="lazy" src="'+esc(image)+'" alt="">':'')+'<span class="category-mark">'+esc(info.mark)+'</span></div><div class="category-copy"><h3>'+esc(trText(info.title))+'</h3><p>'+esc(trText(info.desc))+'</p>'+(subs.length?'<div class="category-subcats">'+subs.slice(0,3).map(s=>'<span>'+esc(trText(s))+'</span>').join('')+'</div>':'')+'<div class="category-meta"><span class="category-count">'+count+' '+(count===1?'PRODUCT':'PRODUCTS')+'</span><span class="category-action">EXPLORE CATEGORY →</span></div></div></button>').join('');
+ categoryGrid.querySelectorAll('[data-category]').forEach(btn=>btn.addEventListener('click',()=>selectCategory(btn.dataset.category)));
 }
-fetch('/api/public',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>{all=d.products||[];renderFilters(d.categories||[]);render()}).catch(()=>{root.innerHTML='<div class="empty">The product catalogue is temporarily unavailable. Please contact INNOKANG directly.</div>'});
-</script><script src="/assets/language.js"></script></body></html>
+function renderProducts(){
+ let shown=selected==='all'?all:categoryProducts(selected);
+ if(selectedSubcategory)shown=shown.filter(p=>String(p.subcategory||'').toUpperCase().includes(selectedSubcategory.toUpperCase()));
+ const active=categories.find(c=>c.id===selected);
+ const info=categoryInfo.find(c=>c.id===selected);
+ resultsTitle.textContent=selected==='all'?trText('All Products'):trText(info?.title||active?.name||'Products');
+ resultsSubtitle.textContent=selected==='all'?trText('Browse products across our catalogue.'):shown.length+' '+trText('products in this category');
+ root.innerHTML=shown.length?shown.map(p=>'<a class="product-card" href="/product.html?id='+encodeURIComponent(p.id)+'"><img loading="lazy" src="'+esc(p.image_url||'')+'" alt="'+esc(p.name||'Medical product')+'"><div class="product-card-body"><span class="pill">'+esc(trText(p.category||active?.name||'Medical Products'))+'</span><h3>'+esc(productText(p,'name'))+'</h3>'+(productText(p,'subcategory')?'<p>'+esc(trText(productText(p,'subcategory')))+'</p>':'')+(productText(p,'specifications')?'<p class="product-spec">'+esc(productText(p,'specifications'))+'</p>':'')+'<p>'+esc(trText('View product details'))+' →</p></div></a>').join(''):'<div class="empty">No products are currently listed in this category. Please contact us for more information.</div>';
+}
+document.getElementById('reset-filter').addEventListener('click',()=>{selected='all';selectedSubcategory='';renderCategories();renderProducts();});
+fetch('/api/public',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Catalogue unavailable');return r.json()}).then(d=>{all=d.products||[];categories=d.categories||[];const requested=new URLSearchParams(location.search).get('category');selected=requested&&categories.some(c=>c.id===requested)?requested:'all';renderCategories();renderProducts();}).catch(()=>{categoryGrid.innerHTML='<div class="empty">Product categories are temporarily unavailable. Please try again later.</div>';root.innerHTML='<div class="empty">The product catalogue is temporarily unavailable. Please contact INNOKANG directly.</div>';});
+</script>
+<script src="/assets/language.js"></script>
+</body></html>
