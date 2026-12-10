@@ -73,9 +73,52 @@ footer{background:#0d263b;color:#d4e1e8;padding:48px 0 22px}.footgrid{display:gr
 .language-options button{display:block;width:100%;text-align:left;border:0;background:#fff;color:#183247;padding:10px;border-radius:6px;cursor:pointer;font-size:13px}
 .language-options button:hover{background:#eef7f8;color:#087e9b}
 @media(max-width:800px){.language-picker{margin-left:auto}}
+
+/* Products mega-menu: desktop hover/focus and mobile tap */
+.products-nav-item{position:relative;display:flex;align-items:center}
+.products-nav-top{display:flex;align-items:center;gap:4px}
+.products-nav-top>a{color:inherit}
+.products-toggle{border:0;background:transparent;color:inherit;font:inherit;font-size:17px;line-height:1;padding:5px 3px;cursor:pointer}
+.products-dropdown{display:none;position:absolute;top:calc(100% + 20px);left:50%;transform:translateX(-42%);width:min(690px,calc(100vw - 36px));padding:20px;background:#fff;border:1px solid #dce8ed;border-radius:13px;box-shadow:0 18px 48px rgba(13,38,59,.18);z-index:80;color:#183247}
+.products-dropdown:before{content:"";position:absolute;left:0;right:0;top:-22px;height:22px}
+.products-nav-item:hover .products-dropdown,.products-nav-item:focus-within .products-dropdown,.products-nav-item.is-open .products-dropdown{display:block}
+.products-dropdown-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 2px 13px;margin-bottom:12px;border-bottom:1px solid #e5edf1;font-size:11px;letter-spacing:1.5px;font-weight:800;color:#087e9b}
+.products-dropdown-heading a{font-size:10px;letter-spacing:.5px;color:#087e9b}
+.products-dropdown-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.product-menu-card{display:flex;flex-direction:column;gap:5px;padding:12px;border-radius:8px;border:1px solid transparent;transition:background .18s,border-color .18s}
+.product-menu-card:hover,.product-menu-card:focus{background:#f1f8fa;border-color:#d6e9ed}
+.product-menu-card strong{font-size:12px;line-height:1.35;color:#12304a;letter-spacing:.2px}
+.product-menu-card span{font-size:11px;line-height:1.45;color:#718696}
+.product-menu-card em{font-style:normal;font-size:10px;font-weight:800;color:#087e9b;letter-spacing:.3px}
+@media(max-width:700px){
+ .products-nav-item{display:block;flex:0 0 auto}
+ .products-dropdown{position:fixed;top:auto;left:4%;right:4%;transform:none;width:92%;max-height:65vh;overflow:auto;margin-top:10px;padding:14px}
+ .products-dropdown-grid{grid-template-columns:1fr}
+ .products-nav-item:hover .products-dropdown{display:none}
+ .products-nav-item.is-open .products-dropdown,.products-nav-item:focus-within .products-dropdown{display:block}
+ .products-dropdown:before{display:none}
+}
+
 </style></head>
 <body>
-<header><div class="wrap nav"><a class="brand" href="/">INNO<span>KANG</span></a><nav><a href="/">Home</a><a href="/products.html">Products</a><a href="/about.html">About Us</a><a href="/blog.html">Blog</a><a href="/contact.html">Contact</a></nav><a class="navbtn" href="/contact.html">Get a Quote</a></div></header>
+<header class="site-header"><div class="wrap site-nav"><a class="brand" href="/">INNO<span>KANG</span></a><nav class="site-links" aria-label="Main navigation">
+<a href="/">Home</a>
+<div class="products-nav-item">
+  <div class="products-nav-top"><a href="/products.html">Products</a><button class="products-toggle" type="button" aria-label="Show product categories" aria-expanded="false">⌄</button></div>
+  <div class="products-dropdown" aria-label="Product categories">
+    <div class="products-dropdown-heading"><span>PRODUCT PORTFOLIO</span><a href="/products.html">VIEW ALL PRODUCTS →</a></div>
+    <div class="products-dropdown-grid">
+      <a class="product-menu-card" href="/products.html?category=cat-injection"><strong>INJECTION &amp; PUNCTURES</strong><span>Injection devices, puncture products and related accessories.</span><em>INJECTION PEN ↗</em></a>
+      <a class="product-menu-card" href="/products.html?category=cat-surgical"><strong>SURGICAL BLADE &amp; SUTURES</strong><span>Precision blades, sutures and essential surgical supplies.</span></a>
+      <a class="product-menu-card" href="/products.html?category=cat-gastro"><strong>GASTROENTEROLOGY SERIES</strong><span>Endoscopic and gastrointestinal devices and accessories.</span></a>
+      <a class="product-menu-card" href="/products.html?category=cat-circumcision"><strong>CIRCUMCISIONS</strong><span>Circumcision devices, kits and associated products.</span></a>
+      <a class="product-menu-card" href="/products.html?category=cat-cleaning"><strong>MEDICAL CLEANING</strong><span>Medical cleaning products and healthcare supplies.</span></a>
+      <a class="product-menu-card" href="/products.html?category=cat-others"><strong>OTHERS</strong><span>Additional products for your sourcing requirements.</span></a>
+    </div>
+  </div>
+</div>
+<a href="/about.html">About Us</a><a href="/blog.html">Blog</a><a href="/contact.html">Contact</a>
+</nav><a class="nav-cta" href="/contact.html">Get a Quote</a></div></header>
 <main>
 <div class="hero" id="home"><div class="wrap hero-content"><div class="eyebrow">Medical Products · Global Supply</div><h1>Reliable Medical Supplies for Better Healthcare</h1><p>INNOKANG supports healthcare distributors and professional buyers with medical products and surgical supplies.</p><a class="btn" href="#products">Explore Products</a><a class="btn secondary" href="#contact">Contact Our Team</a></div></div>
 <div class="trust"><div class="wrap trustrow"><div><strong>Product Portfolio</strong><span>Multiple medical categories</span></div><div><strong>Global Business</strong><span>Serving international buyers</span></div><div><strong>Buyer Support</strong><span>Responsive inquiry service</span></div></div></div>
@@ -219,4 +262,21 @@ document.getElementById('cms-modal-close')?.addEventListener('click',()=>documen
 document.getElementById('cms-product-modal')?.addEventListener('click',e=>{if(e.target.id==='cms-product-modal')e.currentTarget.classList.remove('open')});
 </script>
 
-<script src="/assets/language.js"></script></body></html>
+<script src="/assets/language.js"></script><script>
+(function(){
+ document.querySelectorAll('.products-toggle').forEach(function(btn){
+   btn.addEventListener('click',function(e){
+     e.preventDefault();e.stopPropagation();
+     var item=btn.closest('.products-nav-item');
+     var open=item.classList.toggle('is-open');
+     btn.setAttribute('aria-expanded',open?'true':'false');
+   });
+ });
+ document.addEventListener('click',function(e){
+   document.querySelectorAll('.products-nav-item.is-open').forEach(function(item){
+     if(!item.contains(e.target)){item.classList.remove('is-open');var b=item.querySelector('.products-toggle');if(b)b.setAttribute('aria-expanded','false');}
+   });
+ });
+})();
+</script>
+</body></html>
