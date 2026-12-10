@@ -25,4 +25,4 @@ function renderFilters(cats){
  });
 }
 fetch('/api/public',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>{all=d.products||[];renderFilters(d.categories||[]);render()}).catch(()=>{root.innerHTML='<div class="empty">The product catalogue is temporarily unavailable. Please contact INNOKANG directly.</div>'});
-</script></body></html>
+</script><script src="/assets/language.js"></script></body></html>
