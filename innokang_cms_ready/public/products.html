@@ -2,9 +2,10 @@
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let all=[],selected='all',selectedSubcategory='';
 const root=document.getElementById('catalogue'),filters=document.getElementById('filters');
+function productText(p,k){return window.INNOKANG_PRODUCT_FIELD?window.INNOKANG_PRODUCT_FIELD(p,k):(p[k]||'')}function trText(s){return window.INNOKANG_TR?window.INNOKANG_TR(s):s}
 function render(){
  const shown=selected==='all'?all:all.filter(p=>p.category_id===selected&&(!selectedSubcategory||String(p.subcategory||'').toUpperCase().includes(selectedSubcategory)));
- root.innerHTML=shown.length?shown.map(p=>'<a class="card" href="/product.html?id='+encodeURIComponent(p.id)+'"><img loading="lazy" src="'+esc(p.image_url||'')+'" alt="'+esc(p.name)+'"><div class="card-body"><span class="pill">'+esc(p.category||'Medical Products')+'</span><h3>'+esc(p.name)+'</h3>'+(p.subcategory?'<p>'+esc(p.subcategory)+'</p>':'')+(p.specifications?'<p class="spec">'+esc(p.specifications)+'</p>':'')+'<p>View product details →</p></div></a>').join(''):'<div class="empty">No products are currently listed in this category. Please contact us for more information.</div>';
+ root.innerHTML=shown.length?shown.map(p=>'<a class="card" href="/product.html?id='+encodeURIComponent(p.id)+'"><img loading="lazy" src="'+esc(p.image_url||'')+'" alt="'+esc(p.name)+'"><div class="card-body"><span class="pill">'+esc(trText(p.category||'Medical Products'))+'</span><h3>'+esc(productText(p,'name'))+'</h3>'+(productText(p,'subcategory')?'<p>'+esc(productText(p,'subcategory'))+'</p>':'')+(productText(p,'specifications')?'<p class="spec">'+esc(productText(p,'specifications'))+'</p>':'')+'<p>View product details →</p></div></a>').join(''):'<div class="empty">No products are currently listed in this category. Please contact us for more information.</div>';
 }
 function renderFilters(cats){
  const params=new URLSearchParams(location.search),wanted=params.get('category');
@@ -14,10 +15,10 @@ function renderFilters(cats){
  allBtn.onclick=()=>{selected='all';selectedSubcategory='';renderFilters(cats);render()};filters.append(allBtn);
  cats.filter(c=>c.is_active!==0).forEach(c=>{
   const group=document.createElement('div');group.className='filter-group';
-  const parent=document.createElement('button');parent.className='filter'+(selected===c.id&&!selectedSubcategory?' active':'');parent.textContent=c.id==='cat-injection'?'INJECTION':c.name;
+  const parent=document.createElement('button');parent.className='filter'+(selected===c.id&&!selectedSubcategory?' active':'');parent.textContent=trText(c.id==='cat-injection'?'INJECTION':c.name);
   parent.onclick=()=>{selected=c.id;selectedSubcategory='';renderFilters(cats);render()};group.append(parent);
   if(c.id==='cat-injection'){
-   const child=document.createElement('button');child.className='filter filter-child'+(selected===c.id&&selectedSubcategory==='INJECTION PEN'?' active':'');child.textContent='INJECTION PEN';
+   const child=document.createElement('button');child.className='filter filter-child'+(selected===c.id&&selectedSubcategory==='INJECTION PEN'?' active':'');child.textContent=trText('INJECTION PEN');
    child.setAttribute('aria-label','Show INJECTION PEN products under INJECTION');
    child.onclick=()=>{selected=c.id;selectedSubcategory='INJECTION PEN';renderFilters(cats);render()};group.append(child);
   }
