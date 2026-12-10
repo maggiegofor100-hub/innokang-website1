@@ -10,7 +10,7 @@
 .catalogue-intro{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:28px}
 .catalogue-intro .section-head{margin:0;text-align:left}
 .category-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
-.category-card{position:relative;display:flex;flex-direction:column;min-height:310px;overflow:hidden;border:1px solid #e2ebef;border-radius:16px;background:#fff;cursor:pointer;text-align:left;padding:0;transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.category-card{position:relative;display:flex;flex-direction:column;min-height:310px;overflow:hidden;border:1px solid #e2ebef;border-radius:16px;background:#fff;text-align:left;padding:0;transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
 .category-card:hover,.category-card.active{transform:translateY(-5px);box-shadow:var(--cat-shadow);border-color:#83cbd2}
 .category-visual{height:158px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:linear-gradient(135deg,#e8f5f6,#dcebf1)}
 .category-visual:before,.category-visual:after{content:"";position:absolute;border:1px solid rgba(8,126,155,.18);border-radius:50%;width:190px;height:190px}
@@ -18,14 +18,14 @@
 .category-visual img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;padding:0;background:transparent;opacity:.88}
 .category-number{position:absolute;left:18px;top:14px;z-index:2;font-size:12px;letter-spacing:2px;font-weight:800;color:#087e9b}
 .category-mark{position:relative;z-index:1;color:#12304a;font-size:38px;font-weight:800;letter-spacing:2px;opacity:.78}
-.category-copy{padding:19px 20px 18px;display:flex;flex-direction:column;flex:1}
+.category-select{display:block;width:100%;border:0;background:transparent;text-align:left;padding:0;cursor:pointer}.category-copy{padding:19px 20px 18px;display:flex;flex-direction:column;flex:1}
 .category-copy h3{margin:0 0 8px;font-size:16px;line-height:1.35;color:#12304a;letter-spacing:.25px}
 .category-copy p{margin:0 0 14px;color:#627789;font-size:13px;line-height:1.55;min-height:40px}
 .category-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto}
 .category-count{font-size:11px;color:#718696;font-weight:700;letter-spacing:.4px}
 .category-action{font-size:12px;color:#087e9b;font-weight:800;letter-spacing:.5px}
 .category-subcats{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 13px}
-.category-subcats span{font-size:10px;letter-spacing:.4px;color:#087e9b;background:#e7f6f7;border-radius:20px;padding:5px 8px;font-weight:800}
+.subcategory-btn{font-size:10px;letter-spacing:.35px;color:#087e9b;background:#e7f6f7;border:1px solid transparent;border-radius:20px;padding:6px 9px;font-weight:800;cursor:pointer}.subcategory-btn:hover,.subcategory-btn.active{background:#087e9b;color:#fff}.category-subcats .more-subcats{font-size:10px;color:#718696;padding:5px 2px}
 .catalogue-results{padding-top:54px;scroll-margin-top:90px}
 .results-top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px;padding-bottom:15px;border-bottom:1px solid #e2ebef}
 .results-top h2{margin:0;color:#12304a;font-size:25px}
@@ -83,16 +83,17 @@ function selectCategory(id,sub=''){
 function renderCategories(){
  const active=categories.filter(c=>c.is_active!==0);
  const list=categoryInfo.map((info,i)=>{const c=active.find(x=>x.id===info.id);if(!c)return null;const items=categoryProducts(c.id);const image=items.find(p=>p.image_url)?.image_url||'';const subs=[...new Set(items.map(p=>String(p.subcategory||'').trim()).filter(Boolean))];if(c.id==='cat-injection'&&!subs.some(s=>s.toUpperCase()==='INJECTION PEN'))subs.unshift('INJECTION PEN');return {c,info,image,subs,count:items.length};}).filter(Boolean);
- categoryGrid.innerHTML=list.map(({c,info,image,subs,count},i)=>'<button type="button" class="category-card'+(selected===c.id?' active':'')+'" data-category="'+esc(c.id)+'"><div class="category-visual"><span class="category-number">'+String(i+1).padStart(2,'0')+'</span>'+(image?'<img loading="lazy" src="'+esc(image)+'" alt="">':'')+'<span class="category-mark">'+esc(info.mark)+'</span></div><div class="category-copy"><h3>'+esc(trText(info.title))+'</h3><p>'+esc(trText(info.desc))+'</p>'+(subs.length?'<div class="category-subcats">'+subs.slice(0,3).map(s=>'<span>'+esc(trText(s))+'</span>').join('')+'</div>':'')+'<div class="category-meta"><span class="category-count">'+count+' '+(count===1?'PRODUCT':'PRODUCTS')+'</span><span class="category-action">EXPLORE CATEGORY →</span></div></div></button>').join('');
- categoryGrid.querySelectorAll('[data-category]').forEach(btn=>btn.addEventListener('click',()=>selectCategory(btn.dataset.category)));
+ categoryGrid.innerHTML=list.map(({c,info,image,subs,count},i)=>'<article class="category-card'+(selected===c.id?' active':'')+'"><button type="button" class="category-select" data-category="'+esc(c.id)+'"><div class="category-visual"><span class="category-number">'+String(i+1).padStart(2,'0')+'</span>'+(image?'<img loading="lazy" src="'+esc(image)+'" alt="">':'')+'<span class="category-mark">'+esc(info.mark)+'</span></div><div class="category-copy"><h3>'+esc(trText(info.title))+'</h3><p>'+esc(trText(info.desc))+'</p><div class="category-meta"><span class="category-count">'+count+' '+(count===1?'PRODUCT':'PRODUCTS')+'</span><span class="category-action">VIEW PRODUCTS →</span></div></div></button>'+(subs.length?'<div class="category-subcats" aria-label="Subcategories">'+subs.map(sub=>'<button type="button" class="subcategory-btn'+(selected===c.id&&selectedSubcategory===sub?' active':'')+'" data-category="'+esc(c.id)+'" data-subcategory="'+esc(sub)+'">'+esc(trText(sub))+'</button>').join('')+'</div>':'')+'</article>').join('');
+ categoryGrid.querySelectorAll('.category-select').forEach(btn=>btn.addEventListener('click',()=>selectCategory(btn.dataset.category)));
+ categoryGrid.querySelectorAll('.subcategory-btn').forEach(btn=>btn.addEventListener('click',()=>selectCategory(btn.dataset.category,btn.dataset.subcategory)));
 }
 function renderProducts(){
  let shown=selected==='all'?all:categoryProducts(selected);
  if(selectedSubcategory)shown=shown.filter(p=>String(p.subcategory||'').toUpperCase().includes(selectedSubcategory.toUpperCase()));
  const active=categories.find(c=>c.id===selected);
  const info=categoryInfo.find(c=>c.id===selected);
- resultsTitle.textContent=selected==='all'?trText('All Products'):trText(info?.title||active?.name||'Products');
- resultsSubtitle.textContent=selected==='all'?trText('Browse products across our catalogue.'):shown.length+' '+trText('products in this category');
+ resultsTitle.textContent=selected==='all'?trText('All Products'):trText(info?.title||active?.name||'Products')+(selectedSubcategory?' / '+trText(selectedSubcategory):'');
+ resultsSubtitle.textContent=selected==='all'?trText('Browse products across our catalogue.'):shown.length+' '+trText(selectedSubcategory?'products in this subcategory':'products in this category');
  root.innerHTML=shown.length?shown.map(p=>'<a class="product-card" href="/product.html?id='+encodeURIComponent(p.id)+'"><img loading="lazy" src="'+esc(p.image_url||'')+'" alt="'+esc(p.name||'Medical product')+'"><div class="product-card-body"><span class="pill">'+esc(trText(p.category||active?.name||'Medical Products'))+'</span><h3>'+esc(productText(p,'name'))+'</h3>'+(productText(p,'subcategory')?'<p>'+esc(trText(productText(p,'subcategory')))+'</p>':'')+(productText(p,'specifications')?'<p class="product-spec">'+esc(productText(p,'specifications'))+'</p>':'')+'<p>'+esc(trText('View product details'))+' →</p></div></a>').join(''):'<div class="empty">No products are currently listed in this category. Please contact us for more information.</div>';
 }
 document.getElementById('reset-filter').addEventListener('click',()=>{selected='all';selectedSubcategory='';renderCategories();renderProducts();});
