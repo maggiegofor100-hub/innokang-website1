@@ -30,6 +30,6 @@
  .products-dropdown{position:fixed;top:auto;left:4%;right:4%;transform:none;width:92%;max-height:65vh;overflow:auto;margin-top:10px;padding:14px}
  .products-dropdown-grid{grid-template-columns:1fr}
  .products-nav-item:hover .products-dropdown{display:none}
- .products-nav-item.is-open .products-dropdown,.products-nav-item:focus-within .products-dropdown{display:block}
+ .products-nav-item.is-open .products-dropdown{display:block}.products-nav-item:focus-within:not(.is-open) .products-dropdown{display:none}
  .products-dropdown:before{display:none}
 }
