@@ -45,7 +45,24 @@
 </style>
 </head>
 <body>
-<header class="site-header"><div class="wrap site-nav"><a class="brand" href="/">INNO<span>KANG</span></a><nav class="site-links"><a href="/">Home</a><a href="/products.html" aria-current="page">Products</a><a href="/about.html">About Us</a><a href="/blog.html">Blog</a><a href="/contact.html">Contact</a></nav><a class="nav-cta" href="/contact.html">Get a Quote</a></div></header>
+<header class="site-header"><div class="wrap site-nav"><a class="brand" href="/">INNO<span>KANG</span></a><nav class="site-links" aria-label="Main navigation">
+<a href="/">Home</a>
+<div class="products-nav-item">
+  <div class="products-nav-top"><a href="/products.html">Products</a><button class="products-toggle" type="button" aria-label="Show product categories" aria-expanded="false">⌄</button></div>
+  <div class="products-dropdown" aria-label="Product categories">
+    <div class="products-dropdown-heading"><span>PRODUCT PORTFOLIO</span><a href="/products.html">VIEW ALL PRODUCTS →</a></div>
+    <div class="products-dropdown-grid">
+      <a class="product-menu-card" href="/products.html?category=cat-injection"><strong>INJECTION &amp; PUNCTURES</strong><span>Injection devices, puncture products and related accessories.</span><em>INJECTION PEN ↗</em></a>
+      <a class="product-menu-card" href="/products.html?category=cat-surgical"><strong>SURGICAL BLADE &amp; SUTURES</strong><span>Precision blades, sutures and essential surgical supplies.</span></a>
+      <a class="product-menu-card" href="/products.html?category=cat-gastro"><strong>GASTROENTEROLOGY SERIES</strong><span>Endoscopic and gastrointestinal devices and accessories.</span></a>
+      <a class="product-menu-card" href="/products.html?category=cat-circumcision"><strong>CIRCUMCISIONS</strong><span>Circumcision devices, kits and associated products.</span></a>
+      <a class="product-menu-card" href="/products.html?category=cat-cleaning"><strong>MEDICAL CLEANING</strong><span>Medical cleaning products and healthcare supplies.</span></a>
+      <a class="product-menu-card" href="/products.html?category=cat-others"><strong>OTHERS</strong><span>Additional products for your sourcing requirements.</span></a>
+    </div>
+  </div>
+</div>
+<a href="/about.html">About Us</a><a href="/blog.html">Blog</a><a href="/contact.html">Contact</a>
+</nav><a class="nav-cta" href="/contact.html">Get a Quote</a></div></header>
 <main>
 <section class="page-hero"><div class="wrap"><div class="breadcrumbs"><a href="/">Home</a> / Products</div><div class="eyebrow">INNOKANG Product Portfolio</div><h1>Medical Products &amp; Surgical Supplies</h1><p>Explore our product range by category. Select a category to view available products, details and specifications.</p></div></section>
 <section class="section"><div class="wrap">
@@ -100,4 +117,21 @@ document.getElementById('reset-filter').addEventListener('click',()=>{selected='
 fetch('/api/public',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Catalogue unavailable');return r.json()}).then(d=>{all=d.products||[];categories=d.categories||[];const requested=new URLSearchParams(location.search).get('category');selected=requested&&categories.some(c=>c.id===requested)?requested:'all';renderCategories();renderProducts();}).catch(()=>{categoryGrid.innerHTML='<div class="empty">Product categories are temporarily unavailable. Please try again later.</div>';root.innerHTML='<div class="empty">The product catalogue is temporarily unavailable. Please contact INNOKANG directly.</div>';});
 </script>
 <script src="/assets/language.js"></script>
+<script>
+(function(){
+ document.querySelectorAll('.products-toggle').forEach(function(btn){
+   btn.addEventListener('click',function(e){
+     e.preventDefault();e.stopPropagation();
+     var item=btn.closest('.products-nav-item');
+     var open=item.classList.toggle('is-open');
+     btn.setAttribute('aria-expanded',open?'true':'false');
+   });
+ });
+ document.addEventListener('click',function(e){
+   document.querySelectorAll('.products-nav-item.is-open').forEach(function(item){
+     if(!item.contains(e.target)){item.classList.remove('is-open');var b=item.querySelector('.products-toggle');if(b)b.setAttribute('aria-expanded','false');}
+   });
+ });
+})();
+</script>
 </body></html>
