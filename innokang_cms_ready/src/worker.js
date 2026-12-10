@@ -32,7 +32,81 @@ async function api(req,env,url){
  if(url.pathname==='/api/settings'&&req.method==='PUT'){const b=await req.json();const keys=['phone','whatsapp','email'];for(const k of keys){const v=txt(b[k],200);await env.DB.prepare('INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value').bind(k,v).run()}return json({ok:true})}
  return json({error:'Not found'},404)
 }
-const PRODUCT_MENU="<a href=\"/\">Home</a>\n<div class=\"products-nav-item\">\n  <div class=\"products-nav-top\"><a href=\"/products.html\">Products</a><button class=\"products-toggle\" type=\"button\" aria-label=\"Show product categories\" aria-expanded=\"false\">⌄</button></div>\n  <div class=\"products-dropdown\" aria-label=\"Product categories\">\n    <div class=\"products-dropdown-heading\"><span>PRODUCT PORTFOLIO</span><a href=\"/products.html\">VIEW ALL PRODUCTS →</a></div>\n    <div class=\"products-dropdown-grid\">\n      <a class=\"product-menu-card\" href=\"/products.html?category=cat-injection\"><strong>INJECTION &amp; PUNCTURES</strong><span>Injection devices, puncture products and related accessories.</span><em>INJECTION PEN ↗</em></a>\n      <a class=\"product-menu-card\" href=\"/products.html?category=cat-surgical\"><strong>SURGICAL BLADE &amp; SUTURES</strong><span>Precision blades, sutures and essential surgical supplies.</span></a>\n      <a class=\"product-menu-card\" href=\"/products.html?category=cat-gastro\"><strong>GASTROENTEROLOGY SERIES</strong><span>Endoscopic and gastrointestinal devices and accessories.</span></a>\n      <a class=\"product-menu-card\" href=\"/products.html?category=cat-circumcision\"><strong>CIRCUMCISIONS</strong><span>Circumcision devices, kits and associated products.</span></a>\n      <a class=\"product-menu-card\" href=\"/products.html?category=cat-cleaning\"><strong>MEDICAL CLEANING</strong><span>Medical cleaning products and healthcare supplies.</span></a>\n      <a class=\"product-menu-card\" href=\"/products.html?category=cat-others\"><strong>OTHERS</strong><span>Additional products for your sourcing requirements.</span></a>\n    </div>\n  </div>\n</div>\n<a href=\"/about.html\">About Us</a><a href=\"/blog.html\">Blog</a><a href=\"/contact.html\">Contact</a>";
-const PRODUCT_MENU_CSS="nav.site-links{display:flex;align-items:center;gap:25px;font-size:14px;color:#38546a}\nnav.site-links>a:hover,.products-nav-top>a:hover{color:#087e9b}\n.products-nav-item{position:relative;display:flex;align-items:center}\n.products-nav-top{display:flex;align-items:center;gap:4px}\n.products-nav-top>a{color:inherit}\n.products-toggle{border:0;background:transparent;color:inherit;font:inherit;font-size:17px;line-height:1;padding:5px 3px;cursor:pointer}\n.products-dropdown{display:none;position:absolute;top:calc(100% + 20px);left:50%;transform:translateX(-42%);width:min(690px,calc(100vw - 36px));padding:20px;background:#fff;border:1px solid #dce8ed;border-radius:13px;box-shadow:0 18px 48px rgba(13,38,59,.18);z-index:100;color:#183247}\n.products-dropdown:before{content:\"\";position:absolute;left:0;right:0;top:-22px;height:22px}\n.products-nav-item:hover .products-dropdown,.products-nav-item:focus-within .products-dropdown,.products-nav-item.is-open .products-dropdown{display:block}\n.products-dropdown-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 2px 13px;margin-bottom:12px;border-bottom:1px solid #e5edf1;font-size:11px;letter-spacing:1.5px;font-weight:800;color:#087e9b}\n.products-dropdown-heading a{font-size:10px;letter-spacing:.5px;color:#087e9b}\n.products-dropdown-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}\n.product-menu-card{display:flex;flex-direction:column;gap:5px;padding:12px;border-radius:8px;border:1px solid transparent;transition:background .18s,border-color .18s}\n.product-menu-card:hover,.product-menu-card:focus{background:#f1f8fa;border-color:#d6e9ed}\n.product-menu-card strong{font-size:12px;line-height:1.35;color:#12304a;letter-spacing:.2px}\n.product-menu-card span{font-size:11px;line-height:1.45;color:#718696}\n.product-menu-card em{font-style:normal;font-size:10px;font-weight:800;color:#087e9b;letter-spacing:.3px}\n@media(max-width:700px){\n header .nav{height:auto;min-height:68px;flex-wrap:wrap;padding:12px 0}\n header .nav nav.site-links{order:3;width:100%;flex-wrap:wrap;gap:15px 20px;padding:8px 0}\n header .nav .navbtn{padding:9px 12px}\n .products-nav-item{display:block;flex:0 0 auto}\n .products-dropdown{position:fixed;top:125px;left:4%;right:4%;transform:none;width:92%;max-height:65vh;overflow:auto;margin-top:0;padding:14px}\n .products-dropdown-grid{grid-template-columns:1fr}\n .products-nav-item:hover .products-dropdown{display:none}\n .products-nav-item.is-open .products-dropdown{display:block}.products-nav-item:focus-within:not(.is-open) .products-dropdown{display:none}\n .products-dropdown:before{display:none}\n}";
+const PRODUCT_MENU=`<a href="/">Home</a>
+<div class="products-nav-item">
+  <div class="products-nav-top"><a href="/products.html">Products</a><button class="products-toggle" type="button" aria-label="Show product categories" aria-expanded="false">⌄</button></div>
+  <div class="products-dropdown" aria-label="Product categories">
+    <div class="products-dropdown-heading"><div><span>INNOKANG PRODUCT PORTFOLIO</span><small>Medical products for professional healthcare partners</small></div><a href="/products.html">EXPLORE ALL PRODUCTS <b>↗</b></a></div>
+    <div class="products-dropdown-grid">
+      <a class="product-menu-card" href="/products.html?category=cat-injection">
+        <img src="https://images.unsplash.com/photo-1603398938378-e54eab446?auto=format&amp;fit=crop&amp;w=600&amp;q=80" alt="Injection and puncture medical products" loading="lazy"/>
+        <div class="product-menu-copy"><small>01 / INJECTION</small><strong>INJECTION &amp; PUNCTURES</strong><span>Injection devices, puncture products and related accessories.</span><em>INJECTION PEN INCLUDED <b>↗</b></em></div>
+      </a>
+      <a class="product-menu-card" href="/products.html?category=cat-surgical">
+        <img src="https://images.unsplash.com/photo-1584982751601-97dcc096659c?auto=format&amp;fit=crop&amp;w=600&amp;q=80" alt="Surgical blades and sutures" loading="lazy"/>
+        <div class="product-menu-copy"><small>02 / SURGICAL</small><strong>SURGICAL BLADE &amp; SUTURES</strong><span>Precision blades, sutures and essential surgical supplies.</span><em>EXPLORE CATEGORY <b>↗</b></em></div>
+      </a>
+      <a class="product-menu-card" href="/products.html?category=cat-gastro">
+        <img src="https://images.unsplash.com/photo-1583947215259-38e31be8751f?auto=format&amp;fit=crop&amp;w=600&amp;q=80" alt="Gastroenterology medical devices" loading="lazy"/>
+        <div class="product-menu-copy"><small>03 / ENDOSCOPY</small><strong>GASTROENTEROLOGY SERIES</strong><span>Endoscopic and gastrointestinal devices and accessories.</span><em>EXPLORE CATEGORY <b>↗</b></em></div>
+      </a>
+      <a class="product-menu-card" href="/products.html?category=cat-circumcision">
+        <img src="https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&amp;fit=crop&amp;w=600&amp;q=80" alt="Circumcision medical devices" loading="lazy"/>
+        <div class="product-menu-copy"><small>04 / PROCEDURE</small><strong>CIRCUMCISIONS</strong><span>Circumcision devices, kits and associated medical products.</span><em>EXPLORE CATEGORY <b>↗</b></em></div>
+      </a>
+      <a class="product-menu-card" href="/products.html?category=cat-cleaning">
+        <img src="https://images.unsplash.com/photo-1584515933487-779824d29309?auto=format&amp;fit=crop&amp;w=600&amp;q=80" alt="Medical cleaning and healthcare supplies" loading="lazy"/>
+        <div class="product-menu-copy"><small>05 / HYGIENE</small><strong>MEDICAL CLEANING</strong><span>Medical cleaning products and related healthcare supplies.</span><em>EXPLORE CATEGORY <b>↗</b></em></div>
+      </a>
+      <a class="product-menu-card" href="/products.html?category=cat-others">
+        <img src="https://images.unsplash.com/photo-1584982751601-97dcc096659c?auto=format&amp;fit=crop&amp;w=600&amp;q=80" alt="Additional medical products" loading="lazy"/>
+        <div class="product-menu-copy"><small>06 / MORE SOLUTIONS</small><strong>OTHERS</strong><span>Additional medical products to meet your sourcing needs.</span><em>EXPLORE CATEGORY <b>↗</b></em></div>
+      </a>
+    </div>
+  </div>
+</div>
+<a href="/about.html">About Us</a><a href="/blog.html">Blog</a><a href="/contact.html">Contact</a>`;
+const PRODUCT_MENU_CSS=`nav.site-links{display:flex;align-items:center;gap:25px;font-size:14px;color:#38546a}
+nav.site-links>a:hover,.products-nav-top>a:hover{color:#087e9b}
+.products-nav-item{position:relative;display:flex;align-items:center}
+.products-nav-top{display:flex;align-items:center;gap:4px}
+.products-nav-top>a{color:inherit}
+.products-toggle{border:0;background:transparent;color:inherit;font:inherit;font-size:17px;line-height:1;padding:5px 3px;cursor:pointer}
+.products-dropdown{display:none;position:absolute;top:calc(100% + 20px);left:50%;transform:translateX(-43%);width:min(930px,calc(100vw - 40px));padding:22px;background:#fff;border:1px solid #dce8ed;border-radius:16px;box-shadow:0 22px 58px rgba(13,38,59,.2);z-index:100;color:#183247}
+.products-dropdown:before{content:"";position:absolute;left:0;right:0;top:-22px;height:22px}
+.products-nav-item:hover .products-dropdown,.products-nav-item:focus-within .products-dropdown,.products-nav-item.is-open .products-dropdown{display:block}
+.products-dropdown-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:0 2px 16px;margin-bottom:15px;border-bottom:1px solid #e5edf1}
+.products-dropdown-heading div{display:flex;flex-direction:column;gap:4px}
+.products-dropdown-heading span{font-size:11px;letter-spacing:1.7px;font-weight:800;color:#087e9b}
+.products-dropdown-heading small{font-size:12px;font-weight:400;letter-spacing:0;color:#718696}
+.products-dropdown-heading>a{white-space:nowrap;font-size:10px;letter-spacing:.6px;font-weight:800;color:#087e9b}
+.products-dropdown-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.product-menu-card{display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid #e3edf1;border-radius:11px;background:#fff;transition:transform .2s,box-shadow .2s,border-color .2s}
+.product-menu-card:hover,.product-menu-card:focus{transform:translateY(-3px);border-color:#b9dce3;box-shadow:0 9px 22px rgba(18,48,74,.1);background:#fff}
+.product-menu-card>img{display:block;width:100%;height:92px;object-fit:cover;background:#eaf3f6}
+.product-menu-copy{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:11px 12px 12px}
+.product-menu-copy>small{font-size:9px;letter-spacing:1.2px;font-weight:800;color:#087e9b}
+.product-menu-copy>strong{font-size:11px;line-height:1.35;color:#12304a;letter-spacing:.15px}
+.product-menu-copy>span{font-size:10px;line-height:1.45;color:#718696;min-height:29px}
+.product-menu-copy>em{display:flex;align-items:center;gap:5px;margin-top:2px;font-style:normal;font-size:9px;font-weight:800;color:#087e9b;letter-spacing:.35px}
+.product-menu-copy>em b{font-size:12px}
+@media(max-width:900px){.products-dropdown{width:min(760px,calc(100vw - 30px));left:50%;transform:translateX(-50%)}.products-dropdown-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){
+ header .nav{height:auto;min-height:68px;flex-wrap:wrap;padding:12px 0}
+ header .nav nav.site-links{order:3;width:100%;flex-wrap:wrap;gap:15px 20px;padding:8px 0}
+ header .nav .navbtn{padding:9px 12px}
+ .products-nav-item{display:block;flex:0 0 auto}
+ .products-dropdown{position:fixed;top:125px;left:4%;right:4%;transform:none;width:92%;max-height:70vh;overflow:auto;margin-top:0;padding:14px}
+ .products-dropdown-grid{grid-template-columns:1fr;gap:9px}
+ .product-menu-card{display:grid;grid-template-columns:104px minmax(0,1fr);min-height:112px}
+ .product-menu-card>img{height:100%;min-height:112px}
+ .product-menu-copy{padding:9px 10px;gap:4px}
+ .product-menu-copy>span{min-height:0}
+ .products-nav-item:hover .products-dropdown{display:none}
+ .products-nav-item.is-open .products-dropdown{display:block}.products-nav-item:focus-within:not(.is-open) .products-dropdown{display:none}
+ .products-dropdown:before{display:none}
+ .products-dropdown-heading{align-items:flex-start}
+ .products-dropdown-heading>a{font-size:9px}
+}`;
 const PRODUCT_MENU_JS="document.querySelectorAll('.products-toggle').forEach(function(btn){btn.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();var item=btn.closest('.products-nav-item');var open=item.classList.toggle('is-open');btn.setAttribute('aria-expanded',open?'true':'false');});});\ndocument.addEventListener('click',function(e){document.querySelectorAll('.products-nav-item.is-open').forEach(function(item){if(!item.contains(e.target)){item.classList.remove('is-open');var b=item.querySelector('.products-toggle');if(b)b.setAttribute('aria-expanded','false');}});});";
 export default {async fetch(req,env){const url=new URL(req.url);if(url.pathname.startsWith('/api/')||url.pathname.startsWith('/media/')){try{return await api(req,env,url)}catch(e){return json({error:'服务器处理失败，请检查 D1 数据库、迁移及 GitHub 图片存储配置',detail:env.ENVIRONMENT==='development'?String(e):undefined},500)}}if(url.pathname==='/admin'||url.pathname==='/admin/')return env.ASSETS.fetch(new Request(new URL('/admin.html',url),req));const response=await env.ASSETS.fetch(req);if(!response.headers.get('content-type')?.includes('text/html'))return response;const rewrite=new HTMLRewriter().on('header nav',{element(e){e.setAttribute('class','site-links');e.setAttribute('aria-label','Main navigation');e.setInnerContent(PRODUCT_MENU,{html:true});}}).on('head',{element(e){e.append('<style>'+PRODUCT_MENU_CSS+'</style>',{html:true});}}).on('body',{element(e){e.append('<script>'+PRODUCT_MENU_JS+'</script>',{html:true});}});if(url.pathname==='/'){const newHero="linear-gradient(90deg,rgba(7,35,57,.88) 0%,rgba(7,54,75,.56) 48%,rgba(5,69,89,.18) 100%),url('https://strapi.merillife.com/uploads/vwn9_Ob3u8oa_E_Fr_L_Rf_Xt_U_8bef30cdea.jpg') center 48%/cover";rewrite.on('.hero',{element(e){e.setAttribute('style','background:'+newHero)}});}return rewrite.transform(response)}};
