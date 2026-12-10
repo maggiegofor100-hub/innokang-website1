@@ -63,6 +63,16 @@ footer{background:#0d263b;color:#d4e1e8;padding:48px 0 22px}.footgrid{display:gr
 
 .cms-catalogue{margin-top:56px}.cms-group{margin:28px 0 42px}.cms-group h3{color:var(--navy);font-size:21px;margin:0 0 16px}.cms-products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.cms-product{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;cursor:pointer}.cms-product img{width:100%;height:210px;object-fit:contain;background:#f7fafb;padding:12px}.cms-product-body{padding:16px}.cms-product h4{color:var(--navy);margin:0 0 8px;font-size:16px}.cms-product p{font-size:13px;color:var(--muted);margin:6px 0;white-space:pre-wrap}.cms-product .cms-spec{color:var(--blue);font-weight:700}.cms-empty{padding:20px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);text-align:center}.cms-modal{position:fixed;inset:0;background:#061c2dcc;display:none;align-items:center;justify-content:center;padding:20px;z-index:30}.cms-modal.open{display:flex}.cms-modal-card{background:white;border-radius:14px;max-width:760px;width:100%;max-height:90vh;overflow:auto;padding:20px}.cms-modal-card img{max-width:100%;max-height:360px;object-fit:contain;display:block;margin:auto}@media(max-width:800px){.cms-products{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:540px){.cms-products{grid-template-columns:1fr}}
 
+
+/* Language selector */
+.language-picker{position:relative;display:inline-flex;align-items:center;margin-left:auto;flex-shrink:0;font-size:13px}
+.language-current{border:1px solid #d5e2e8;background:#fff;color:#12304a;border-radius:7px;padding:9px 11px;font-weight:700;cursor:pointer;white-space:nowrap}
+.language-current span{margin:0 4px}
+.language-options{position:absolute;right:0;top:calc(100% + 8px);min-width:132px;background:#fff;border:1px solid #dce7ec;border-radius:9px;box-shadow:0 10px 28px #102f4922;padding:5px;z-index:100}
+.language-options[hidden]{display:none}
+.language-options button{display:block;width:100%;text-align:left;border:0;background:#fff;color:#183247;padding:10px;border-radius:6px;cursor:pointer;font-size:13px}
+.language-options button:hover{background:#eef7f8;color:#087e9b}
+@media(max-width:800px){.language-picker{margin-left:auto}}
 </style></head>
 <body>
 <header><div class="wrap nav"><a class="brand" href="/">INNO<span>KANG</span></a><nav><a href="/">Home</a><a href="/products.html">Products</a><a href="/about.html">About Us</a><a href="/blog.html">Blog</a><a href="/contact.html">Contact</a></nav><a class="navbtn" href="/contact.html">Get a Quote</a></div></header>
@@ -209,4 +219,4 @@ document.getElementById('cms-modal-close')?.addEventListener('click',()=>documen
 document.getElementById('cms-product-modal')?.addEventListener('click',e=>{if(e.target.id==='cms-product-modal')e.currentTarget.classList.remove('open')});
 </script>
 
-</body></html>
+<script src="/assets/language.js"></script></body></html>
