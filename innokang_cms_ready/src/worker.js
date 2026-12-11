@@ -12,19 +12,24 @@ async function passwordHash(password,saltHex){
  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:fromHex(saltHex),iterations:120000,hash:'SHA-256'},key,256);
  return Array.from(new Uint8Array(bits),b=>b.toString(16).padStart(2,'0')).join('');
 }
+async function passwordHash(password,saltHex){
+ const salt=Uint8Array.from(String(saltHex||'').match(/.{2}/g)||[],x=>parseInt(x,16));
+ const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveBits']);
+ const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:120000,hash:'SHA-256'},key,256);
+ return Array.from(new Uint8Array(bits),b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function tokenHash(token){
+ const bits=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token));
+ return Array.from(new Uint8Array(bits),b=>b.toString(16).padStart(2,'0')).join('');
+}
 async function tokenValid(req,env){
  const raw=req.headers.get('Cookie')||'';
  const m=raw.match(new RegExp('(?:^|;\\\\s*)'+COOKIE+'=([^;]+)'));
  if(!m)return false;
- const [p,s]=m[1].split('.');
- if(!p||!s)return false;
  try{
-  const auth=await env.DB.prepare('SELECT session_secret FROM admin_auth WHERE id=1').first();
-  if(!auth?.session_secret)return false;
-  const expected=await sign(p,auth.session_secret);
-  if(expected!==s)return false;
-  const d=JSON.parse(new TextDecoder().decode(fromB64u(p)));
-  return d.exp>Date.now();
+  const hash=await tokenHash(m[1]);
+  const session=await env.DB.prepare('SELECT expires_at FROM admin_sessions WHERE token_hash=?').bind(hash).first();
+  return !!session&&Date.parse(session.expires_at)>Date.now();
  }catch{return false}
 }
 const txt=(v,n=5000)=>String(v??'').trim().slice(0,n);
@@ -47,13 +52,21 @@ async function settings(env){const {results=[]}=await env.DB.prepare('SELECT key
 async function api(req,env,url){
  if(req.method==='POST'&&url.pathname==='/api/login'){
   const b=await req.json().catch(()=>({}));
-  const auth=await env.DB.prepare('SELECT password_salt,password_hash,session_secret FROM admin_auth WHERE id=1').first();
+  const auth=await env.DB.prepare('SELECT password_salt,password_hash FROM admin_auth WHERE id=1').first();
   if(txt(b.username,100)!==env.ADMIN_USERNAME||!auth||await passwordHash(String(b.password||''),auth.password_salt)!==auth.password_hash)return json({error:'账号或密码不正确'},401);
-  const p=b64u(new TextEncoder().encode(JSON.stringify({exp:Date.now()+8*60*60*1000,sub:b.username})));
-  const signature=await sign(p,auth.session_secret);
-  return json({ok:true},200,{'set-cookie':COOKIE+'='+p+'.'+signature+'; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=28800'});
+  const token=Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('');
+  const hash=await tokenHash(token);
+  const expires=new Date(Date.now()+8*60*60*1000).toISOString();
+  await env.DB.prepare('DELETE FROM admin_sessions WHERE expires_at<=?').bind(new Date().toISOString()).run();
+  await env.DB.prepare('INSERT INTO admin_sessions(token_hash,expires_at,created_at) VALUES(?,?,?)').bind(hash,expires,new Date().toISOString()).run();
+  return json({ok:true},200,{'set-cookie':COOKIE+'='+token+'; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=28800'});
  }
- if(url.pathname==='/api/logout'&&req.method==='POST')return json({ok:true},200,{'set-cookie':`${COOKIE}=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0`});
+ if(url.pathname==='/api/logout'&&req.method==='POST'){
+  const raw=req.headers.get('Cookie')||'';
+  const m=raw.match(new RegExp('(?:^|;\\\\s*)'+COOKIE+'=([^;]+)'));
+  if(m)await env.DB.prepare('DELETE FROM admin_sessions WHERE token_hash=?').bind(await tokenHash(m[1])).run();
+  return json({ok:true},200,{'set-cookie':COOKIE+'=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0'});
+ }
  if(url.pathname.startsWith('/media/')&&req.method==='GET'){
   const mediaKey=decodeURIComponent(url.pathname.slice('/media/'.length));
   if(!/^db-[a-f0-9-]+$/i.test(mediaKey))return new Response('Not found',{status:404});
