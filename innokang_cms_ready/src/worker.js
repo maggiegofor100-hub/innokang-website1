@@ -46,8 +46,7 @@ async function settings(env){const {results=[]}=await env.DB.prepare('SELECT key
 async function api(req,env,url){
  if(req.method==='POST'&&url.pathname==='/api/login'){
   const b=await req.json().catch(()=>({}));
-  const auth=await env.DB.prepare('SELECT salt_value,digest_value FROM admin_credentials WHERE id=1').first();
-  if(txt(b.username,100)!==env.ADMIN_USERNAME||!auth||await passwordHash(String(b.password||''),auth.salt_value)!==auth.digest_value)return json({error:'账号或密码不正确'},401);
+  if(txt(b.username,100)!==env.ADMIN_USERNAME||!env.ADMIN_CRED_SALT||!env.ADMIN_CRED_HASH||await passwordHash(String(b.password||''),env.ADMIN_CRED_SALT)!==env.ADMIN_CRED_HASH)return json({error:'账号或密码不正确'},401);
   const token=Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('');
   const hash=await tokenHash(token);
   const expires=new Date(Date.now()+8*60*60*1000).toISOString();
