@@ -37,11 +37,13 @@ const seoEscape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 async function pageSeo(url,env){
  const base='https://www.innokang.com';
  const categoryId=url.pathname==='/products.html'?url.searchParams.get('category'):'';
+ const subcategory=url.pathname==='/products.html'?txt(url.searchParams.get('subcategory'),120):'';
  const productId=url.pathname==='/product.html'?url.searchParams.get('id'):'';
  if(categoryId){
   const c=await env.DB.prepare('SELECT * FROM categories WHERE id=? AND is_active=1').bind(categoryId).first();
   if(c){
-   const list=(await products(env)).filter(p=>p.category_id===categoryId);
+   let list=(await products(env)).filter(p=>p.category_id===categoryId);
+   if(subcategory)list=list.filter(p=>String(p.subcategory||'').toLowerCase().includes(subcategory.toLowerCase()));
    const name=c.name||'Medical Products';
    const descriptions={
     'cat-injection':'Explore injection pens, syringes, needles and related injection and puncture medical products from INNOKANG.',
@@ -51,10 +53,10 @@ async function pageSeo(url,env){
     'cat-cleaning':'Explore medical cleaning products and healthcare hygiene supplies from INNOKANG.',
     'cat-others':'Explore additional medical products and healthcare supplies from INNOKANG.'
    };
-   const desc=descriptions[categoryId]||('Explore '+name+' products and specifications from INNOKANG for professional healthcare buyers.');
-   const canonical=base+'/products.html?category='+encodeURIComponent(categoryId);
+   const desc=(descriptions[categoryId]||('Explore '+name+' products and specifications from INNOKANG for professional healthcare buyers.'))+(subcategory?' Browse '+subcategory.toLowerCase()+' products and specifications.':'');
+   const canonical=base+'/products.html?category='+encodeURIComponent(categoryId)+(subcategory?'&subcategory='+encodeURIComponent(subcategory):'');
    const items=list.map(p=>'<a class="product-card" href="/product.html?id='+encodeURIComponent(p.id)+'"><img src="'+seoEscape(p.image_url||'')+'" alt="'+seoEscape(p.name)+'"><div class="product-card-body"><h3>'+seoEscape(p.name)+'</h3>'+(p.subcategory?'<p>'+seoEscape(p.subcategory)+'</p>':'')+(p.specifications?'<p class="product-spec">'+seoEscape(p.specifications)+'</p>':'')+'</div></a>').join('');
-   return {title:name+' Medical Products | INNOKANG',description:desc,canonical,body:items||'<p>No products are currently listed in this category. Contact INNOKANG for more information.</p>',heading:name,subtitle:list.length+' products in this category',schema:{'@context':'https://schema.org','@type':'CollectionPage',name,description:desc,url:canonical,mainEntity:{'@type':'ItemList',numberOfItems:list.length,itemListElement:list.slice(0,100).map((p,i)=>({'@type':'ListItem',position:i+1,url:base+'/product.html?id='+encodeURIComponent(p.id),name:p.name}))}}};
+   return {title:name+' Medical Products | INNOKANG',description:desc,canonical,body:items||'<p>No products are currently listed in this category. Contact INNOKANG for more information.</p>',heading:name+(subcategory?' - '+subcategory:''),subtitle:list.length+' products in this '+(subcategory?'subcategory':'category'),schema:{'@context':'https://schema.org','@type':'CollectionPage',name,description:desc,url:canonical,mainEntity:{'@type':'ItemList',numberOfItems:list.length,itemListElement:list.slice(0,100).map((p,i)=>({'@type':'ListItem',position:i+1,url:base+'/product.html?id='+encodeURIComponent(p.id),name:p.name}))}}};
   }
  }
  if(productId){
