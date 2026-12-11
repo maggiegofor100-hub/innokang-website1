@@ -46,7 +46,10 @@ async function settings(env){const {results=[]}=await env.DB.prepare('SELECT key
 async function api(req,env,url){
  if(req.method==='POST'&&url.pathname==='/api/login'){
   const b=await req.json().catch(()=>({}));
-  if(txt(b.username,100)!==env.ADMIN_USERNAME||!env.ADMIN_SALT||!env.ADMIN_DIGEST||await passwordHash(String(b.password||''),env.ADMIN_SALT)!==env.ADMIN_DIGEST)return json({error:'账号或密码不正确'},401);
+  const stored=await env.DB.prepare('SELECT salt_value,digest_value FROM admin_credentials WHERE id=1').first();
+  const salt=stored?.salt_value||env.ADMIN_SALT;
+  const digest=stored?.digest_value||env.ADMIN_DIGEST;
+  if(txt(b.username,100)!==env.ADMIN_USERNAME||!salt||!digest||await passwordHash(String(b.password||''),salt)!==digest)return json({error:'账号或密码不正确'},401);
   const token=Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('');
   const hash=await tokenHash(token);
   const expires=new Date(Date.now()+8*60*60*1000).toISOString();
@@ -69,6 +72,20 @@ async function api(req,env,url){
  }
  if(url.pathname==='/api/public'&&req.method==='GET'){const [ps,cs,ss]=await Promise.all([products(env),categories(env),settings(env)]);return json({products:ps,categories:cs,settings:ss})}
  if(!await tokenValid(req,env))return json({error:'请先登录'},401);
+ if(url.pathname==='/api/change-password'&&req.method==='POST'){
+  const b=await req.json().catch(()=>({}));
+  const stored=await env.DB.prepare('SELECT salt_value,digest_value FROM admin_credentials WHERE id=1').first();
+  const salt=stored?.salt_value||env.ADMIN_SALT;
+  const digest=stored?.digest_value||env.ADMIN_DIGEST;
+  if(!salt||!digest||await passwordHash(String(b.currentPassword||''),salt)!==digest)return json({error:'当前密码不正确'},401);
+  const next=String(b.newPassword||'');
+  if(next.length<12)return json({error:'新密码至少需要 12 个字符'},400);
+  const saltBytes=crypto.getRandomValues(new Uint8Array(16));
+  const newSalt=Array.from(saltBytes,v=>v.toString(16).padStart(2,'0')).join('');
+  const newDigest=await passwordHash(next,newSalt);
+  await env.DB.prepare('INSERT OR REPLACE INTO admin_credentials(id,salt_value,digest_value,updated_at) VALUES(1,?,?,?)').bind(newSalt,newDigest,new Date().toISOString()).run();
+  return json({ok:true});
+ }
  if(url.pathname==='/api/products'&&req.method==='GET')return json(await products(env));
  if(url.pathname==='/api/categories'&&req.method==='GET')return json(await categories(env));
  if(url.pathname==='/api/settings'&&req.method==='GET')return json(await settings(env));
