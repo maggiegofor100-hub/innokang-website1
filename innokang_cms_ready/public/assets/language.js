@@ -122,6 +122,9 @@ Object.assign(D.es,{
 "Blade number and profile:":"Número y perfil de la hoja:","Handle compatibility:":"Compatibilidad del mango:","Sterility and packaging:":"Esterilidad y embalaje:","Documentation:":"Documentación:","Supply requirements:":"Requisitos de suministro:","← Back to Blog":"← Volver al blog"
 });
 
+Object.assign(D.zh, { SYRINGE: "注射器", NEEDLES: "针头", Subcategories: "子分类" });
+Object.assign(D.es, { SYRINGE: "Jeringas", NEEDLES: "Agujas", Subcategories: "Subcategorías" });
+
 let lang=localStorage.getItem('innokang_lang')||'en';
 const clean=s=>(s||'').replace(/\s+/g,' ').trim();
 function tr(s){return (D[lang]&&D[lang][clean(s)])||s}
