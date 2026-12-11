@@ -94,8 +94,8 @@ const categoryGrid=document.getElementById('category-grid'),root=document.getEle
 const resultsTitle=document.getElementById('results-title'),resultsSubtitle=document.getElementById('results-subtitle');
 function categoryProducts(id){return all.filter(p=>p.category_id===id)}
 function selectCategory(id,sub=''){
- selected=id;selectedSubcategory=sub;renderCategories();renderProducts();
- document.getElementById('catalogue-results').scrollIntoView({behavior:'smooth',block:'start'});
+ const target='/products.html?category='+encodeURIComponent(id)+(sub?'&subcategory='+encodeURIComponent(sub):'');
+ window.location.href=target;
 }
 function renderCategories(){
  const active=categories.filter(c=>c.is_active!==0);
