@@ -1,28 +1,34 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://www.innokang.com/</loc></url>
-  <url><loc>https://www.innokang.com/products.html</loc></url>
-  <url><loc>https://www.innokang.com/about.html</loc></url>
-  <url><loc>https://www.innokang.com/contact.html</loc></url>
-  <url><loc>https://www.innokang.com/blog.html</loc></url>
-  <url><loc>https://www.innokang.com/products.html?category=cat-injection</loc></url>
-  <url><loc>https://www.innokang.com/products.html?category=cat-surgical</loc></url>
-  <url><loc>https://www.innokang.com/products.html?category=cat-gastro</loc></url>
-  <url><loc>https://www.innokang.com/products.html?category=cat-circumcision</loc></url>
-  <url><loc>https://www.innokang.com/products.html?category=cat-cleaning</loc></url>
-  <url><loc>https://www.innokang.com/products.html?category=cat-others</loc></url>
-  <url><loc>https://www.innokang.com/product.html?id=gastro-01</loc></url>
-  <url><loc>https://www.innokang.com/product.html?id=gastro-02</loc></url>
-  <url><loc>https://www.innokang.com/product.html?id=gastro-03</loc></url>
-  <url><loc>https://www.innokang.com/product.html?id=gastro-04</loc></url>
-  <url><loc>https://www.innokang.com/product.html?id=gastro-05</loc></url>
-  <url><loc>https://www.innokang.com/product.html?id=gastro-06</loc></url>
-  <url><loc>https://www.innokang.com/product.html?id=gastro-07</loc></url>
-  <url><loc>https://www.innokang.com/product.html?id=gastro-08</loc></url>
-  <url><loc>https://www.innokang.com/product.html?id=gastro-09</loc></url>
-  <url><loc>https://www.innokang.com/product.html?id=gastro-10</loc></url>
-  <url><loc>https://www.innokang.com/product.html?id=gastro-11</loc></url>
-  <url><loc>https://www.innokang.com/product.html?id=gastro-12</loc></url>
-  <url><loc>https://www.innokang.com/product.html?id=gastro-13</loc></url>
-  <url><loc>https://www.innokang.com/product.html?id=injection-pen-di-disposable-01</loc></url>
+  <url><loc>https://www.innokang.com/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://www.innokang.com/products.html</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://www.innokang.com/about.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.innokang.com/contact.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.innokang.com/blog.html</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.innokang.com/injection-pen-guide.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.innokang.com/surgical-blades-guide.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+
+  <!-- Product categories -->
+  <url><loc>https://www.innokang.com/products.html?category=cat-injection</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.innokang.com/products.html?category=cat-surgical</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.innokang.com/products.html?category=cat-gastro</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.innokang.com/products.html?category=cat-circumcision</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.innokang.com/products.html?category=cat-cleaning</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.innokang.com/products.html?category=cat-others</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+
+  <!-- Published product detail pages -->
+  <url><loc>https://www.innokang.com/product.html?id=gastro-01</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.innokang.com/product.html?id=gastro-02</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.innokang.com/product.html?id=gastro-03</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.innokang.com/product.html?id=gastro-04</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.innokang.com/product.html?id=gastro-05</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.innokang.com/product.html?id=gastro-06</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.innokang.com/product.html?id=gastro-07</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.innokang.com/product.html?id=gastro-08</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.innokang.com/product.html?id=gastro-09</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.innokang.com/product.html?id=gastro-10</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.innokang.com/product.html?id=gastro-11</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.innokang.com/product.html?id=gastro-12</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.innokang.com/product.html?id=gastro-13</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.innokang.com/product.html?id=injection-pen-di-disposable-01</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
 </urlset>
