@@ -278,7 +278,9 @@ async function handleRequest(req, env) {
   const assetHeaders = new Headers(req.headers);
   assetHeaders.delete('if-none-match');
   assetHeaders.delete('if-modified-since');
-  const response = await env.ASSETS.fetch(new Request(req, { headers: assetHeaders }));
+  const assetUrl = new URL(req.url);
+  if (pathname !== '/' && !pathname.includes('.')) assetUrl.pathname = pathname + '.html';
+  const response = await env.ASSETS.fetch(new Request(assetUrl.toString(), { method: req.method, headers: assetHeaders }));
   return response.ok ? rewritePage(response, page, pathname) : response;
 }
 
