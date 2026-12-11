@@ -40,7 +40,7 @@ const PRODUCT_MENU=`<a href="/">Home</a>
     <div class="products-dropdown-grid">
       <a class="product-menu-card" href="/products.html?category=cat-injection">
         <img src="/assets/injection-pens.webp" alt="Injection and puncture medical products" loading="lazy" decoding="async"/>
-        <div class="product-menu-copy"><small>01 / INJECTION</small><strong>INJECTION &amp; PUNCTURES</strong><span>Injection devices, puncture products and related accessories.</span><em>INJECTION PEN INCLUDED <b>↗</b></em></div>
+        <div class="product-menu-copy"><small>01 / INJECTION</small><strong>INJECTION &amp; PUNCTURES</strong><span>Injection devices, puncture products and related accessories.</span><div class="product-subcats" aria-label="Injection and puncture subcategories"><span>INJECTION PEN</span><span>SYRINGE</span><span>NEEDLES</span></div><em>EXPLORE CATEGORY <b>↗</b></em></div>
       </a>
       <a class="product-menu-card" href="/products.html?category=cat-surgical">
         <img src="https://images.unsplash.com/photo-1584982751601-97dcc096659c?auto=format&amp;fit=crop&amp;w=600&amp;q=80" alt="Surgical blades and sutures" loading="lazy"/>
@@ -89,6 +89,8 @@ nav.site-links>a:hover,.products-nav-top>a:hover{color:#087e9b}
 .product-menu-copy>strong{font-size:11px;line-height:1.35;color:#12304a;letter-spacing:.15px}
 .product-menu-copy>span{font-size:10px;line-height:1.45;color:#718696;min-height:29px}
 .product-menu-copy>em{display:flex;align-items:center;gap:5px;margin-top:2px;font-style:normal;font-size:9px;font-weight:800;color:#087e9b;letter-spacing:.35px}
+.product-subcats{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px}
+.product-subcats span{display:inline-block;padding:4px 7px;border-radius:20px;background:#e7f6f7;border:1px solid #ccebed;color:#087e9b;font-size:8px;line-height:1.2;font-weight:800;letter-spacing:.25px}
 .product-menu-copy>em b{font-size:12px}
 @media(max-width:900px){.products-dropdown{width:min(760px,calc(100vw - 30px));left:50%;transform:translateX(-50%)}.products-dropdown-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){
