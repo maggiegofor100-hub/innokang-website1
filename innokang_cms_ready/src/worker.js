@@ -9,15 +9,30 @@ async function sign(v,secret){const k=await crypto.subtle.importKey('raw',new Te
 async function tokenValid(req,env){const raw=req.headers.get('Cookie')||'';const m=raw.match(new RegExp('(?:^|;\\s*)'+COOKIE+'=([^;]+)'));if(!m)return false;const [p,s]=m[1].split('.');if(!p||!s)return false;try{const expected=await sign(p,env.SESSION_SECRET);if(expected!==s)return false;const d=JSON.parse(new TextDecoder().decode(fromB64u(p)));return d.exp>Date.now()}catch{return false}}
 const txt=(v,n=5000)=>String(v??'').trim().slice(0,n);
 const allowed={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'};
-async function githubRequest(env,path,options={}){if(!env.GITHUB_TOKEN)throw Error('尚未配置 GitHub 图片存储令牌（GITHUB_TOKEN）');const r=await fetch('https://api.github.com/repos/'+env.GITHUB_OWNER+'/'+env.GITHUB_REPO+'/contents/'+path,{...options,headers:{'Authorization':'Bearer '+env.GITHUB_TOKEN,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','content-type':'application/json',...(options.headers||{})}});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error('GitHub 图片存储失败：'+(data.message||r.status));return data}
-async function uploadImage(file,env){if(!(file instanceof File)||!file.size||file.size>MAX_IMAGE||!allowed[file.type])throw Error('图片必须为 JPG、PNG、WEBP 或 GIF，且不超过 900KB');const key=crypto.randomUUID()+'.'+allowed[file.type];const bytes=new Uint8Array(await file.arrayBuffer());let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));const content=btoa(binary);await githubRequest(env,IMAGE_DIR+key,{method:'PUT',body:JSON.stringify({message:'Upload product image '+key,content,branch:env.GITHUB_BRANCH||'main'})});return {key,type:file.type}}
-async function deleteImage(key,env){}
+async function uploadImage(file,env){
+ if(!(file instanceof File)||!file.size||file.size>MAX_IMAGE||!allowed[file.type])throw Error('图片必须为 JPG、PNG、WEBP 或 GIF，且不超过 900KB');
+ const key='db-'+crypto.randomUUID();
+ const bytes=new Uint8Array(await file.arrayBuffer());
+ await env.DB.prepare('INSERT INTO product_images(id,content_type,data,created_at) VALUES(?,?,?,?)')
+  .bind(key,file.type,bytes,new Date().toISOString()).run();
+ return {key,type:file.type};
+}
+async function deleteImage(key,env){
+ if(!key||!String(key).startsWith('db-'))return;
+ await env.DB.prepare('DELETE FROM product_images WHERE id=?').bind(key).run();
+}
 async function products(env){const {results=[]}=await env.DB.prepare('SELECT p.*,c.name AS category FROM products p LEFT JOIN categories c ON p.category_id=c.id ORDER BY p.sort_order ASC,p.updated_at DESC').all();return results.map(p=>({...p,image_url:imageUrl(p,env)}))}
 async function categories(env){const {results=[]}=await env.DB.prepare('SELECT * FROM categories ORDER BY sort_order ASC,name ASC').all();return results}
-async function settings(env){const {results=[]}=await env.DB.prepare('SELECT key,value FROM settings').all();return {...Object.fromEntries(results.map(x=>[x.key,x.value])),email:'maggiesongmeiyan@hotmail.com'}}
+async function settings(env){const {results=[]}=await env.DB.prepare('SELECT key,value FROM settings').all();return Object.fromEntries(results.map(x=>[x.key,x.value]))}
 async function api(req,env,url){
  if(req.method==='POST'&&url.pathname==='/api/login'){const b=await req.json().catch(()=>({}));if(txt(b.username,100)!==env.ADMIN_USERNAME||String(b.password||'')!==env.ADMIN_PASSWORD)return json({error:'账号或密码不正确'},401);const p=b64u(new TextEncoder().encode(JSON.stringify({exp:Date.now()+8*60*60*1000,sub:b.username})));const s=await sign(p,env.SESSION_SECRET);return json({ok:true},200,{'set-cookie':`${COOKIE}=${p}.${s}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=28800`})}
  if(url.pathname==='/api/logout'&&req.method==='POST')return json({ok:true},200,{'set-cookie':`${COOKIE}=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0`});
+ const mediaMatch=url.pathname.match(/^\\/media\\/(db-[a-f0-9-]+)$/i);
+ if(mediaMatch&&req.method==='GET'){
+  const image=await env.DB.prepare('SELECT content_type,data FROM product_images WHERE id=?').bind(mediaMatch[1]).first();
+  if(!image)return new Response('Not found',{status:404});
+  return new Response(image.data,{headers:{'content-type':image.content_type||'application/octet-stream','cache-control':'public, max-age=31536000, immutable','x-content-type-options':'nosniff'}});
+ }
  if(url.pathname==='/api/public'&&req.method==='GET'){const [ps,cs,ss]=await Promise.all([products(env),categories(env),settings(env)]);return json({products:ps,categories:cs,settings:ss})}
  if(!await tokenValid(req,env))return json({error:'请先登录'},401);
  if(url.pathname==='/api/products'&&req.method==='GET')return json(await products(env));
@@ -25,10 +40,10 @@ async function api(req,env,url){
  if(url.pathname==='/api/settings'&&req.method==='GET')return json(await settings(env));
  if(url.pathname==='/api/products'&&req.method==='POST'){const f=await req.formData();const name=txt(f.get('name'),180),category_id=txt(f.get('category_id'),64);if(!name||!category_id)return json({error:'请填写产品名称并选择分类'},400);const cat=await env.DB.prepare('SELECT id FROM categories WHERE id=?').bind(category_id).first();if(!cat)return json({error:'产品分类不存在'},400);let img;try{img=await uploadImage(f.get('image'),env)}catch(e){return json({error:e.message},400)}const id=crypto.randomUUID(),now=new Date().toISOString();try{await env.DB.prepare('INSERT INTO products(id,name,category_id,subcategory,specifications,description,name_zh,name_es,subcategory_zh,subcategory_es,specifications_zh,specifications_es,description_zh,description_es,image_key,image_type,sort_order,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').bind(id,name,category_id,txt(f.get('subcategory'),180),txt(f.get('specifications'),1500),txt(f.get('description'),10000),txt(f.get('name_zh'),180),txt(f.get('name_es'),180),txt(f.get('subcategory_zh'),180),txt(f.get('subcategory_es'),180),txt(f.get('specifications_zh'),1500),txt(f.get('specifications_es'),1500),txt(f.get('description_zh'),10000),txt(f.get('description_es'),10000),img.key,img.type,Number(f.get('sort_order')||0),now,now).run()}catch(e){await deleteImage(img.key,env);throw e}return json({ok:true,id},201)}
  let m=url.pathname.match(/^\/api\/products\/([a-f0-9-]+)$/i);if(m&&req.method==='PUT'){const id=m[1],old=await env.DB.prepare('SELECT * FROM products WHERE id=?').bind(id).first();if(!old)return json({error:'产品不存在'},404);const f=await req.formData();const name=txt(f.get('name'),180),category_id=txt(f.get('category_id'),64);if(!name||!category_id)return json({error:'请填写产品名称并选择分类'},400);const cat=await env.DB.prepare('SELECT id FROM categories WHERE id=?').bind(category_id).first();if(!cat)return json({error:'产品分类不存在'},400);let key=old.image_key,type=old.image_type,newKey='';const file=f.get('image');if(file instanceof File&&file.size){try{const im=await uploadImage(file,env);key=im.key;type=im.type;newKey=im.key}catch(e){return json({error:e.message},400)}}await env.DB.prepare('UPDATE products SET name=?,category_id=?,subcategory=?,specifications=?,description=?,name_zh=?,name_es=?,subcategory_zh=?,subcategory_es=?,specifications_zh=?,specifications_es=?,description_zh=?,description_es=?,image_key=?,image_type=?,sort_order=?,updated_at=? WHERE id=?').bind(name,category_id,txt(f.get('subcategory'),180),txt(f.get('specifications'),1500),txt(f.get('description'),10000),txt(f.get('name_zh'),180),txt(f.get('name_es'),180),txt(f.get('subcategory_zh'),180),txt(f.get('subcategory_es'),180),txt(f.get('specifications_zh'),1500),txt(f.get('specifications_es'),1500),txt(f.get('description_zh'),10000),txt(f.get('description_es'),10000),key,type,Number(f.get('sort_order')||0),new Date().toISOString(),id).run();if(newKey&&old.image_key)await deleteImage(old.image_key,env);return json({ok:true})}
- if(m&&req.method==='DELETE'){const old=await env.DB.prepare('SELECT image_key FROM products WHERE id=?').bind(m[1]).first();if(!old)return json({error:'产品不存在'},404);await env.DB.prepare('DELETE FROM products WHERE id=?').bind(m[1]).run();await deleteImage(old.image_key,env);return json({ok:true})}
+ if(m&&req.method==='DELETE'){const id=decodeURIComponent(m[1]);const old=await env.DB.prepare('SELECT image_key FROM products WHERE id=?').bind(id).first();if(!old)return json({error:'产品不存在'},404);await env.DB.prepare('DELETE FROM products WHERE id=?').bind(id).run();await deleteImage(old.image_key,env);return json({ok:true})}
  m=url.pathname.match(/^\/api\/categories\/([a-f0-9-]+)$/i);if(url.pathname==='/api/categories'&&req.method==='POST'){const b=await req.json(),name=txt(b.name,120);if(!name)return json({error:'分类名称不能为空'},400);const id=crypto.randomUUID();await env.DB.prepare('INSERT INTO categories(id,name,sort_order,is_active) VALUES(?,?,?,1)').bind(id,name,Number(b.sort_order)||0).run();return json({ok:true,id},201)}
- if(m&&req.method==='PUT'){const b=await req.json(),name=txt(b.name,120);if(!name)return json({error:'分类名称不能为空'},400);await env.DB.prepare('UPDATE categories SET name=?,sort_order=?,is_active=? WHERE id=?').bind(name,Number(b.sort_order)||0,b.is_active===false?0:1,m[1]).run();return json({ok:true})}
- if(m&&req.method==='DELETE'){const count=await env.DB.prepare('SELECT COUNT(*) AS n FROM products WHERE category_id=?').bind(m[1]).first();if(count?.n)return json({error:'该分类下还有产品，请先移动或删除产品'},409);await env.DB.prepare('DELETE FROM categories WHERE id=?').bind(m[1]).run();return json({ok:true})}
+ if(m&&req.method==='PUT'){const id=decodeURIComponent(m[1]);const b=await req.json(),name=txt(b.name,120);if(!name)return json({error:'分类名称不能为空'},400);await env.DB.prepare('UPDATE categories SET name=?,sort_order=?,is_active=? WHERE id=?').bind(name,Number(b.sort_order)||0,b.is_active===false?0:1,id).run();return json({ok:true})}
+ if(m&&req.method==='DELETE'){const id=decodeURIComponent(m[1]);const count=await env.DB.prepare('SELECT COUNT(*) AS n FROM products WHERE category_id=?').bind(id).first();if(count?.n)return json({error:'该分类下还有产品，请先移动或删除产品'},409);await env.DB.prepare('DELETE FROM categories WHERE id=?').bind(id).run();return json({ok:true})}
  if(url.pathname==='/api/settings'&&req.method==='PUT'){const b=await req.json();const keys=['phone','whatsapp','email'];for(const k of keys){const v=txt(b[k],200);await env.DB.prepare('INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value').bind(k,v).run()}return json({ok:true})}
  return json({error:'Not found'},404)
 }
@@ -60,9 +75,10 @@ const categoryPath = (id, subcategory = '') => '/products?category=' + encodeURI
   (subcategory ? '&subcategory=' + encodeURIComponent(subcategory) : '');
 const subcategoryName = (value) => String(value ?? '').trim();
 const subcategoryKey = (value) => subcategoryName(value).toUpperCase();
-const imageUrl = (product, env) => product.image_key
-  ? 'https://raw.githubusercontent.com/' + env.GITHUB_OWNER + '/' + env.GITHUB_REPO + '/' +
-    (env.GITHUB_BRANCH || 'main') + '/' + IMAGE_DIR + product.image_key
+const imageUrl = (product) => product.image_key
+  ? (String(product.image_key).startsWith('db-')
+    ? '/media/' + encodeURIComponent(product.image_key)
+    : '/uploads/' + encodeURIComponent(product.image_key))
   : '';
 
 function categorySubcategories(categoryId, catalog) {
@@ -251,6 +267,15 @@ async function handleRequest(req, env) {
     await response.body?.cancel();
     return new Response(null, response);
   }
+  if ((pathname === '/admin' || pathname === '/admin/') && req.method === 'GET') {
+    const adminUrl = new URL('/admin.html', url);
+    const asset = await env.ASSETS.fetch(new Request(adminUrl, { method: 'GET', headers: req.headers }));
+    const headers = new Headers(asset.headers);
+    headers.set('cache-control', 'no-store');
+    headers.set('x-robots-tag', 'noindex, nofollow');
+    return new Response(asset.body, { status: asset.status, headers });
+  }
+  if (pathname === '/admin.html') return Response.redirect(new URL('/admin', url), 302);
   if (pathname === '/robots.txt' && req.method === 'GET') {
     return new Response('User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nDisallow: /media/\nSitemap: ' +
       siteOrigin + '/sitemap.xml\n', {
