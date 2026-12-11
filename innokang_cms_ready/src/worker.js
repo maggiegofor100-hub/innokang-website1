@@ -6,12 +6,6 @@ const json=(data,status=200,headers={})=>new Response(JSON.stringify(data),{stat
 const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const fromB64u=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 async function sign(v,secret){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);return b64u(await crypto.subtle.sign('HMAC',k,new TextEncoder().encode(v)))}
-const fromHex=s=>Uint8Array.from(String(s||'').match(/.{2}/g)||[],x=>parseInt(x,16));
-async function passwordHash(password,saltHex){
- const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveBits']);
- const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:fromHex(saltHex),iterations:120000,hash:'SHA-256'},key,256);
- return Array.from(new Uint8Array(bits),b=>b.toString(16).padStart(2,'0')).join('');
-}
 async function passwordHash(password,saltHex){
  const salt=Uint8Array.from(String(saltHex||'').match(/.{2}/g)||[],x=>parseInt(x,16));
  const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveBits']);
