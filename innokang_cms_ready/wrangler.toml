@@ -16,6 +16,9 @@ migrations_dir = "migrations"
 
 [vars]
 ADMIN_USERNAME = "admin"
+# PBKDF2 verifier only; the initial password itself is not stored in this public repository.
+ADMIN_SALT = "439879e02ae4a9bf26f90d0891833f5e"
+ADMIN_DIGEST = "311e52966fc4a5c29f5e35f4d16f69d701601a80e3e0e8df55006020bb87605f"
 GITHUB_OWNER = "maggiegofor100-hub"
 GITHUB_REPO = "innokang-website1"
 GITHUB_BRANCH = "main"
