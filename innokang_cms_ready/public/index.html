@@ -61,8 +61,6 @@ footer{background:#0d263b;color:#d4e1e8;padding:48px 0 22px}.footgrid{display:gr
 @media(max-width:600px){.image-lightbox{padding:12px}.image-lightbox img{max-width:96vw;max-height:82vh}.image-lightbox .lightbox-close{top:8px;right:12px}}
 
 
-.cms-catalogue{margin-top:56px}.cms-group{margin:28px 0 42px}.cms-group h3{color:var(--navy);font-size:21px;margin:0 0 16px}.cms-products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.cms-product{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;cursor:pointer}.cms-product img{width:100%;height:210px;object-fit:contain;background:#f7fafb;padding:12px}.cms-product-body{padding:16px}.cms-product h4{color:var(--navy);margin:0 0 8px;font-size:16px}.cms-product p{font-size:13px;color:var(--muted);margin:6px 0;white-space:pre-wrap}.cms-product .cms-spec{color:var(--blue);font-weight:700}.cms-empty{padding:20px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);text-align:center}.cms-modal{position:fixed;inset:0;background:#061c2dcc;display:none;align-items:center;justify-content:center;padding:20px;z-index:30}.cms-modal.open{display:flex}.cms-modal-card{background:white;border-radius:14px;max-width:760px;width:100%;max-height:90vh;overflow:auto;padding:20px}.cms-modal-card img{max-width:100%;max-height:360px;object-fit:contain;display:block;margin:auto}@media(max-width:800px){.cms-products{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:540px){.cms-products{grid-template-columns:1fr}}
-
 
 /* Language selector */
 .language-picker{position:relative;display:inline-flex;align-items:center;margin-left:auto;flex-shrink:0;font-size:13px}
@@ -130,10 +128,6 @@ footer{background:#0d263b;color:#d4e1e8;padding:48px 0 22px}.footgrid{display:gr
 <article class="cat"><img src="https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&amp;fit=crop&amp;w=800&amp;q=80"/><div class="catbody"><small>04</small><h3>CIRCUMCISIONS</h3><p>Circumcision devices, kits and associated medical products.</p><a href="#contact">INQUIRE ABOUT PRODUCTS →</a></div></article>
 <article class="cat"><img src="https://images.unsplash.com/photo-1584515933487-779824d29309?auto=format&amp;fit=crop&amp;w=800&amp;q=80"/><div class="catbody"><small>05</small><h3>MEDICAL CLEANING</h3><p>Medical cleaning products and related healthcare supplies.</p><a href="#contact">INQUIRE ABOUT PRODUCTS →</a></div></article>
 <article class="cat"><img src="https://images.unsplash.com/photo-1584982751601-97dcc096659c?auto=format&amp;fit=crop&amp;w=800&amp;q=80"/><div class="catbody"><small>06</small><h3>OTHERS</h3><p>Additional medical products to meet your sourcing needs.</p><a href="#contact">INQUIRE ABOUT PRODUCTS →</a></div></article>
-</div>
-<div id="cms-product-catalogue" class="cms-catalogue" aria-live="polite">
-  <div class="section-head"><div class="kicker">Product Catalogue</div><h2>Our Products</h2><p>Explore products managed by INNOKANG.</p></div>
-  <div id="cms-product-groups"></div>
 </div>
 <div class="subcategory-panel" id="injection-pen">
 <div class="subcategory-copy">
@@ -242,24 +236,6 @@ footer{background:#0d263b;color:#d4e1e8;padding:48px 0 22px}.footgrid{display:gr
   box.addEventListener('click',function(e){if(e.target===box||e.target.closest('.lightbox-close')) close();});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&box.classList.contains('is-open')) close();});
 })();
-</script>
-
-<div id="cms-product-modal" class="cms-modal" role="dialog" aria-modal="true" aria-label="Product details"><div class="cms-modal-card"><button type="button" id="cms-modal-close" style="float:right;border:0;background:#12304a;color:white;padding:8px 12px;border-radius:6px;cursor:pointer">Close</button><div id="cms-modal-content"></div></div></div>
-<script>
-(async function(){
- const root=document.getElementById('cms-product-groups'); if(!root)return;
- const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const pt=(p,k)=>window.INNOKANG_PRODUCT_FIELD?window.INNOKANG_PRODUCT_FIELD(p,k):(p[k]||'');const trt=v=>window.INNOKANG_TR?window.INNOKANG_TR(v):v;
- try{const r=await fetch('/api/public',{cache:'no-store'});if(!r.ok)throw Error('');const data=await r.json();
- const cats=(data.categories||[]).filter(c=>c.is_active!==0); const products=data.products||[];
- if(!products.length){root.innerHTML='<div class="cms-empty">New product information will be published here. Please contact us for current product details.</div>';}
- else {root.innerHTML=cats.map(c=>{const ps=products.filter(p=>p.category_id===c.id);if(!ps.length)return '';return `<section class="cms-group"><h3>${esc(trt(c.name))}</h3><div class="cms-products">${ps.map(p=>`<article class="cms-product" tabindex="0" data-id="${esc(p.id)}"><img loading="lazy" src="${esc(p.image_url||'')}" alt="${esc(pt(p,'name'))}"><div class="cms-product-body"><h4>${esc(pt(p,'name'))}</h4>${pt(p,'subcategory')?`<p>${esc(pt(p,'subcategory'))}</p>`:''}${pt(p,'specifications')?`<p class="cms-spec">${esc(pt(p,'specifications'))}</p>`:''}<p>${esc((pt(p,'description')||'').slice(0,170))}${(pt(p,'description')||'').length>170?'…':''}</p></div></article>`).join('')}</div></section>`}).join('');
- root.querySelectorAll('.cms-product').forEach(el=>{const open=()=>{const p=products.find(x=>x.id===el.dataset.id);if(!p)return;document.getElementById('cms-modal-content').innerHTML=`<img src="${esc(p.image_url||'')}" alt="${esc(pt(p,'name'))}"><h2>${esc(pt(p,'name'))}</h2>${pt(p,'subcategory')?`<p><b>${esc(pt(p,'subcategory'))}</b></p>`:''}${pt(p,'specifications')?`<p><b>${esc(trt('Specifications:'))}</b> ${esc(pt(p,'specifications'))}</p>`:''}<p style="white-space:pre-wrap">${esc(pt(p,'description'))}</p><p><a class="btn" href="#contact">${esc(trt('Contact Us for Details'))}</a></p>`;document.getElementById('cms-product-modal').classList.add('open')};el.addEventListener('click',open);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}})});
- }
- const settings=data.settings||{}; if(settings.phone){document.querySelectorAll('a[href^="tel:"]').forEach(a=>{a.href='tel:'+settings.phone.replace(/[^0-9+]/g,'');a.textContent=settings.phone})} if(settings.whatsapp){document.querySelectorAll('a[href*="wa.me/"]').forEach(a=>a.href='https://wa.me/'+settings.whatsapp.replace(/\D/g,''))} if(settings.email){document.querySelectorAll('a[href^="mailto:"]').forEach(a=>{a.href='mailto:'+settings.email;a.textContent=settings.email})}
- }catch(e){root.innerHTML='<div class="cms-empty">Product catalogue is temporarily unavailable. Please contact us directly.</div>'}
-})();
-document.getElementById('cms-modal-close')?.addEventListener('click',()=>document.getElementById('cms-product-modal').classList.remove('open'));
-document.getElementById('cms-product-modal')?.addEventListener('click',e=>{if(e.target.id==='cms-product-modal')e.currentTarget.classList.remove('open')});
 </script>
 
 <script src="/assets/language.js"></script><script>
