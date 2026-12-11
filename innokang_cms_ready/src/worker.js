@@ -39,7 +39,7 @@ const PRODUCT_MENU=`<a href="/">Home</a>
     <div class="products-dropdown-heading"><div><span>INNOKANG PRODUCT PORTFOLIO</span><small>Medical products for professional healthcare partners</small></div><a href="/products.html">EXPLORE ALL PRODUCTS <b>↗</b></a></div>
     <div class="products-dropdown-grid">
       <a class="product-menu-card" href="/products.html?category=cat-injection">
-        <img src="https://images.unsplash.com/photo-1603398938378-e54eab446?auto=format&amp;fit=crop&amp;w=600&amp;q=80" alt="Injection and puncture medical products" loading="lazy"/>
+        <img src="/assets/injection-pens.webp" alt="Injection and puncture medical products" loading="lazy" decoding="async"/>
         <div class="product-menu-copy"><small>01 / INJECTION</small><strong>INJECTION &amp; PUNCTURES</strong><span>Injection devices, puncture products and related accessories.</span><em>INJECTION PEN INCLUDED <b>↗</b></em></div>
       </a>
       <a class="product-menu-card" href="/products.html?category=cat-surgical">
