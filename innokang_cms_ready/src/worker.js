@@ -490,7 +490,7 @@ async function handleRequest(req, env) {
     return Response.redirect(destination, 301);
   }
   if (pathname === '/robots.txt' && req.method === 'GET') {
-    return new Response('User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nDisallow: /media/\nSitemap: ' +
+    return new Response('User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nAllow: /media/\nSitemap: ' +
       siteOrigin + '/sitemap.xml\n', {
       headers: {
         'content-type': 'text/plain; charset=utf-8',
