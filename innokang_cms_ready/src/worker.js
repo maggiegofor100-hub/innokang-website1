@@ -445,18 +445,15 @@ async function handleRequest(req, env) {
   const { pathname } = url;
   if (pathname === '/assets/about-innokang.webp' && req.method === 'GET') {
     const image = await env.DB.prepare(
-      'SELECT content_type, hex(data) AS image_hex FROM product_images WHERE id=?'
+      'SELECT CAST(data AS TEXT) AS image_b64 FROM product_images WHERE id=?'
     ).bind('db-about-innokang').first();
-    if (!image || !image.image_hex) return new Response('Image unavailable', { status: 404 });
-    const hex = image.image_hex;
-    const bytes = new Uint8Array(hex.length / 2);
-    for (let i = 0; i < bytes.length; i++) {
-      bytes[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
-    }
+    if (!image || !image.image_b64) return new Response('Image unavailable', { status: 404 });
+    const binary = atob(image.image_b64);
+    const bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
     return new Response(bytes, {
       status: 200,
       headers: {
-        'content-type': image.content_type || 'image/webp',
+        'content-type': 'image/webp',
         'content-length': String(bytes.length),
         'cache-control': 'public, max-age=300, must-revalidate',
         'x-content-type-options': 'nosniff'
