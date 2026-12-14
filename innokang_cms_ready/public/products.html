@@ -65,7 +65,7 @@ body.category-view .catalogue-results{padding-top:12px}
       <a class="product-menu-card" href="/products.html?category=cat-surgical"><strong>SURGICAL BLADE &amp; SUTURES</strong><span>Precision blades, sutures and essential surgical supplies.</span></a>
       <a class="product-menu-card" href="/products.html?category=cat-gastro"><strong>GASTROENTEROLOGY SERIES</strong><span>Endoscopic and gastrointestinal devices and accessories.</span></a>
       <a class="product-menu-card" href="/products.html?category=cat-circumcision"><strong>CIRCUMCISIONS</strong><span>Circumcision devices, kits and associated products.</span></a>
-      <a class="product-menu-card" href="/products.html?category=cat-cleaning"><strong>MEDICAL CLEANING</strong><span>Medical cleaning products and healthcare supplies.</span></a>
+      <a class="product-menu-card" href="/products.html?category=cat-cleaning"><strong>MEDICAL BAG&amp;CATHETERS</strong><span>Medical bags, catheters and related medical consumables.</span></a>
       <a class="product-menu-card" href="/products.html?category=cat-others"><strong>OTHERS</strong><span>Additional products for your sourcing requirements.</span></a>
     </div>
   </div>
@@ -96,7 +96,7 @@ const categoryInfo=[
 {id:'cat-surgical',title:'SURGICAL BLADE & SUTURES',desc:'Precision surgical blades, sutures and essential surgical supplies.',mark:'SUR',fallback:'02'},
 {id:'cat-gastro',title:'GASTROENTEROLOGY SERIES',desc:'Endoscopic and gastrointestinal devices, accessories and procedure kits.',mark:'GAS',fallback:'03'},
 {id:'cat-circumcision',title:'CIRCUMCISIONS',desc:'Circumcision devices, kits and associated medical products.',mark:'MED',fallback:'04'},
-{id:'cat-cleaning',title:'MEDICAL CLEANING',desc:'Medical cleaning products and related healthcare supplies.',mark:'CLN',fallback:'05'},
+{id:'cat-cleaning',title:'MEDICAL BAG&CATHETERS',desc:'Medical bags, catheters and related medical consumables.',mark:'CLN',fallback:'05'},
 {id:'cat-others',title:'OTHERS',desc:'Additional medical products to support your sourcing requirements.',mark:'+',fallback:'06'}
 ];
 let all=[],categories=[],selected='all',selectedSubcategory='';
@@ -110,7 +110,7 @@ function selectCategory(id,sub=''){
 function renderCategories(){
  const active=categories.filter(c=>c.is_active!==0);
  const list=categoryInfo.map((info,i)=>{const c=active.find(x=>x.id===info.id);if(!c)return null;const items=categoryProducts(c.id);const image=items.find(p=>p.image_url)?.image_url||'';let subs=[...new Set(items.map(p=>String(p.subcategory||'').trim()).filter(Boolean))];if(c.id==='cat-injection'){const required=['INJECTION PEN','SYRINGE','NEEDLES'];subs=required.concat(subs.filter(s=>!required.some(x=>x.toUpperCase()===s.toUpperCase())));}return {c,info,image,subs,count:items.length};}).filter(Boolean);
- categoryGrid.innerHTML=list.map(({c,info,image,subs,count},i)=>'<article class="category-card'+(selected===c.id?' active':'')+'"><button type="button" class="category-select" data-category="'+esc(c.id)+'"><div class="category-visual"><span class="category-number">'+String(i+1).padStart(2,'0')+'</span>'+(image?'<img loading="lazy" src="'+esc(image)+'" alt="">':'')+'<span class="category-mark">'+esc(info.mark)+'</span></div><div class="category-copy"><h3>'+esc(trText(info.title))+'</h3><p>'+esc(trText(info.desc))+'</p><div class="category-meta"><span class="category-count">'+count+' '+(count===1?'PRODUCT':'PRODUCTS')+'</span><span class="category-action">VIEW PRODUCTS →</span></div></div></button>'+(subs.length?'<div class="category-subcats" aria-label="Subcategories">'+subs.map(sub=>'<button type="button" class="subcategory-btn'+(selected===c.id&&selectedSubcategory===sub?' active':'')+'" data-category="'+esc(c.id)+'" data-subcategory="'+esc(sub)+'">'+esc(trText(sub))+'</button>').join('')+'</div>':'')+'</article>').join('');
+ categoryGrid.innerHTML=list.map(({c,info,image,subs,count},i)=>'<article class="category-card'+(selected===c.id?' active':'')+'"><button type="button" class="category-select" data-category="'+esc(c.id)+'"><div class="category-visual"><span class="category-number">'+String(i+1).padStart(2,'0')+'</span>'+(image?'<img loading="lazy" src="'+esc(image)+'" alt="">':'')+'<span class="category-mark">'+esc(info.mark)+'</span></div><div class="category-copy"><h3>'+esc(trText(c.name||info.title))+'</h3><p>'+esc(trText(info.desc))+'</p><div class="category-meta"><span class="category-count">'+count+' '+(count===1?'PRODUCT':'PRODUCTS')+'</span><span class="category-action">VIEW PRODUCTS →</span></div></div></button>'+(subs.length?'<div class="category-subcats" aria-label="Subcategories">'+subs.map(sub=>'<button type="button" class="subcategory-btn'+(selected===c.id&&selectedSubcategory===sub?' active':'')+'" data-category="'+esc(c.id)+'" data-subcategory="'+esc(sub)+'">'+esc(trText(sub))+'</button>').join('')+'</div>':'')+'</article>').join('');
  categoryGrid.querySelectorAll('.category-select').forEach(btn=>btn.addEventListener('click',()=>selectCategory(btn.dataset.category)));
  categoryGrid.querySelectorAll('.subcategory-btn').forEach(btn=>btn.addEventListener('click',()=>selectCategory(btn.dataset.category,btn.dataset.subcategory)));
 }
@@ -119,7 +119,7 @@ function renderProducts(){
  if(selectedSubcategory)shown=shown.filter(p=>String(p.subcategory||'').toUpperCase().includes(selectedSubcategory.toUpperCase()));
  const active=categories.find(c=>c.id===selected);
  const info=categoryInfo.find(c=>c.id===selected);
- resultsTitle.textContent=selected==='all'?trText('All Products'):trText(info?.title||active?.name||'Products')+(selectedSubcategory?' / '+trText(selectedSubcategory):'');
+ resultsTitle.textContent=selected==='all'?trText('All Products'):trText(active?.name||info?.title||'Products')+(selectedSubcategory?' / '+trText(selectedSubcategory):'');
  resultsSubtitle.textContent=selected==='all'?trText('Browse products across our catalogue.'):shown.length+' '+trText(selectedSubcategory?'products in this subcategory':'products in this category');
  root.innerHTML=shown.length?shown.map(p=>'<a class="product-card" data-product-id="'+esc(p.id)+'" href="/product.html?id='+encodeURIComponent(p.id)+'"><img loading="lazy" src="'+esc(p.image_url||'')+'" alt="'+esc(p.name||'Medical product')+'"><div class="product-card-body"><span class="pill">'+esc(trText(p.category||active?.name||'Medical Products'))+'</span><h3 data-product-field="name">'+esc(productText(p,'name'))+'</h3>'+(productText(p,'subcategory')?'<p data-product-field="subcategory">'+esc(productText(p,'subcategory'))+'</p>':'')+(productText(p,'specifications')?'<p class="product-spec" data-product-field="specifications">'+esc(productText(p,'specifications'))+'</p>':'')+'<p>'+esc(trText('View product details'))+' →</p></div></a>').join(''):'<div class="empty">No products are currently listed in this category. Please contact us for more information.</div>';
 }

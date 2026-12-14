@@ -130,6 +130,8 @@ Object.assign(D.es,{"SURGICAL BLADES":"Hojas de bisturí","DISPOSABLE SCALPELS":
 
 let lang=localStorage.getItem('innokang_lang')||'en';
 const clean=s=>(s||'').replace(/\s+/g,' ').trim();
+Object.assign(D.zh,{"MEDICAL BAG&CATHETERS":"医用袋及导管","Medical bags, catheters and related medical consumables.":"医用袋、导管及相关医疗耗材。"});
+Object.assign(D.es,{"MEDICAL BAG&CATHETERS":"BOLSAS MÉDICAS Y CATÉTERES","Medical bags, catheters and related medical consumables.":"Bolsas médicas, catéteres y consumibles médicos relacionados."});
 function tr(s){return (D[lang]&&D[lang][clean(s)])||s}
 function productField(p,key){return p&&p[key]?String(p[key]):''}
 const productTranslationPromises=new Map();
@@ -178,6 +180,25 @@ function translateProductElements(root){
   }else translateProductElement(el);
  }
 }
-function boot(){addPicker();translate();translateProductElements(document.body);const observer=new MutationObserver(records=>{for(const r of records){if(r.type==='childList'){r.addedNodes.forEach(n=>{if(n.nodeType===1)walk(n);else if(n.nodeType===3){const v=clean(n.nodeValue);if(D[lang]&&D[lang][v])n.nodeValue=n.nodeValue.replace(v,D[lang][v]);}});translateProductElements(r.target);}}});observer.observe(document.body,{childList:true,subtree:true});}
+async function syncCategoryNames(){
+ try{
+  const response=await fetch('/api/public',{cache:'no-store'});
+  if(!response.ok)return;
+  const data=await response.json();
+  const categories=new Map((data.categories||[]).map(c=>[String(c.id),c]));
+  document.querySelectorAll('a[href*="category="]').forEach(link=>{
+   let id='';
+   try{id=new URL(link.getAttribute('href'),window.location.href).searchParams.get('category')||'';}catch(e){}
+   const category=categories.get(id);
+   if(!category)return;
+   const menuTitle=link.querySelector('strong');
+   if(menuTitle)menuTitle.textContent=tr(category.name);
+   const card=link.closest('.cat');
+   const cardTitle=card&&card.querySelector('.catbody h3');
+   if(cardTitle)cardTitle.textContent=tr(category.name);
+  });
+ }catch(e){}
+}
+function boot(){addPicker();translate();syncCategoryNames();translateProductElements(document.body);const observer=new MutationObserver(records=>{for(const r of records){if(r.type==='childList'){r.addedNodes.forEach(n=>{if(n.nodeType===1)walk(n);else if(n.nodeType===3){const v=clean(n.nodeValue);if(D[lang]&&D[lang][v])n.nodeValue=n.nodeValue.replace(v,D[lang][v]);}});translateProductElements(r.target);}}});observer.observe(document.body,{childList:true,subtree:true});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
