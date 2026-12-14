@@ -5,7 +5,7 @@ compatibility_date = "2026-12-08"
 [assets]
 directory = "./public"
 binding = "ASSETS"
-run_worker_first = ["/api/*", "/media/*", "/admin", "/admin/", "/sitemap.xml", "/robots.txt", "/", "/products", "/product", "/about", "/contact", "/blog", "/injection-pen-guide", "/surgical-blades-guide"]
+run_worker_first = ["/api/*", "/media/*", "/admin", "/admin/", "/admin.html", "/sitemap.xml", "/robots.txt", "/", "/products", "/products.html", "/product", "/product.html", "/about", "/about.html", "/contact", "/contact.html", "/blog", "/blog.html", "/injection-pen-guide", "/injection-pen-guide.html", "/surgical-blades-guide", "/surgical-blades-guide.html"]
 
 [[d1_databases]]
 binding = "DB"
