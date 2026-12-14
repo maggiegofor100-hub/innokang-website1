@@ -127,7 +127,24 @@ async function api(req,env,url){
  }
  if(url.pathname==='/api/public'&&req.method==='GET'){const [ps,cs,ss]=await Promise.all([products(env),categories(env),settings(env)]);return json({products:ps,categories:cs,settings:ss})}
  if(url.pathname==='/api/product-translation'&&req.method==='POST'){try{return await productTranslation(req,env)}catch(e){return json({error:'自动翻译暂时不可用，前台将保留英文原文'},503)}}
+ if(url.pathname==='/api/inquiries'&&req.method==='POST'){
+  const b=await req.json().catch(()=>({}));
+  if(txt(b.website,200))return json({ok:true});
+  const productId=txt(b.product_id,64),fullName=txt(b.full_name,120),email=txt(b.email,254),phone=txt(b.phone,60),message=txt(b.message,5000);
+  if(!productId||!fullName||!email||!phone||!message)return json({error:'Please complete all required fields.'},400);
+  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))return json({error:'Please enter a valid email address.'},400);
+  const product=await env.DB.prepare('SELECT p.id,p.name FROM products p JOIN categories c ON c.id=p.category_id WHERE p.id=? AND c.is_active=1').bind(productId).first();
+  if(!product)return json({error:'This product is no longer available.'},404);
+  const createdAt=new Date().toISOString();
+  await env.DB.prepare('INSERT INTO product_inquiries(id,product_id,product_name,full_name,email,phone,message,created_at,status) VALUES(?,?,?,?,?,?,?,?,?)')
+   .bind(crypto.randomUUID(),product.id,product.name,fullName,email,phone,message,createdAt,'new').run();
+  return json({ok:true});
+ }
  if(!await tokenValid(req,env))return json({error:'请先登录'},401);
+ if(url.pathname==='/api/inquiries'&&req.method==='GET'){
+  const {results=[]}=await env.DB.prepare('SELECT id,product_name,full_name,email,phone,message,created_at,status FROM product_inquiries ORDER BY created_at DESC LIMIT 300').all();
+  return json(results);
+ }
  if(url.pathname==='/api/change-password'&&req.method==='POST'){
   const b=await req.json().catch(()=>({}));
   const stored=await env.DB.prepare('SELECT salt_value,digest_value FROM admin_credentials WHERE id=1').first();
@@ -357,14 +374,20 @@ async function productPage(env, id) {
   const canonical = siteOrigin + productPath(product);
   const photo = imageUrl(product, env);
   const meta = shortenText(name + '. ' + description, 155);
-  const buyerInfo = 'For a quotation, share the product name or model, required size or specification, estimated order quantity, destination market, packaging preferences and any documentation requirements. Product suitability and regulatory status should be confirmed against the manufacturer’s current instructions and the destination market’s requirements.';
   const body = '<div>' + (photo ? '<img src="' + escapeHtml(photo) + '" alt="' + escapeHtml(name) + '">' : '') +
     '</div><div class="detail-box"><a class="pill" href="' + categoryPath(product.category_id) + '">' +
     escapeHtml(product.category || 'Medical Products') + '</a><h2 data-product-field="name">' + escapeHtml(name) + '</h2>' +
     (product.subcategory ? '<p><b>Subcategory:</b> <span data-product-field="subcategory">' + escapeHtml(product.subcategory) + '</span></p>' : '') +
     (product.specifications ? '<p><b>Specifications:</b><br><span data-product-field="specifications">' + escapeHtml(product.specifications) + '</span></p>' : '') +
     '<p data-product-field="description">' + escapeHtml(product.description || 'Please contact us for more product information.') + '</p>' +
-    '<section class="buyer-checklist"><h3>Information to Include in Your Inquiry</h3><p>' + escapeHtml(buyerInfo) + '</p></section></div>';
+    '<section class="request-now" id="request-now"><h3>REQUEST NOW</h3><p class="request-intro">Send us your inquiry and our team will get back to you.</p>' +
+    '<form id="product-inquiry-form"><input type="hidden" name="product_id" value="' + escapeHtml(id) + '">' +
+    '<div class="request-grid"><label>Full Name *<input name="full_name" autocomplete="name" maxlength="120" required placeholder="Your full name"></label>' +
+    '<label>Email Address *<input name="email" type="email" autocomplete="email" maxlength="254" required placeholder="name@company.com"></label>' +
+    '<label>Phone / WhatsApp *<input name="phone" type="tel" autocomplete="tel" maxlength="60" required placeholder="Country code + phone number"></label>' +
+    '<label class="request-message">Inquiry Details *<textarea name="message" maxlength="5000" required placeholder="Please tell us the quantity, specifications, destination market and any questions."></textarea></label></div>' +
+    '<label class="request-trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>' +
+    '<button class="request-submit" type="submit">SUBMIT INQUIRY</button><p class="request-status" id="inquiry-status" role="status" aria-live="polite"></p></form></section></div>';
   return {
     title: productTitle(name),
     heading: name,
