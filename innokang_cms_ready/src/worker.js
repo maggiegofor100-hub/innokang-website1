@@ -131,13 +131,13 @@ async function api(req,env,url){
   const b=await req.json().catch(()=>({}));
   if(txt(b.website,200))return json({ok:true});
   const productId=txt(b.product_id,64),fullName=txt(b.full_name,120),email=txt(b.email,254),phone=txt(b.phone,60),message=txt(b.message,5000);
-  if(!productId||!fullName||!email||!phone||!message)return json({error:'Please complete all required fields.'},400);
-  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))return json({error:'Please enter a valid email address.'},400);
+  if(!productId||!fullName||!email||!message)return json({error:'Please complete your name, email and inquiry details.'},400);
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return json({error:'Please enter a valid email address.'},400);
   const product=await env.DB.prepare('SELECT p.id,p.name FROM products p JOIN categories c ON c.id=p.category_id WHERE p.id=? AND c.is_active=1').bind(productId).first();
   if(!product)return json({error:'This product is no longer available.'},404);
   const createdAt=new Date().toISOString();
   await env.DB.prepare('INSERT INTO product_inquiries(id,product_id,product_name,full_name,email,phone,message,created_at,status) VALUES(?,?,?,?,?,?,?,?,?)')
-   .bind(crypto.randomUUID(),product.id,product.name,fullName,email,phone,message,createdAt,'new').run();
+   .bind(crypto.randomUUID(),product.id,product.name,fullName,email,phone||'',message,createdAt,'new').run();
   return json({ok:true});
  }
  if(!await tokenValid(req,env))return json({error:'请先登录'},401);
@@ -384,7 +384,7 @@ async function productPage(env, id) {
     '<form id="product-inquiry-form"><input type="hidden" name="product_id" value="' + escapeHtml(id) + '">' +
     '<div class="request-grid"><label>Full Name *<input name="full_name" autocomplete="name" maxlength="120" required placeholder="Your full name"></label>' +
     '<label>Email Address *<input name="email" type="email" autocomplete="email" maxlength="254" required placeholder="name@company.com"></label>' +
-    '<label>Phone / WhatsApp *<input name="phone" type="tel" autocomplete="tel" maxlength="60" required placeholder="Country code + phone number"></label>' +
+    '<label>Phone / WhatsApp (Optional)<input name="phone" type="tel" autocomplete="tel" maxlength="60" placeholder="Country code + phone number (optional)"></label>' +
     '<label class="request-message">Inquiry Details *<textarea name="message" maxlength="5000" required placeholder="Please tell us the quantity, specifications, destination market and any questions."></textarea></label></div>' +
     '<label class="request-trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>' +
     '<button class="request-submit" type="submit">SUBMIT INQUIRY</button><p class="request-status" id="inquiry-status" role="status" aria-live="polite"></p></form></section></div>';
