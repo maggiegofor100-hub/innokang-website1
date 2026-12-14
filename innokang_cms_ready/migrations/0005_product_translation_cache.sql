@@ -1,0 +1,2 @@
+CREATE TABLE IF NOT EXISTS product_translations (product_id TEXT NOT NULL, language TEXT NOT NULL CHECK(language IN ('zh','es')), field TEXT NOT NULL, source_hash TEXT NOT NULL, translated_text TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY (product_id, language, field, source_hash));
+CREATE INDEX IF NOT EXISTS idx_product_translations_lookup ON product_translations(product_id, language, field);

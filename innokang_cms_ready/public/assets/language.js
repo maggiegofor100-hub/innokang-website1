@@ -125,14 +125,59 @@ Object.assign(D.es,{
 Object.assign(D.zh, { SYRINGE: "注射器", NEEDLES: "针头", Subcategories: "子分类" });
 Object.assign(D.es, { SYRINGE: "Jeringas", NEEDLES: "Agujas", Subcategories: "Subcategorías" });
 
+Object.assign(D.zh,{"SURGICAL BLADES":"手术刀片","DISPOSABLE SCALPELS":"一次性手术刀","SURGICAL SUTURES":"外科缝合线","SYRINGES":"注射器","NEEDLES":"针头"});
+Object.assign(D.es,{"SURGICAL BLADES":"Hojas de bisturí","DISPOSABLE SCALPELS":"Bisturíes desechables","SURGICAL SUTURES":"Suturas quirúrgicas","SYRINGES":"Jeringas","NEEDLES":"Agujas"});
+
 let lang=localStorage.getItem('innokang_lang')||'en';
 const clean=s=>(s||'').replace(/\s+/g,' ').trim();
 function tr(s){return (D[lang]&&D[lang][clean(s)])||s}
-function productField(p,key){const v=lang==='en'?'':p[key+'_'+lang];return v&&String(v).trim()?v:(p[key]||'')}
-window.INNOKANG_LANG=()=>lang;window.INNOKANG_TR=tr;window.INNOKANG_PRODUCT_FIELD=productField;
+function productField(p,key){return p&&p[key]?String(p[key]):''}
+const productTranslationPromises=new Map();
+async function translateProduct(id,fields){
+ if(lang==='en')return {};
+ const selected=[...new Set((fields||['name','subcategory','specifications','description']).filter(x=>['name','subcategory','specifications','description'].includes(x)))];
+ const cacheKey=String(id)+'|'+lang+'|'+selected.join(',');
+ if(productTranslationPromises.has(cacheKey))return productTranslationPromises.get(cacheKey);
+ const task=fetch('/api/product-translation',{method:'POST',headers:{'content-type':'application/json'},credentials:'same-origin',body:JSON.stringify({product_id:id,language:lang,fields:selected})})
+  .then(async r=>{const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||'Translation unavailable');return data.translations||{};})
+  .catch(e=>{productTranslationPromises.delete(cacheKey);throw e;});
+ productTranslationPromises.set(cacheKey,task);
+ return task;
+}
+window.INNOKANG_LANG=()=>lang;window.INNOKANG_TR=tr;window.INNOKANG_PRODUCT_FIELD=productField;window.INNOKANG_TRANSLATE_PRODUCT=translateProduct;
 function walk(root){if(!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const p=n.parentElement;if(!p||/^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA|INPUT|OPTION)$/i.test(p.tagName)||p.closest('[data-no-translate]'))continue;const v=clean(n.nodeValue);if(v&&D[lang]&&D[lang][v])n.nodeValue=n.nodeValue.replace(v,D[lang][v]);}}
 function translate(){document.documentElement.lang=lang==='zh'?'zh-CN':lang;document.title=tr(document.title);const meta=document.querySelector('meta[name="description"]');if(meta)meta.content=tr(meta.content);walk(document.body);document.querySelectorAll('[aria-label],[placeholder],[title]').forEach(el=>['aria-label','placeholder','title'].forEach(a=>{if(el.hasAttribute(a))el.setAttribute(a,tr(el.getAttribute(a)))}));}
 function addPicker(){const nav=document.querySelector('header nav');if(!nav||document.getElementById('innokang-language'))return;const wrap=document.createElement('div');wrap.id='innokang-language';wrap.className='language-picker';wrap.innerHTML='<button type="button" class="language-current" aria-label="Select language" aria-expanded="false">🌐 <span>EN</span>⌄</button><div class="language-options" hidden><button type="button" data-lang="en">English</button><button type="button" data-lang="zh">简体中文</button><button type="button" data-lang="es">Español</button></div>';nav.insertAdjacentElement('afterend',wrap);const b=wrap.querySelector('.language-current'),opts=wrap.querySelector('.language-options');b.addEventListener('click',()=>{opts.hidden=!opts.hidden;b.setAttribute('aria-expanded',String(!opts.hidden))});opts.addEventListener('click',e=>{const x=e.target.closest('[data-lang]');if(!x)return;lang=x.dataset.lang;localStorage.setItem('innokang_lang',lang);opts.hidden=true;b.querySelector('span').textContent=lang==='zh'?'中文':lang==='es'?'ES':'EN';location.reload()});b.querySelector('span').textContent=lang==='zh'?'中文':lang==='es'?'ES':'EN';document.addEventListener('click',e=>{if(!wrap.contains(e.target))opts.hidden=true});}
-function boot(){addPicker();translate();const observer=new MutationObserver(records=>{for(const r of records){if(r.type==='childList')r.addedNodes.forEach(n=>{if(n.nodeType===1)walk(n);else if(n.nodeType===3){const v=clean(n.nodeValue);if(D[lang]&&D[lang][v])n.nodeValue=n.nodeValue.replace(v,D[lang][v]);}})}});observer.observe(document.body,{childList:true,subtree:true});}
+async function translateProductElement(el){
+ if(lang==='en'||!el||!el.dataset.productId||el.dataset.translationLang===lang||el.dataset.translationState==='pending')return;
+ const nodes=[...el.querySelectorAll('[data-product-field]')];
+ const fields=[...new Set(nodes.map(n=>n.dataset.productField).filter(x=>['name','subcategory','specifications','description'].includes(x)))];
+ if(!fields.length)return;
+ el.dataset.translationState='pending';
+ try{
+  const translations=await translateProduct(el.dataset.productId,fields);
+  nodes.forEach(node=>{const value=translations[node.dataset.productField];if(value)node.textContent=value;});
+  el.dataset.translationLang=lang;el.dataset.translationState='done';
+  if(el.id==='detail'&&translations.name){
+   document.title=translations.name+' | INNOKANG';
+   const heading=document.querySelector('.page-hero h1,#title');if(heading)heading.textContent=translations.name;
+  }
+ }catch(e){el.dataset.translationState='failed';}
+}
+let productObserver;
+function translateProductElements(root){
+ if(lang==='en'||!root)return;
+ const found=[];
+ if(root.nodeType===1&&root.matches&&root.matches('[data-product-id]'))found.push(root);
+ if(root.querySelectorAll)found.push(...root.querySelectorAll('[data-product-id]'));
+ for(const el of found){
+  if(el.id==='detail')translateProductElement(el);
+  else if('IntersectionObserver' in window){
+   if(!productObserver)productObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){productObserver.unobserve(entry.target);translateProductElement(entry.target);}}),{rootMargin:'220px'});
+   productObserver.observe(el);
+  }else translateProductElement(el);
+ }
+}
+function boot(){addPicker();translate();translateProductElements(document.body);const observer=new MutationObserver(records=>{for(const r of records){if(r.type==='childList'){r.addedNodes.forEach(n=>{if(n.nodeType===1)walk(n);else if(n.nodeType===3){const v=clean(n.nodeValue);if(D[lang]&&D[lang][v])n.nodeValue=n.nodeValue.replace(v,D[lang][v]);}});translateProductElements(r.target);}}});observer.observe(document.body,{childList:true,subtree:true});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();

@@ -22,3 +22,6 @@ ADMIN_DIGEST = "311e52966fc4a5c29f5e35f4d16f69d701601a80e3e0e8df55006020bb87605f
 GITHUB_OWNER = "maggiegofor100-hub"
 GITHUB_REPO = "innokang-website1"
 GITHUB_BRANCH = "main"
+
+[ai]
+binding = "AI"
