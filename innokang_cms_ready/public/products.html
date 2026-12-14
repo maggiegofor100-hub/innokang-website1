@@ -89,7 +89,7 @@ body.category-view .catalogue-results{padding-top:12px}
 <script>
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const trText=s=>window.INNOKANG_TR?window.INNOKANG_TR(s):s;
-const slugPart=value=>String(value??'').normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const slugPart=value=>String(value??'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const productPath=p=>'/product/'+slugPart(p.name||'medical-product')+'-'+slugPart(p.id).replace(/-/g,'').slice(-8);
 const productText=(p,k)=>p[k]||'';
 const categoryInfo=[
