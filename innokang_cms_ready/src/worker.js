@@ -419,9 +419,33 @@ async function productPage(env, id) {
     }
   };
 }
-function rewritePage(response, page, pathname) {
+function categoryMenuMarkup(activeCategories) {
+  return activeCategories.map(category => {
+    const id = escapeHtml(category.id);
+    const name = escapeHtml(category.name || 'Medical Products');
+    const description = 'Explore ' + escapeHtml(String(category.name || 'medical products').toLowerCase()) + ' and related healthcare supplies from INNOKANG.';
+    const injection = category.id === injectionCategory ? '<em>INJECTION PEN ↗</em>' : '';
+    return '<a class="product-menu-card" href="' + categoryPath(id) + '"><strong>' + name + '</strong><span>' + description + '</span>' + injection + '</a>';
+  }).join('');
+}
+function homeCategoryMarkup(activeCategories, catalog) {
+  const fallbackImage = '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="440" viewBox="0 0 900 440"><rect width="900" height="440" fill="#edf6f8"/><circle cx="450" cy="174" r="86" fill="#fff" stroke="#c6e1e6" stroke-width="5"/><path d="M425 119h50v30h30v50h-30v30h-50v-30h-30v-50h30z" fill="#0a829c"/><text x="450" y="324" font-family="Arial,sans-serif" font-size="31" text-anchor="middle" fill="#476174" letter-spacing="6">INNOKANG</text><text x="450" y="365" font-family="Arial,sans-serif" font-size="18" text-anchor="middle" fill="#72889a" letter-spacing="3">MEDICAL SUPPLIES</text></svg>';
+  const image = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(fallbackImage);
+  return activeCategories.map((category, index) => {
+    const id = escapeHtml(category.id), name = escapeHtml(category.name || 'Medical Products');
+    const listed = catalog.filter(product => product.category_id === category.id);
+    const subcategories = categorySubcategories(category.id, listed);
+    const pills = subcategories.length ? '<div class="subcats">' + subcategories.map(label => '<span>' + escapeHtml(label) + '</span>').join('') + '</div>' : '';
+    const count = listed.length + (listed.length === 1 ? ' PRODUCT' : ' PRODUCTS');
+    return '<article class="cat" data-category-id="' + id + '"><img class="category-cover" src="' + image + '" alt="INNOKANG ' + name + '" loading="lazy" decoding="async"/><div class="catbody"><small>' + String(index+1).padStart(2,'0') + '</small><h3>' + name + '</h3><p>Explore ' + escapeHtml(String(category.name || 'medical products').toLowerCase()) + ' from INNOKANG.</p>' + pills + '<a href="' + categoryPath(id) + '">VIEW CATEGORY →</a><span class="category-count">' + count + '</span></div></article>';
+  }).join('');
+}
+function rewritePage(response, page, pathname, activeCategories = [], catalog = []) {
   const isProductPage = pathname === '/product' || pathname === '/product.html' || pathname.startsWith('/product/');
-  const writer = new HTMLRewriter().on('head', {
+  const writer = new HTMLRewriter()
+    .on('.products-dropdown-grid', { element(grid) { grid.setInnerContent(categoryMenuMarkup(activeCategories), { html: true }); } })
+    .on('#home-category-grid', { element(grid) { grid.setInnerContent(homeCategoryMarkup(activeCategories, catalog), { html: true }); } })
+    .on('head', {
     element(head) {
       head.append('<link rel="canonical" href="' + escapeHtml(page.canonical) + '">', { html: true });
       if (!page.schema) return;
@@ -571,7 +595,12 @@ async function handleRequest(req, env) {
   if (isProductRoute) assetUrl.pathname = '/product.html';
   else if (pathname !== '/' && !pathname.includes('.')) assetUrl.pathname = pathname + '.html';
   const response = await env.ASSETS.fetch(new Request(assetUrl.toString(), { method: req.method, headers: assetHeaders }));
-  return response.ok ? rewritePage(response, page, pathname) : response;
+  if (!response.ok) return response;
+  const activeCategories = (await categories(env)).filter(isPublished);
+  const allProducts = await products(env);
+  const activeIds = new Set(activeCategories.map(category => category.id));
+  const catalog = allProducts.filter(product => isPublished(product) && activeIds.has(product.category_id));
+  return rewritePage(response, page, pathname, activeCategories, catalog);
 }
 
 export default { fetch: handleRequest };
