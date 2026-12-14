@@ -444,12 +444,17 @@ async function handleRequest(req, env) {
   const url = new URL(req.url);
   const { pathname } = url;
   if (pathname === '/assets/about-innokang.webp' && req.method === 'GET') {
-    const image = await fetch('https://raw.githubusercontent.com/maggiegofor100-hub/innokang-website1/main/innokang_cms_ready/public/assets/about-innokang.webp');
-    if (!image.ok) return new Response('Image unavailable', { status: image.status });
-    const headers = new Headers(image.headers);
-    headers.set('content-type', 'image/webp');
-    headers.set('cache-control', 'public, max-age=86400');
-    return new Response(image.body, { status: 200, headers });
+    const image = await env.DB.prepare(
+      'SELECT content_type, data FROM product_images WHERE id=?'
+    ).bind('db-about-innokang').first();
+    if (!image) return new Response('Image unavailable', { status: 404 });
+    return new Response(image.data, {
+      headers: {
+        'content-type': image.content_type || 'image/webp',
+        'cache-control': 'public, max-age=86400',
+        'x-content-type-options': 'nosniff'
+      }
+    });
   }
   if (pathname.startsWith('/api/') || pathname.startsWith('/media/')) {
     try {
