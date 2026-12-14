@@ -1,7 +1,7 @@
 const COOKIE='innokang_admin';
 const MAX_IMAGE=900*1024;
 const IMAGE_DIR='innokang_cms_ready/public/uploads/';
-const DEFAULT_CATEGORIES=['INJECTION & PUNCTURES','SURGICAL BLADE & SUTURES','GASTROENTEROLOGY SERIES','CIRCUMCISIONS','MEDICAL CLEANING','OTHERS'];
+const DEFAULT_CATEGORIES=['INJECTION & PUNCTURES','SURGICAL BLADE & SUTURES','GASTROENTEROLOGY SERIES','CIRCUMCISIONS','MEDICAL BAG&CATHETERS','OTHERS'];
 const json=(data,status=200,headers={})=>new Response(JSON.stringify(data),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store',...headers}});
 const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const fromB64u=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
@@ -148,7 +148,28 @@ async function api(req,env,url){
  if(url.pathname==='/api/products'&&req.method==='POST'){const f=await req.formData();const name=txt(f.get('name'),180),category_id=txt(f.get('category_id'),64);if(!name||!category_id)return json({error:'请填写产品名称并选择分类'},400);const cat=await env.DB.prepare('SELECT id FROM categories WHERE id=?').bind(category_id).first();if(!cat)return json({error:'产品分类不存在'},400);let img;try{img=await uploadImage(f.get('image'),env)}catch(e){return json({error:e.message},400)}const id=crypto.randomUUID(),now=new Date().toISOString();try{await env.DB.prepare('INSERT INTO products(id,name,category_id,subcategory,specifications,description,name_zh,name_es,subcategory_zh,subcategory_es,specifications_zh,specifications_es,description_zh,description_es,image_key,image_type,sort_order,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').bind(id,name,category_id,txt(f.get('subcategory'),180),txt(f.get('specifications'),1500),txt(f.get('description'),10000),txt(f.get('name_zh'),180),txt(f.get('name_es'),180),txt(f.get('subcategory_zh'),180),txt(f.get('subcategory_es'),180),txt(f.get('specifications_zh'),1500),txt(f.get('specifications_es'),1500),txt(f.get('description_zh'),10000),txt(f.get('description_es'),10000),img.key,img.type,Number(f.get('sort_order')||0),now,now).run()}catch(e){await deleteImage(img.key,env);throw e}return json({ok:true,id},201)}
  let m=url.pathname.match(/^\/api\/products\/([^/]+)$/i);if(m&&req.method==='PUT'){const id=decodeURIComponent(m[1]),old=await env.DB.prepare('SELECT * FROM products WHERE id=?').bind(id).first();if(!old)return json({error:'产品不存在'},404);const f=await req.formData();const name=txt(f.get('name'),180),category_id=txt(f.get('category_id'),64);if(!name||!category_id)return json({error:'请填写产品名称并选择分类'},400);const cat=await env.DB.prepare('SELECT id FROM categories WHERE id=?').bind(category_id).first();if(!cat)return json({error:'产品分类不存在'},400);let key=old.image_key,type=old.image_type,newKey='';const file=f.get('image');if(file instanceof File&&file.size){try{const im=await uploadImage(file,env);key=im.key;type=im.type;newKey=im.key}catch(e){return json({error:e.message},400)}}await env.DB.prepare('UPDATE products SET name=?,category_id=?,subcategory=?,specifications=?,description=?,name_zh=?,name_es=?,subcategory_zh=?,subcategory_es=?,specifications_zh=?,specifications_es=?,description_zh=?,description_es=?,image_key=?,image_type=?,sort_order=?,updated_at=? WHERE id=?').bind(name,category_id,txt(f.get('subcategory'),180),txt(f.get('specifications'),1500),txt(f.get('description'),10000),txt(f.get('name_zh'),180),txt(f.get('name_es'),180),txt(f.get('subcategory_zh'),180),txt(f.get('subcategory_es'),180),txt(f.get('specifications_zh'),1500),txt(f.get('specifications_es'),1500),txt(f.get('description_zh'),10000),txt(f.get('description_es'),10000),key,type,Number(f.get('sort_order')||0),new Date().toISOString(),id).run();await env.DB.prepare('DELETE FROM product_translations WHERE product_id=?').bind(id).run();if(newKey&&old.image_key)await deleteImage(old.image_key,env);return json({ok:true})}
  if(m&&req.method==='DELETE'){const id=decodeURIComponent(m[1]);const old=await env.DB.prepare('SELECT image_key FROM products WHERE id=?').bind(id).first();if(!old)return json({error:'产品不存在'},404);await env.DB.prepare('DELETE FROM products WHERE id=?').bind(id).run();await env.DB.prepare('DELETE FROM product_translations WHERE product_id=?').bind(id).run();await deleteImage(old.image_key,env);return json({ok:true})}
- m=url.pathname.match(/^\/api\/categories\/([^/]+)$/i);if(url.pathname==='/api/categories'&&req.method==='POST'){const b=await req.json(),name=txt(b.name,120);if(!name)return json({error:'分类名称不能为空'},400);const id=crypto.randomUUID();await env.DB.prepare('INSERT INTO categories(id,name,sort_order,is_active) VALUES(?,?,?,1)').bind(id,name,Number(b.sort_order)||0).run();return json({ok:true,id},201)}
+ m=url.pathname.match(/^\/api\/categories\/([^/]+)$/i);
+ if(url.pathname==='/api/categories'&&req.method==='POST'){
+  const b=await req.json().catch(()=>({}));
+  const name=txt(b.name,120);
+  if(!name)return json({error:'分类名称不能为空'},400);
+  const sortOrder=Number.isFinite(Number(b.sort_order))?Math.trunc(Number(b.sort_order)):0;
+  const existing=await env.DB.prepare('SELECT id FROM categories WHERE lower(trim(name))=lower(trim(?)) LIMIT 1').bind(name).first();
+  if(existing){
+   await env.DB.prepare('UPDATE categories SET name=?,sort_order=?,is_active=1 WHERE id=?').bind(name,sortOrder,existing.id).run();
+   return json({ok:true,id:existing.id,existing:true},200);
+  }
+  const id=crypto.randomUUID();
+  try{
+   await env.DB.prepare('INSERT INTO categories(id,name,sort_order,is_active) VALUES(?,?,?,1)').bind(id,name,sortOrder).run();
+  }catch(error){
+   const duplicate=await env.DB.prepare('SELECT id FROM categories WHERE lower(trim(name))=lower(trim(?)) LIMIT 1').bind(name).first();
+   if(!duplicate)throw error;
+   await env.DB.prepare('UPDATE categories SET name=?,sort_order=?,is_active=1 WHERE id=?').bind(name,sortOrder,duplicate.id).run();
+   return json({ok:true,id:duplicate.id,existing:true},200);
+  }
+  return json({ok:true,id,existing:false},201);
+ }
  if(m&&req.method==='PUT'){const id=decodeURIComponent(m[1]);const b=await req.json(),name=txt(b.name,120);if(!name)return json({error:'分类名称不能为空'},400);await env.DB.prepare('UPDATE categories SET name=?,sort_order=?,is_active=? WHERE id=?').bind(name,Number(b.sort_order)||0,b.is_active===false?0:1,id).run();return json({ok:true})}
  if(m&&req.method==='DELETE'){const id=decodeURIComponent(m[1]);const count=await env.DB.prepare('SELECT COUNT(*) AS n FROM products WHERE category_id=?').bind(id).first();if(count?.n)return json({error:'该分类下还有产品，请先移动或删除产品'},409);await env.DB.prepare('DELETE FROM categories WHERE id=?').bind(id).run();return json({ok:true})}
  if(url.pathname==='/api/settings'&&req.method==='PUT'){const b=await req.json();const keys=['phone','whatsapp','email'];for(const k of keys){const v=txt(b[k],200);await env.DB.prepare('INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value').bind(k,v).run()}return json({ok:true})}
@@ -164,7 +185,7 @@ const categoryDescriptions = {
   'cat-surgical': 'Explore surgical blades, sutures and essential surgical supplies from INNOKANG.',
   'cat-gastro': 'Explore gastrointestinal and endoscopy devices and accessories from INNOKANG.',
   'cat-circumcision': 'Explore circumcision devices, kits and related medical products from INNOKANG.',
-  'cat-cleaning': 'Explore medical cleaning products and healthcare hygiene supplies from INNOKANG.',
+  'cat-cleaning': 'Explore medical bags, catheters and related medical consumables from INNOKANG.',
   'cat-others': 'Explore additional medical products and healthcare supplies from INNOKANG.'
 };
 const injectionDescriptions = {
@@ -365,6 +386,7 @@ async function handleRequest(req, env) {
     try {
       return await api(req, env, url);
     } catch (error) {
+      console.error('INNOKANG API failure', { method: req.method, path: pathname, error: String(error) });
       return json({
         error: '服务器处理失败，请检查 D1 数据库及图片存储配置',
         detail: env.ENVIRONMENT === 'development' ? String(error) : undefined
