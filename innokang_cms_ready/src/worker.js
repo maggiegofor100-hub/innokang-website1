@@ -68,7 +68,7 @@ async function api(req,env,url){
   if(!/^db-[a-f0-9-]+$/i.test(mediaKey))return new Response('Not found',{status:404});
   const image=await env.DB.prepare('SELECT content_type,data FROM product_images WHERE id=?').bind(mediaKey).first();
   if(!image)return new Response('Not found',{status:404});
-  return new Response(image.data,{headers:{'content-type':image.content_type||'application/octet-stream','cache-control':'public, max-age=31536000, immutable','x-content-type-options':'nosniff'}});
+  return new Response(new Uint8Array(image.data),{headers:{'content-type':image.content_type||'application/octet-stream','cache-control':'public, max-age=31536000, immutable','x-content-type-options':'nosniff'}});
  }
  if(url.pathname==='/api/public'&&req.method==='GET'){const [ps,cs,ss]=await Promise.all([products(env),categories(env),settings(env)]);return json({products:ps,categories:cs,settings:ss})}
  if(!await tokenValid(req,env))return json({error:'请先登录'},401);
