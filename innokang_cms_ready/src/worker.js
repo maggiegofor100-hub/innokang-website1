@@ -194,7 +194,7 @@ async function api(req,env,url){
 }
 
 const siteOrigin = 'https://www.innokang.com';
-const staticPages = ['/', '/products', '/about', '/contact', '/blog', '/injection-pen-guide', '/surgical-blades-guide'];
+const staticPages = ['/', '/products', '/about', '/contact', '/blog', '/injection-pen-guide', '/surgical-blades-guide', '/plastibell-circumcision-guide'];
 const injectionCategory = 'cat-injection';
 const injectionSubcategories = ['INJECTION PEN', 'SYRINGE', 'NEEDLES'];
 const categoryDescriptions = {
@@ -518,7 +518,7 @@ async function handleRequest(req, env) {
       }, 500);
     }
   }
-  if (req.method === 'HEAD' && ([...staticPages, '/product', '/product.html', '/products.html', '/about.html', '/contact.html', '/blog.html', '/injection-pen-guide.html', '/surgical-blades-guide.html', '/sitemap.xml', '/robots.txt'].includes(pathname) || pathname.startsWith('/product/'))) {
+  if (req.method === 'HEAD' && ([...staticPages, '/product', '/product.html', '/products.html', '/about.html', '/contact.html', '/blog.html', '/injection-pen-guide.html', '/surgical-blades-guide.html', '/plastibell-circumcision-guide.html', '/sitemap.xml', '/robots.txt'].includes(pathname) || pathname.startsWith('/product/'))) {
     const response = await handleRequest(new Request(req, { method: 'GET' }), env);
     await response.body?.cancel();
     return new Response(null, response);
@@ -554,7 +554,8 @@ async function handleRequest(req, env) {
     '/contact.html': '/contact',
     '/blog.html': '/blog',
     '/injection-pen-guide.html': '/injection-pen-guide',
-    '/surgical-blades-guide.html': '/surgical-blades-guide'
+    '/surgical-blades-guide.html': '/surgical-blades-guide',
+    '/plastibell-circumcision-guide.html': '/plastibell-circumcision-guide'
   };
   if (req.method === 'GET' && cleanPathRedirects[pathname]) {
     const destination = new URL(cleanPathRedirects[pathname] + url.search, url);
