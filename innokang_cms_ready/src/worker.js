@@ -188,16 +188,34 @@ const categoryDescriptions = {
   'cba7cc56-7eb0-4dd9-8de3-f9184e7ad459': 'Explore medical accessories and related healthcare supplies from INNOKANG.'
 };
 const injectionDescriptions = {
-  'INJECTION PEN': 'Browse empty injection pen devices and review product specifications for medical device sourcing.',
-  SYRINGE: 'Contact INNOKANG about syringe specifications, availability and wholesale enquiries.',
-  NEEDLES: 'Contact INNOKANG about medical needle specifications, availability and wholesale enquiries.'
+  'INJECTION PEN': 'Explore empty injection pen devices and review model specifications, cartridge compatibility and packaging details for medical device sourcing.',
+  SYRINGE: 'Browse syringe products and request available capacities, needle configurations, materials and packaging details from INNOKANG.',
+  NEEDLES: 'Explore medical needles for injection and puncture applications. Request available gauges, lengths, models and packaging information.'
+};
+const subcategoryDescriptions = {
+  'SURGICAL BLADES': 'Browse surgical blades for common No. 3 and No. 4 handles, with product specifications and packaging information for medical supply buyers.',
+  'DISPOSABLE SCALPELS': 'Browse disposable surgical scalpels and review model, blade and packaging details for professional medical supply sourcing.',
+  'SURGICAL SUTURES': 'Explore absorbable and non-absorbable surgical sutures in braided and monofilament materials. Request sizes, needle configurations and packaging details.'
 };
 
 const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (character) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 })[character]);
 const isPublished = (item) => item.is_active !== 0 && item.is_active !== '0';
-const productPath = (id) => '/product?id=' + encodeURIComponent(id);
+const slugPart = (value) => String(value ?? '').normalize('NFKD')
+  .replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const productSlug = (product) => slugPart(product.name || 'medical-product') + '-' +
+  (slugPart(product.id).replace(/-/g, '').slice(-8) || 'item');
+const productPath = (product) => '/product/' + productSlug(product);
+const shortenText = (value, maxLength = 155) => {
+  const text = String(value ?? '').replace(/\s+/g, ' ').trim();
+  if (text.length <= maxLength) return text;
+  const limit = Math.max(1, maxLength - 1);
+  const shortened = text.slice(0, limit).replace(/\s+\S*$/, '').trim() || text.slice(0, limit);
+  return shortened.replace(/[.,;:]+$/, '') + '…';
+};
+const productTitle = (name) => shortenText(name, 48) + ' | INNOKANG';
 const categoryPath = (id, subcategory = '') => '/products?category=' + encodeURIComponent(id) +
   (subcategory ? '&subcategory=' + encodeURIComponent(subcategory) : '');
 const subcategoryName = (value) => String(value ?? '').trim();
@@ -227,19 +245,42 @@ async function sitemap(env) {
   const categoryIds = new Set(activeCategories.map(category => category.id));
   const catalog = allProducts.filter(product => isPublished(product) && categoryIds.has(product.category_id));
   const paths = [...staticPages];
+  const lastModified = new Map();
+  const newestDate = (items) => items.map(item => item.updated_at).filter(value =>
+    value && Number.isFinite(Date.parse(value))
+  ).sort((a, b) => Date.parse(b) - Date.parse(a))[0] || '';
   for (const category of activeCategories) {
     const listed = catalog.filter(product => product.category_id === category.id);
     if (!listed.length) continue;
-    paths.push(categoryPath(category.id));
+    const categoryUrl = categoryPath(category.id);
+    paths.push(categoryUrl);
+    const categoryDate = newestDate(listed);
+    if (categoryDate) lastModified.set(categoryUrl, categoryDate);
     const keys = new Set(listed.map(product => subcategoryKey(product.subcategory)));
     for (const subcategory of categorySubcategories(category.id, listed)) {
-      if (keys.has(subcategoryKey(subcategory))) paths.push(categoryPath(category.id, subcategory));
+      if (!keys.has(subcategoryKey(subcategory))) continue;
+      const subcategoryUrl = categoryPath(category.id, subcategory);
+      paths.push(subcategoryUrl);
+      const subcategoryDate = newestDate(listed.filter(product =>
+        subcategoryKey(product.subcategory) === subcategoryKey(subcategory)
+      ));
+      if (subcategoryDate) lastModified.set(subcategoryUrl, subcategoryDate);
     }
   }
-  paths.push(...catalog.map(product => productPath(product.id)));
+  for (const product of catalog) {
+    const path = productPath(product);
+    paths.push(path);
+    if (product.updated_at && Number.isFinite(Date.parse(product.updated_at))) {
+      lastModified.set(path, product.updated_at);
+    }
+  }
   const xml = '<?xml version="1.0" encoding="UTF-8"?>\n' +
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-    paths.map(path => '<url><loc>' + escapeHtml(siteOrigin + path) + '</loc></url>').join('\n') + '\n</urlset>';
+    paths.map(path => {
+      const date = lastModified.get(path);
+      const lastmod = date ? '<lastmod>' + new Date(date).toISOString() + '</lastmod>' : '';
+      return '<url><loc>' + escapeHtml(siteOrigin + path) + '</loc>' + lastmod + '</url>';
+    }).join('\n') + '\n</urlset>';
   return new Response(xml, {
     headers: {
       'content-type': 'application/xml; charset=utf-8',
@@ -263,14 +304,15 @@ async function categoryPage(url, env, categoryId) {
   const name = category.name || 'Medical Products';
   const canonical = siteOrigin + categoryPath(categoryId, subcategory);
   const description = (categoryId === injectionCategory && subcategory && injectionDescriptions[subcategory]) ||
-    (subcategory ? 'Explore ' + subcategory.toLowerCase() + ' products and specifications from INNOKANG.' :
-      categoryDescriptions[categoryId] || 'Explore ' + name.toLowerCase() + ' products and specifications from INNOKANG.');
+    (subcategoryDescriptions[subcategoryKey(subcategory)] || (subcategory ?
+      'Explore ' + subcategory.toLowerCase() + ' products and specifications from INNOKANG.' :
+      categoryDescriptions[categoryId] || 'Explore ' + name.toLowerCase() + ' products and specifications from INNOKANG.'));
   const title = subcategory ? subcategory + ' | ' + name : name;
   const links = subcategories.map(label => '<a class="subcategory-btn" href="' +
     escapeHtml(categoryPath(categoryId, label)) + '"' + (label === subcategory ? ' aria-current="page"' : '') +
     '>' + escapeHtml(label) + '</a>').join('');
   const subcategoryNav = links ? '<nav class="category-subcats" aria-label="Subcategories">' + links + '</nav>' : '';
-  const cards = selected.map(product => '<a class="product-card" data-product-id="' + escapeHtml(product.id) + '" href="' + productPath(product.id) + '">' +
+  const cards = selected.map(product => '<a class="product-card" data-product-id="' + escapeHtml(product.id) + '" href="' + productPath(product) + '">' +
     (product.image_url ? '<img loading="lazy" src="' + escapeHtml(product.image_url) +
       '" alt="' + escapeHtml(product.name) + '">' : '') +
     '<div class="product-card-body"><h3 data-product-field="name">' + escapeHtml(product.name) + '</h3>' +
@@ -296,7 +338,7 @@ async function categoryPage(url, env, categoryId) {
         '@type': 'ItemList',
         numberOfItems: selected.length,
         itemListElement: selected.slice(0, 100).map((product, index) => ({
-          '@type': 'ListItem', position: index + 1, url: siteOrigin + productPath(product.id), name: product.name
+          '@type': 'ListItem', position: index + 1, url: siteOrigin + productPath(product), name: product.name
         }))
       }
     }
@@ -312,35 +354,55 @@ async function productPage(env, id) {
   const name = product.name || 'Medical Product';
   const description = String(product.description || product.specifications ||
     ('Product information and specifications for ' + name + ' from INNOKANG.')).replace(/\s+/g, ' ').trim();
-  const canonical = siteOrigin + productPath(id);
+  const canonical = siteOrigin + productPath(product);
   const photo = imageUrl(product, env);
+  const meta = shortenText(name + '. ' + description, 155);
+  const buyerInfo = 'For a quotation, share the product name or model, required size or specification, estimated order quantity, destination market, packaging preferences and any documentation requirements. Product suitability and regulatory status should be confirmed against the manufacturer’s current instructions and the destination market’s requirements.';
   const body = '<div>' + (photo ? '<img src="' + escapeHtml(photo) + '" alt="' + escapeHtml(name) + '">' : '') +
     '</div><div class="detail-box"><a class="pill" href="' + categoryPath(product.category_id) + '">' +
     escapeHtml(product.category || 'Medical Products') + '</a><h2 data-product-field="name">' + escapeHtml(name) + '</h2>' +
     (product.subcategory ? '<p><b>Subcategory:</b> <span data-product-field="subcategory">' + escapeHtml(product.subcategory) + '</span></p>' : '') +
     (product.specifications ? '<p><b>Specifications:</b><br><span data-product-field="specifications">' + escapeHtml(product.specifications) + '</span></p>' : '') +
-    '<p data-product-field="description">' + escapeHtml(product.description || 'Please contact us for more product information.') + '</p></div>';
+    '<p data-product-field="description">' + escapeHtml(product.description || 'Please contact us for more product information.') + '</p>' +
+    '<section class="buyer-checklist"><h3>Information to Include in Your Inquiry</h3><p>' + escapeHtml(buyerInfo) + '</p></section></div>';
   return {
-    title: name + ' | ' + (product.category || 'Medical Products') + ' | INNOKANG',
+    title: productTitle(name),
     heading: name,
-    description: description.length > 165 ? description.slice(0, 164).replace(/\s+\S*$/, '') + '…' : description,
+    description: meta,
     canonical,
     body,
     productId: id,
     schema: {
-      '@context': 'https://schema.org', '@type': 'Product', name, description, url: canonical,
-      image: photo || undefined, category: product.category,
-      brand: { '@type': 'Brand', name: 'INNOKANG' }
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'Product',
+          name,
+          description,
+          url: canonical,
+          image: photo ? siteOrigin + photo : undefined,
+          category: product.category,
+          brand: { '@type': 'Brand', name: 'INNOKANG' }
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: siteOrigin + '/' },
+            { '@type': 'ListItem', position: 2, name: product.category || 'Medical Products', item: siteOrigin + categoryPath(product.category_id) },
+            { '@type': 'ListItem', position: 3, name, item: canonical }
+          ]
+        }
+      ]
     }
   };
 }
-
 function rewritePage(response, page, pathname) {
+  const isProductPage = pathname === '/product' || pathname === '/product.html' || pathname.startsWith('/product/');
   const writer = new HTMLRewriter().on('head', {
     element(head) {
       head.append('<link rel="canonical" href="' + escapeHtml(page.canonical) + '">', { html: true });
       if (!page.schema) return;
-      const type = pathname === '/product' ? 'product' : 'website';
+      const type = isProductPage ? 'product' : 'website';
       head.append(
         '<meta property="og:type" content="' + type + '">' +
         '<meta property="og:title" content="' + escapeHtml(page.title) + '">' +
@@ -356,7 +418,7 @@ function rewritePage(response, page, pathname) {
         element(meta) { meta.setAttribute('content', escapeHtml(page.description)); }
       })
       .on('.page-hero h1', { element(heading) { heading.setInnerContent(page.heading); } })
-      .on(pathname === '/product' ? '#detail' : '#catalogue', {
+      .on(isProductPage ? '#detail' : '#catalogue', {
         element(catalogue) { if(page.productId) catalogue.setAttribute('data-product-id',page.productId); catalogue.setInnerContent(page.body, { html: true }); }
       });
     if (pathname === '/products') {
@@ -392,7 +454,7 @@ async function handleRequest(req, env) {
       }, 500);
     }
   }
-  if (req.method === 'HEAD' && ([...staticPages, '/product', '/sitemap.xml', '/robots.txt'].includes(pathname))) {
+  if (req.method === 'HEAD' && ([...staticPages, '/product', '/product.html', '/products.html', '/about.html', '/contact.html', '/blog.html', '/injection-pen-guide.html', '/surgical-blades-guide.html', '/sitemap.xml', '/robots.txt'].includes(pathname) || pathname.startsWith('/product/'))) {
     const response = await handleRequest(new Request(req, { method: 'GET' }), env);
     await response.body?.cancel();
     return new Response(null, response);
@@ -406,6 +468,27 @@ async function handleRequest(req, env) {
     return new Response(asset.body, { status: asset.status, headers });
   }
   if (pathname === '/admin.html') return Response.redirect(new URL('/admin', url), 302);
+  if (req.method === 'GET' && (pathname === '/product' || pathname === '/product.html')) {
+    const legacyId = url.searchParams.get('id');
+    if (!legacyId) return Response.redirect(new URL('/products', url), 301);
+    const legacyProduct = await env.DB.prepare(
+      'SELECT p.*, c.name AS category FROM products p JOIN categories c ON c.id=p.category_id WHERE p.id=? AND c.is_active=1'
+    ).bind(legacyId).first();
+    if (!legacyProduct || !isPublished(legacyProduct)) return new Response('Page not found', { status: 404 });
+    return Response.redirect(new URL(productPath(legacyProduct), url), 301);
+  }
+  const cleanPathRedirects = {
+    '/products.html': '/products',
+    '/about.html': '/about',
+    '/contact.html': '/contact',
+    '/blog.html': '/blog',
+    '/injection-pen-guide.html': '/injection-pen-guide',
+    '/surgical-blades-guide.html': '/surgical-blades-guide'
+  };
+  if (req.method === 'GET' && cleanPathRedirects[pathname]) {
+    const destination = new URL(cleanPathRedirects[pathname] + url.search, url);
+    return Response.redirect(destination, 301);
+  }
   if (pathname === '/robots.txt' && req.method === 'GET') {
     return new Response('User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nDisallow: /media/\nSitemap: ' +
       siteOrigin + '/sitemap.xml\n', {
@@ -418,14 +501,18 @@ async function handleRequest(req, env) {
   }
   if (pathname === '/sitemap.xml' && req.method === 'GET') return sitemap(env);
 
-  if (req.method !== 'GET' || (!staticPages.includes(pathname) && pathname !== '/product')) {
+  const isProductRoute = pathname.startsWith('/product/');
+  if (req.method !== 'GET' || (!staticPages.includes(pathname) && !isProductRoute)) {
     return env.ASSETS.fetch(req);
   }
 
   const categoryId = pathname === '/products' && url.searchParams.get('category');
-  const productId = pathname === '/product' && url.searchParams.get('id');
+  const requestedSlug = isProductRoute ? decodeURIComponent(pathname.slice('/product/'.length)) : '';
+  const requestedProduct = isProductRoute
+    ? (await products(env)).find(product => productSlug(product) === requestedSlug)
+    : null;
   const page = categoryId ? await categoryPage(url, env, categoryId) :
-    pathname === '/product' ? (productId && await productPage(env, productId)) :
+    isProductRoute ? (requestedProduct && await productPage(env, requestedProduct.id)) :
       { canonical: siteOrigin + pathname };
   if (!page) return new Response('Page not found', { status: 404 });
 
@@ -434,7 +521,8 @@ async function handleRequest(req, env) {
   assetHeaders.delete('if-none-match');
   assetHeaders.delete('if-modified-since');
   const assetUrl = new URL(req.url);
-  if (pathname !== '/' && !pathname.includes('.')) assetUrl.pathname = pathname + '.html';
+  if (isProductRoute) assetUrl.pathname = '/product.html';
+  else if (pathname !== '/' && !pathname.includes('.')) assetUrl.pathname = pathname + '.html';
   const response = await env.ASSETS.fetch(new Request(assetUrl.toString(), { method: req.method, headers: assetHeaders }));
   return response.ok ? rewritePage(response, page, pathname) : response;
 }
