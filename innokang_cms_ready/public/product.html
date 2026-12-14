@@ -2,6 +2,20 @@
 .buyer-checklist{margin-top:22px;padding:16px 18px;border:1px solid #e2ebef;border-radius:10px;background:#f2f8fa}
 .buyer-checklist h3{margin:0 0 8px;color:#12304a;font-size:16px}
 .buyer-checklist p{margin:0;color:#456275;font-size:13px;line-height:1.75}
+.request-now{margin-top:24px;padding:22px;border:1px solid #dbe8ed;border-radius:12px;background:#f4f9fb}
+.request-now h3{margin:0 0 7px;color:#12304a;font-size:22px;letter-spacing:.3px}
+.request-intro{margin:0 0 17px;color:#587083;font-size:14px;line-height:1.6}
+.request-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.request-grid label{display:block;color:#244458;font-size:13px;font-weight:700}
+.request-grid input,.request-grid textarea{display:block;width:100%;box-sizing:border-box;margin-top:7px;padding:12px;border:1px solid #cfdee5;border-radius:7px;background:#fff;color:#183247;font:inherit;font-size:14px}
+.request-grid input:focus,.request-grid textarea:focus{outline:2px solid #0b839d33;border-color:#07819a}
+.request-grid textarea{min-height:118px;resize:vertical}
+.request-message{grid-column:1/-1}
+.request-trap{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+.request-submit{margin-top:15px;padding:13px 22px;border:0;border-radius:7px;background:#087f9c;color:#fff;font-weight:700;cursor:pointer}
+.request-submit:disabled{opacity:.6;cursor:wait}
+.request-status{min-height:20px;margin:10px 0 0;color:#27634b;font-size:13px}
+@media(max-width:640px){.request-grid{grid-template-columns:1fr}.request-message{grid-column:auto}.request-now{padding:17px}}
 </style>
 </head><body><header class="site-header"><div class="wrap site-nav"><a class="brand" href="/">INNO<span>KANG</span></a><nav class="site-links" aria-label="Main navigation">
 <a href="/">Home</a>
@@ -20,6 +34,26 @@
 </div>
 <a href="/about">About Us</a><a href="/blog">Blog</a><a href="/contact">Contact</a>
 </nav><a class="nav-cta" href="/contact">Get a Quote</a></div></header><main><section class="page-hero"><div class="wrap"><div class="breadcrumbs"><a href="/">Home</a> / <a href="/products">Products</a> / Product Details</div><div class="eyebrow">INNOKANG Product Information</div><h1 id="title">Product Details</h1><p>Product information for professional buyers and distributors.</p></div></section><section class="section"><div class="wrap"><div id="detail" class="product-detail"><div class="empty">Loading product information…</div></div></div></section><section class="cta"><div class="wrap"><h2>Interested in This Product?</h2><p>Contact our team for product specifications and quotations.</p><a id="inquiry" class="btn" href="/contact">Request Information</a></div></section></main><footer class="site-footer"><div class="wrap"><div class="foot-grid"><div><div class="footbrand">INNO<span>KANG</span></div><p>Medical products and sourcing solutions for global healthcare buyers.</p></div><div><h4>Quick Links</h4><div class="footlinks"><a href="/">Home</a><a href="/products">Products</a></div></div><div><h4>Company</h4><div class="footlinks"><a href="/about">About Us</a><a href="/blog">Blog</a></div></div><div><h4>Contact</h4><div class="footlinks"><a href="/contact">Contact Us</a><a href="https://wa.me/8618724771925">WhatsApp</a></div></div></div><div class="copyright">© 2026 INNOKANG. All rights reserved.</div></div></footer><script src="/assets/language.js"></script><script>const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const id=new URLSearchParams(location.search).get('id');const root=document.getElementById('detail');const productText=(p,k)=>window.INNOKANG_PRODUCT_FIELD?window.INNOKANG_PRODUCT_FIELD(p,k):(p[k]||'');const trText=s=>window.INNOKANG_TR?window.INNOKANG_TR(s):s;if(root.dataset.productId){/* Product details are server-rendered by the Worker; do not overwrite them. */}else if(!id){root.innerHTML='<div class="empty">No product was selected. <a href="/products">Browse products</a>.</div>'}else fetch('/api/public',{cache:'no-store'}).then(r=>r.json()).then(d=>{const p=(d.products||[]).find(x=>x.id===id);if(!p){root.innerHTML='<div class="empty">This product is not available. <a href="/products">Return to products</a>.</div>';return}const name=productText(p,'name'),subcategory=productText(p,'subcategory'),specifications=productText(p,'specifications'),description=productText(p,'description');document.title=name+' | INNOKANG';document.getElementById('title').textContent=name;root.dataset.productId=p.id;root.innerHTML='<div><img src="'+esc(p.image_url||'')+'" alt="'+esc(name)+'"></div><div class="detail-box"><span class="pill">'+esc(trText(p.category||'Medical Products'))+'</span><h2 data-product-field="name">'+esc(name)+'</h2>'+(subcategory?'<p><b>'+esc(trText('Subcategory:'))+'</b> <span data-product-field="subcategory">'+esc(subcategory)+'</span></p>':'')+(specifications?'<p><b>'+esc(trText('Specifications:'))+'</b><br><span data-product-field="specifications">'+esc(specifications)+'</span></p>':'')+'<p data-product-field="description">'+esc(description||trText('Please contact us for more product information.'))+'</p><a class="btn" href="/contact?product='+encodeURIComponent(name)+'">'+esc(trText('Request a Quote'))+'</a></div>';const wa=(d.settings||{}).whatsapp||'8618724771925';document.getElementById('inquiry').href='https://wa.me/'+wa.replace(/\D/g,'')+'?text='+encodeURIComponent('Hello INNOKANG, I would like to inquire about '+p.name+'.')}).catch(()=>{root.innerHTML='<div class="empty">Product information is temporarily unavailable.</div>'});</script><script>
+(function(){
+ const form=document.getElementById('product-inquiry-form');
+ if(!form)return;
+ form.addEventListener('submit',async function(event){
+  event.preventDefault();
+  const button=form.querySelector('button[type="submit"]');
+  const status=document.getElementById('inquiry-status');
+  const data=new FormData(form);
+  const payload=Object.fromEntries(data.entries());
+  button.disabled=true;status.textContent='Sending your inquiry…';status.style.color='#456275';
+  try{
+   const response=await fetch('/api/inquiries',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});
+   const result=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(result.error||'Unable to submit. Please try again.');
+   form.reset();status.textContent='Thank you! Your inquiry has been submitted successfully.';status.style.color='#27634b';
+  }catch(error){status.textContent=error.message;status.style.color='#a82c36'}
+  finally{button.disabled=false}
+ });
+})();
+</script><script>
 (function(){
  document.querySelectorAll('.products-toggle').forEach(function(btn){
    btn.addEventListener('click',function(e){
