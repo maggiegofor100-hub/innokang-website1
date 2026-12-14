@@ -443,6 +443,14 @@ function rewritePage(response, page, pathname) {
 async function handleRequest(req, env) {
   const url = new URL(req.url);
   const { pathname } = url;
+  if (pathname === '/assets/about-innokang.webp' && req.method === 'GET') {
+    const image = await fetch('https://raw.githubusercontent.com/maggiegofor100-hub/innokang-website1/main/innokang_cms_ready/public/assets/about-innokang.webp');
+    if (!image.ok) return new Response('Image unavailable', { status: image.status });
+    const headers = new Headers(image.headers);
+    headers.set('content-type', 'image/webp');
+    headers.set('cache-control', 'public, max-age=86400');
+    return new Response(image.body, { status: 200, headers });
+  }
   if (pathname.startsWith('/api/') || pathname.startsWith('/media/')) {
     try {
       return await api(req, env, url);
