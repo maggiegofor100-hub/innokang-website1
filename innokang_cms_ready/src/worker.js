@@ -1,7 +1,7 @@
 const COOKIE='innokang_admin';
 const MAX_IMAGE=900*1024;
 const IMAGE_DIR='innokang_cms_ready/public/uploads/';
-const DEFAULT_CATEGORIES=['INJECTION & PUNCTURES','SURGICAL BLADE & SUTURES','GASTROENTEROLOGY SERIES','CIRCUMCISIONS','MEDICAL BAG&CATHETERS','OTHERS'];
+const DEFAULT_CATEGORIES=['INJECTION & PUNCTURES','SURGICAL BLADE & SUTURES','GASTROENTEROLOGY SERIES','MEDICAL BAG&CATHETERS','MEDICAL ACCESSORIES'];
 const json=(data,status=200,headers={})=>new Response(JSON.stringify(data),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store',...headers}});
 const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const fromB64u=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
@@ -184,9 +184,8 @@ const categoryDescriptions = {
   [injectionCategory]: 'Explore injection pens, syringes, needles and related injection and puncture products from INNOKANG.',
   'cat-surgical': 'Explore surgical blades, sutures and essential surgical supplies from INNOKANG.',
   'cat-gastro': 'Explore gastrointestinal and endoscopy devices and accessories from INNOKANG.',
-  'cat-circumcision': 'Explore circumcision devices, kits and related medical products from INNOKANG.',
   'cat-cleaning': 'Explore medical bags, catheters and related medical consumables from INNOKANG.',
-  'cat-others': 'Explore additional medical products and healthcare supplies from INNOKANG.'
+  'cba7cc56-7eb0-4dd9-8de3-f9184e7ad459': 'Explore medical accessories and related healthcare supplies from INNOKANG.'
 };
 const injectionDescriptions = {
   'INJECTION PEN': 'Browse empty injection pen devices and review product specifications for medical device sourcing.',
