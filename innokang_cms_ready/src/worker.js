@@ -128,7 +128,7 @@ const subcategoryName = (value) => String(value ?? '').trim();
 const subcategoryKey = (value) => subcategoryName(value).toUpperCase();
 const imageUrl = (product) => product.image_key
   ? (String(product.image_key).startsWith('db-')
-    ? '/media/' + encodeURIComponent(product.image_key)
+    ? '/media/' + encodeURIComponent(product.image_key) + '?v=' + encodeURIComponent(product.updated_at || product.image_key)
     : '/uploads/' + encodeURIComponent(product.image_key))
   : '';
 
