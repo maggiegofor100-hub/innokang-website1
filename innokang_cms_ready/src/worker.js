@@ -471,8 +471,15 @@ async function handleRequest(req, env) {
   if (req.method === 'GET' && (pathname === '/product' || pathname === '/product.html')) {
     const legacyId = url.searchParams.get('id');
     if (!legacyId) return Response.redirect(new URL('/products', url), 301);
+    // These catalogue items were permanently discontinued and must not be reindexed.
+    if (['gastro-08', 'gastro-09'].includes(legacyId)) {
+      return new Response('This product has been permanently discontinued.', {
+        status: 410,
+        headers: { 'cache-control': 'public, max-age=86400', 'x-robots-tag': 'noindex' }
+      });
+    }
     const legacyProduct = await env.DB.prepare(
-      'SELECT p.*, c.name AS category FROM products p JOIN categories c ON c.id=p.category_id WHERE p.id=? AND c.is_active=1'
+      'SELECT p.*, c.name AS category FROM products p JOIN categories c ON p.category_id=c.id WHERE p.id=? AND c.is_active=1'
     ).bind(legacyId).first();
     if (!legacyProduct || !isPublished(legacyProduct)) return new Response('Page not found', { status: 404 });
     return Response.redirect(new URL(productPath(legacyProduct), url), 301);
