@@ -444,7 +444,7 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
   const isProductPage = pathname === '/product' || pathname === '/product.html' || pathname.startsWith('/product/');
   const writer = new HTMLRewriter()
     .on('.products-dropdown-grid', { element(grid) { grid.setInnerContent(categoryMenuMarkup(activeCategories), { html: true }); } })
-    .on('#home-category-grid', { element(grid) { grid.setInnerContent(homeCategoryMarkup(activeCategories, catalog), { html: true }); } })
+    .on('section#products .grid', { element(grid) { grid.setInnerContent(homeCategoryMarkup(activeCategories, catalog), { html: true }); } })
     .on('head', {
     element(head) {
       head.append('<link rel="canonical" href="' + escapeHtml(page.canonical) + '">', { html: true });
