@@ -52,21 +52,27 @@ async function productTranslation(req,env){
  const fields=Array.isArray(body.fields)?[...new Set(body.fields.filter(x=>productTranslationFields.has(x)))]:['name','subcategory','specifications','description'];
  if(!productId||!language||!fields.length)return json({error:'翻译请求参数无效'},400);
  if(!env.AI||typeof env.AI.run!=='function')return json({error:'自动翻译服务暂时不可用'},503);
- const product=await env.DB.prepare('SELECT id,name,subcategory,specifications,description FROM products WHERE id=?').bind(productId).first();
+ const product=await env.DB.prepare(
+  'SELECT id,name,subcategory,specifications,description,name_es,subcategory_es,specifications_es,description_es FROM products WHERE id=?'
+ ).bind(productId).first();
  if(!product)return json({error:'产品不存在'},404);
- const source={};
- for(const field of fields){const value=String(product[field]||'').trim();if(value)source[field]=value;}
+ const source={},translations={},missing={};
+ for(const field of fields){
+  const value=String(product[field]||'').trim();
+  const explicit=language==='es'?String(product[field+'_es']||'').trim():'';
+  if(explicit&&explicit!==value){translations[field]=explicit;continue;}
+  if(value)source[field]=value;
+ }
  const keys=Object.keys(source);
- if(!keys.length)return json({translations:{}});
+ if(!keys.length)return json({translations});
  const placeholders=keys.map(()=>'?').join(',');
  const cachedRows=await env.DB.prepare('SELECT field,source_hash,translated_text FROM product_translations WHERE product_id=? AND language=? AND field IN ('+placeholders+')')
   .bind(productId,language,...keys).all();
  const cache=new Map((cachedRows.results||[]).map(row=>[row.field,row]));
- const translations={},missing={};
  for(const field of keys){
   const hash=await tokenHash(source[field]);
   const row=cache.get(field);
-  if(row&&row.source_hash===hash)translations[field]=row.translated_text;
+  if(row&&row.source_hash===hash&&String(row.translated_text||'').trim()!==source[field])translations[field]=row.translated_text;
   else missing[field]=source[field];
  }
  if(Object.keys(missing).length){
@@ -75,7 +81,7 @@ async function productTranslation(req,env){
   const schema={type:'object',properties,required:Object.keys(missing),additionalProperties:false};
   const response=await env.AI.run('@cf/google/gemma-4-26b-a4b-it',{
    messages:[
-    {role:'system',content:'You are a professional medical-device catalogue translator. Translate every supplied English product field into '+target+'. Use accurate professional terminology for medical devices and surgical consumables. Preserve brand names, product codes, model numbers, sizes, measurements, units, materials, sterility statements and packaging quantities exactly. Do not invent, remove or alter product specifications, regulatory claims or clinical indications. Keep all JSON keys exactly unchanged. Return only the translated JSON object.'},
+    {role:'system',content:'You are a professional medical-device catalogue translator. Translate every supplied English product field into '+target+'. Translate generic product names and descriptions into natural professional Spanish; do not leave generic product descriptions in English. Preserve only actual brand names, product codes, model numbers, sizes, measurements, units, materials, sterility statements and packaging quantities exactly. Do not invent, remove or alter product specifications, regulatory claims or clinical indications. Keep all JSON keys exactly unchanged. Return only the translated JSON object.'},
     {role:'user',content:JSON.stringify(missing)}
    ],
    max_completion_tokens:Math.min(8192,Math.max(256,Math.ceil(JSON.stringify(missing).length*1.5))),
