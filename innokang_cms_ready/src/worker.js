@@ -254,6 +254,122 @@ const shortenText = (value, maxLength = 155) => {
 const productTitle = (name) => shortenText(name, 48) + ' | INNOKANG';
 const categoryPath = (id, subcategory = '') => '/products?category=' + encodeURIComponent(id) +
   (subcategory ? '&subcategory=' + encodeURIComponent(subcategory) : '');
+
+const spanishCategoryNames = {
+  'cat-injection': 'INYECCIÓN Y PUNCIÓN',
+  'cat-surgical': 'HOJAS DE BISTURÍ Y SUTURAS',
+  'cat-gastro': 'DISPOSITIVOS DE GASTROENTEROLOGÍA',
+  'cat-cleaning': 'BOLSAS MÉDICAS Y CATÉTERES',
+  'cba7cc56-7eb0-4dd9-8de3-f9184e7ad459': 'ACCESORIOS MÉDICOS',
+  'ebb3bf77-e2a5-40e1-9efc-10ecda88d353': 'OTROS PRODUCTOS MÉDICOS'
+};
+const spanishCategoryTitles = {
+  'cat-injection': 'Plumas inyectoras, jeringas y agujas',
+  'cat-surgical': 'Hojas de bisturí y suturas quirúrgicas',
+  'cat-gastro': 'Dispositivos de gastroenterología y endoscopia',
+  'cat-cleaning': 'Bolsas médicas y catéteres',
+  'cba7cc56-7eb0-4dd9-8de3-f9184e7ad459': 'Accesorios médicos y consumibles',
+  'ebb3bf77-e2a5-40e1-9efc-10ecda88d353': 'Otros productos médicos'
+};
+const spanishCategoryDescriptions = {
+  'cat-injection': 'Explore plumas inyectoras vacías, jeringas, agujas y productos relacionados para distribuidores e importadores de productos médicos.',
+  'cat-surgical': 'Consulte hojas de bisturí y suturas quirúrgicas para distribuidores médicos. Revise números de hoja, compatibilidad de mangos, materiales y embalaje.',
+  'cat-gastro': 'Explore dispositivos de gastroenterología y endoscopia para compradores profesionales. Consulte modelos y solicite especificaciones y cotizaciones de exportación.',
+  'cat-cleaning': 'Explore bolsas médicas, catéteres y consumibles médicos relacionados de INNOKANG.',
+  'cba7cc56-7eb0-4dd9-8de3-f9184e7ad459': 'Explore accesorios médicos y consumibles sanitarios para compradores profesionales y distribuidores internacionales.',
+  'ebb3bf77-e2a5-40e1-9efc-10ecda88d353': 'Explore otros consumibles y productos médicos de INNOKANG para distribuidores e importadores internacionales.'
+};
+const spanishSubcategoryNames = {
+  'INJECTION PEN': 'PLUMAS INYECTORAS',
+  'SYRINGE': 'JERINGAS',
+  'SYRINGES': 'JERINGAS',
+  'NEEDLES': 'AGUJAS',
+  'SURGICAL BLADES': 'HOJAS DE BISTURÍ',
+  'DISPOSABLE SCALPELS': 'BISTURÍES DESECHABLES',
+  'SURGICAL SUTURES': 'SUTURAS QUIRÚRGICAS'
+};
+const spanishSubcategoryTitles = {
+  'INJECTION PEN': 'Plumas inyectoras vacías',
+  'SYRINGE': 'Jeringas médicas',
+  'SYRINGES': 'Jeringas médicas',
+  'NEEDLES': 'Agujas médicas',
+  'SURGICAL BLADES': 'Hojas de bisturí',
+  'DISPOSABLE SCALPELS': 'Bisturíes desechables',
+  'SURGICAL SUTURES': 'Suturas quirúrgicas'
+};
+const spanishSubcategoryDescriptions = {
+  'INJECTION PEN': 'Explore plumas inyectoras vacías y consulte compatibilidad de cartuchos, características, embalaje y documentación con INNOKANG.',
+  'SYRINGE': 'Explore jeringas médicas para compradores profesionales y distribuidores. Solicite especificaciones, opciones de embalaje y cotizaciones.',
+  'SYRINGES': 'Explore jeringas médicas para compradores profesionales y distribuidores. Solicite especificaciones, opciones de embalaje y cotizaciones.',
+  'NEEDLES': 'Explore agujas médicas y consulte especificaciones, compatibilidad, embalaje y requisitos de suministro.',
+  'SURGICAL BLADES': 'Explore hojas de bisturí por número, perfil, compatibilidad de mango, material y embalaje para compras profesionales.',
+  'DISPOSABLE SCALPELS': 'Explore bisturíes desechables para compradores médicos y distribuidores. Solicite información sobre modelos, embalaje y especificaciones.',
+  'SURGICAL SUTURES': 'Explore suturas quirúrgicas absorbibles y no absorbibles. Consulte materiales, estructuras, tamaños, agujas y opciones de embalaje.'
+};
+const spanishStaticSeo = {
+  '/': {
+    title: 'INNOKANG | Hojas de bisturí, suturas y productos médicos',
+    description: 'INNOKANG suministra hojas de bisturí, suturas quirúrgicas, plumas inyectoras, dispositivos de gastroenterología y consumibles médicos a distribuidores e importadores internacionales.'
+  },
+  '/products': {
+    title: 'Productos médicos y suministros quirúrgicos | INNOKANG',
+    description: 'Explore el catálogo de INNOKANG: hojas de bisturí, suturas quirúrgicas, plumas inyectoras, jeringas, agujas y dispositivos de gastroenterología para compradores profesionales.'
+  },
+  '/about': {
+    title: 'Sobre INNOKANG | Proveedor de productos médicos',
+    description: 'Con sede en Qingdao, China, INNOKANG suministra dispositivos médicos, hojas de bisturí, suturas, productos de inyección y consumibles sanitarios a mercados internacionales.'
+  },
+  '/contact': {
+    title: 'Contacto | Consultas sobre productos médicos INNOKANG',
+    description: 'Contacte con INNOKANG para solicitar información, especificaciones, embalaje y cotizaciones de exportación de hojas de bisturí, suturas y productos médicos.'
+  },
+  '/blog': {
+    title: 'Guías y novedades de productos médicos | INNOKANG',
+    description: 'Lea guías de compra y artículos de INNOKANG sobre hojas de bisturí, suturas, plumas inyectoras y dispositivos de gastroenterología para distribuidores médicos.'
+  },
+  '/injection-pen-guide': {
+    title: 'Guía de compra de plumas inyectoras | INNOKANG',
+    description: 'Guía para compradores sobre plumas inyectoras vacías, compatibilidad de cartuchos, ajustes de dosis, embalaje y documentación para distribuidores de dispositivos médicos.'
+  },
+  '/surgical-blades-guide': {
+    title: 'Guía de hojas de bisturí: tipos, tamaños y selección | INNOKANG',
+    description: 'Guía práctica sobre tipos, tamaños, materiales, embalaje y criterios de compra de hojas de bisturí para distribuidores médicos y compradores profesionales.'
+  },
+  '/plastibell-circumcision-guide': {
+    title: 'Guía del dispositivo de circuncisión Plastibell | INNOKANG',
+    description: 'Información profesional sobre el dispositivo de circuncisión Plastibell, evaluación del paciente, uso clínico, cuidados posteriores, seguridad y selección del producto.'
+  }
+};
+function spanishPath(pathname) {
+  return pathname === '/' ? '/es/' : '/es' + pathname;
+}
+function localizedPath(pathname, isSpanish) {
+  if (isSpanish) return spanishPath(pathname);
+  return pathname;
+}
+function localizeSchema(schema) {
+  if (!schema) return schema;
+  const copy = JSON.parse(JSON.stringify(schema));
+  const visit = value => {
+    if (Array.isArray(value)) { value.forEach(visit); return; }
+    if (!value || typeof value !== 'object') return;
+    for (const [key, child] of Object.entries(value)) {
+      if (typeof child === 'string' && ['@id', 'url', 'item'].includes(key) &&
+          child.startsWith(siteOrigin + '/') &&
+          !child.includes('/#organization') && !child.includes('/#website')) {
+        const url = new URL(child);
+        if (!url.pathname.startsWith('/es/')) url.pathname = spanishPath(url.pathname);
+        value[key] = url.toString();
+      } else visit(child);
+    }
+    if (['WebPage', 'CollectionPage', 'Blog', 'BlogPosting', 'Article'].includes(value['@type'])) {
+      value.inLanguage = 'es';
+    }
+  };
+  visit(copy);
+  return copy;
+}
+
 const subcategoryName = (value) => String(value ?? '').trim();
 const subcategoryKey = (value) => subcategoryName(value).toUpperCase();
 const imageUrl = (product) => product.image_key
@@ -371,7 +487,7 @@ function faqSchema(faqs) {
   })) };
 }
 
-async function categoryPage(url, env, categoryId) {
+async function categoryPage(url, env, categoryId, isSpanish = false) {
   const category = await env.DB.prepare('SELECT name FROM categories WHERE id=? AND is_active=1').bind(categoryId).first();
   if (!category) return null;
 
@@ -383,53 +499,72 @@ async function categoryPage(url, env, categoryId) {
 
   const selected = subcategory ? catalog.filter(product => subcategoryKey(product.subcategory) === subcategoryKey(subcategory)) : catalog;
   const name = category.name || 'Medical Products';
+  const displayName = isSpanish ? (spanishCategoryNames[categoryId] || name) : name;
+  const displaySubcategory = isSpanish ? (spanishSubcategoryNames[subcategoryKey(subcategory)] || subcategory) : subcategory;
   const canonical = siteOrigin + categoryPath(categoryId, subcategory);
-  const description = (categoryId === injectionCategory && subcategory && injectionDescriptions[subcategory]) ||
-    (subcategoryDescriptions[subcategoryKey(subcategory)] || (subcategory ?
-      'Explore ' + subcategory.toLowerCase() + ' products and specifications from INNOKANG.' :
-      categoryDescriptions[categoryId] || 'Explore ' + name.toLowerCase() + ' products and specifications from INNOKANG.'));
-  const title = subcategory
-    ? (subcategorySeoTitles[subcategoryKey(subcategory)] || subcategory + ' | ' + name)
-    : (categorySeoTitles[categoryId] || name);
-  const links = subcategories.map(label => '<a class="subcategory-btn" href="' +
-    escapeHtml(categoryPath(categoryId, label)) + '"' + (label === subcategory ? ' aria-current="page"' : '') +
-    '>' + escapeHtml(label) + '</a>').join('');
-  const subcategoryNav = links ? '<nav class="category-subcats" aria-label="Subcategories">' + links + '</nav>' : '';
-  const cards = selected.map(product => '<a class="product-card" data-product-id="' + escapeHtml(product.id) + '" href="' + productPath(product) + '">' +
-    (product.image_url ? '<img loading="lazy" src="' + escapeHtml(product.image_url) +
-      '" alt="' + escapeHtml(product.name) + '">' : '') +
-    '<div class="product-card-body"><h3 data-product-field="name">' + escapeHtml(product.name) + '</h3>' +
-    (product.specifications ? '<p class="product-spec" data-product-field="specifications">' + escapeHtml(product.specifications) + '</p>' : '') +
-    '</div></a>').join('');
+  const description = isSpanish
+    ? (spanishSubcategoryDescriptions[subcategoryKey(subcategory)] || spanishCategoryDescriptions[categoryId] ||
+       'Explore productos médicos de INNOKANG y solicite información sobre especificaciones, embalaje y suministro internacional.')
+    : ((categoryId === injectionCategory && subcategory && injectionDescriptions[subcategory]) ||
+      (subcategoryDescriptions[subcategoryKey(subcategory)] || (subcategory ?
+        'Explore ' + subcategory.toLowerCase() + ' products and specifications from INNOKANG.' :
+        categoryDescriptions[categoryId] || 'Explore ' + name.toLowerCase() + ' products and specifications from INNOKANG.')));
+  const title = isSpanish
+    ? (spanishSubcategoryTitles[subcategoryKey(subcategory)] || spanishCategoryTitles[categoryId] || displayName)
+    : (subcategory
+      ? (subcategorySeoTitles[subcategoryKey(subcategory)] || subcategory + ' | ' + name)
+      : (categorySeoTitles[categoryId] || name));
+  const links = subcategories.map(label => {
+    const visibleLabel = isSpanish ? (spanishSubcategoryNames[subcategoryKey(label)] || label) : label;
+    return '<a class="subcategory-btn" href="' +
+      escapeHtml(categoryPath(categoryId, label)) + '"' + (label === subcategory ? ' aria-current="page"' : '') +
+      '>' + escapeHtml(visibleLabel) + '</a>';
+  }).join('');
+  const subcategoryNav = links ? '<nav class="category-subcats" aria-label="' + (isSpanish ? 'Subcategorías' : 'Subcategories') + '">' + links + '</nav>' : '';
+  const cards = selected.map(product => {
+    const productName = isSpanish ? (product.name_es || product.name) : product.name;
+    const productSpecs = isSpanish ? (product.specifications_es || product.specifications) : product.specifications;
+    return '<a class="product-card" data-product-id="' + escapeHtml(product.id) + '" href="' + productPath(product) + '">' +
+      (product.image_url ? '<img loading="lazy" src="' + escapeHtml(product.image_url) +
+        '" alt="' + escapeHtml(productName) + '">' : '') +
+      '<div class="product-card-body"><h3 data-product-field="name">' + escapeHtml(productName) + '</h3>' +
+      (productSpecs ? '<p class="product-spec" data-product-field="specifications">' + escapeHtml(productSpecs) + '</p>' : '') +
+      '</div></a>';
+  }).join('');
   const faqs = categoryFaqs(categoryId, subcategory);
   return {
     title: title + ' | INNOKANG',
-    heading: subcategory || name,
+    heading: displaySubcategory || displayName,
     description,
     canonical,
     noindex: !selected.length,
-    body: cards || '<div class="empty">No products are currently listed in this category. Please contact us for more information.</div>',
+    body: cards || (isSpanish
+      ? '<div class="empty">Actualmente no hay productos en esta categoría. Contáctenos para obtener más información.</div>'
+      : '<div class="empty">No products are currently listed in this category. Please contact us for more information.</div>'),
     subcategoryNav,
     faqMarkup: faqMarkup(faqs, 'category-faq'),
-    subtitle: selected.length + (selected.length === 1 ? ' product' : ' products') +
-      (subcategory ? ' in this subcategory' : ' in this category'),
+    subtitle: isSpanish
+      ? selected.length + (selected.length === 1 ? ' producto' : ' productos') + (subcategory ? ' en esta subcategoría' : ' en esta categoría')
+      : selected.length + (selected.length === 1 ? ' product' : ' products') + (subcategory ? ' in this subcategory' : ' in this category'),
     schema: {
       '@context': 'https://schema.org',
       '@graph': [
         { '@type': 'Organization', '@id': siteOrigin + '/#organization', name: 'INNOKANG', url: siteOrigin + '/' },
         {
           '@type': 'CollectionPage', name: title, description, url: canonical,
+          inLanguage: isSpanish ? 'es' : 'en',
           isPartOf: { '@id': siteOrigin + '/#website' },
           mainEntity: { '@type': 'ItemList', numberOfItems: selected.length,
             itemListElement: selected.slice(0, 100).map((product, index) => ({
-              '@type': 'ListItem', position: index + 1, url: siteOrigin + productPath(product), name: product.name
+              '@type': 'ListItem', position: index + 1, url: siteOrigin + productPath(product),
+              name: isSpanish ? (product.name_es || product.name) : product.name
             }))
           }
         },
         { '@type': 'BreadcrumbList', itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Home', item: siteOrigin + '/' },
-          { '@type': 'ListItem', position: 2, name: 'Products', item: siteOrigin + '/products' },
-          { '@type': 'ListItem', position: 3, name: subcategory || name, item: canonical }
+          { '@type': 'ListItem', position: 1, name: isSpanish ? 'Inicio' : 'Home', item: siteOrigin + '/' },
+          { '@type': 'ListItem', position: 2, name: isSpanish ? 'Productos' : 'Products', item: siteOrigin + '/products' },
+          { '@type': 'ListItem', position: 3, name: displaySubcategory || displayName, item: canonical }
         ]},
         faqSchema(faqs)
       ]
@@ -437,39 +572,79 @@ async function categoryPage(url, env, categoryId) {
   };
 }
 
-async function productPage(env, id) {
+async function productPage(env, id, isSpanish = false) {
   const product = await env.DB.prepare(
     'SELECT p.*, c.name AS category FROM products p JOIN categories c ON c.id=p.category_id WHERE p.id=? AND c.is_active=1'
   ).bind(id).first();
   if (!product || !isPublished(product)) return null;
 
-  const name = product.name || 'Medical Product';
+  if (isSpanish) {
+    const explicit = {
+      name: product.name_es,
+      subcategory: product.subcategory_es,
+      specifications: product.specifications_es,
+      description: product.description_es
+    };
+    for (const field of Object.keys(explicit)) if (explicit[field]) product[field] = explicit[field];
+    const missing = ['name', 'subcategory', 'specifications', 'description'].filter(field =>
+      !explicit[field] && String(product[field] || '').trim()
+    );
+    if (missing.length) {
+      try {
+        const translationRequest = new Request(siteOrigin + '/api/product-translation', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ product_id: id, language: 'es', fields: missing })
+        });
+        const translationResponse = await productTranslation(translationRequest, env);
+        if (translationResponse.ok) {
+          const data = await translationResponse.json();
+          for (const [field, value] of Object.entries(data.translations || {})) {
+            if (value) product[field] = value;
+          }
+        }
+      } catch (error) {
+        console.warn('Spanish product translation unavailable', { productId: id, error: String(error) });
+      }
+    }
+    product.category = spanishCategoryNames[product.category_id] || product.category;
+    if (product.subcategory) product.subcategory = spanishSubcategoryNames[subcategoryKey(product.subcategory)] || product.subcategory;
+  }
+
+  const name = product.name || (isSpanish ? 'Producto médico' : 'Medical Product');
   const description = String(product.description || product.specifications ||
-    ('Product information and specifications for ' + name + ' from INNOKANG.')).replace(/\s+/g, ' ').trim();
+    (isSpanish ? 'Información y especificaciones del producto de INNOKANG.' : 'Product information and specifications for ' + name + ' from INNOKANG.')).replace(/\s+/g, ' ').trim();
   const canonical = siteOrigin + productPath(product);
   const photo = imageUrl(product, env);
   const meta = shortenText(name + '. ' + description, 155);
-  const faqs = [
+  const faqs = isSpanish ? [
+    { question: '¿Qué especificaciones debo confirmar para ' + name + '?', answer: 'Confirme la referencia exacta, las especificaciones del modelo, los materiales, las dimensiones o el tamaño, los accesorios compatibles, el embalaje, la esterilidad y las condiciones de almacenamiento cuando corresponda. Consulte la ficha técnica y las instrucciones de uso vigentes del fabricante.' },
+    { question: '¿Qué información debo incluir al solicitar una cotización de ' + name + '?', answer: 'Indique el nombre o la referencia del producto, las especificaciones requeridas, la cantidad estimada, las necesidades de embalaje y etiquetado, el país de destino y los documentos necesarios.' },
+    { question: '¿Puede INNOKANG confirmar la documentación reglamentaria de ' + name + '?', answer: 'Los documentos aplicables y los requisitos de importación dependen del producto y del mercado de destino. Solicite la documentación vigente del modelo exacto y verifique los requisitos locales antes de realizar el pedido.' }
+  ] : [
     { question: 'What specifications should I confirm for ' + name + '?', answer: 'Confirm the exact product reference, model-specific specifications, materials, dimensions or size, compatible accessories, packaging, sterility status and storage information where applicable. Use the current manufacturer specification and instructions for use.' },
     { question: 'What information should I include in a quotation request for ' + name + '?', answer: 'Provide the product name or reference, required specifications, estimated order quantity, packaging and labeling needs, destination country and any documentation requirements.' },
     { question: 'Can INNOKANG confirm regulatory documents for ' + name + '?', answer: 'Applicable documents and import requirements depend on the exact product and destination market. Request current model-specific documentation and verify local requirements before ordering.' }
   ];
+  const checklist = isSpanish
+    ? 'Antes de realizar un pedido, confirme el modelo exacto, las especificaciones requeridas, el material, las dimensiones o el tamaño, los accesorios compatibles, el embalaje, el etiquetado, la esterilidad y las condiciones de almacenamiento cuando corresponda, la cantidad y la documentación exigida en el mercado de destino. Verifique los detalles específicos del producto con la documentación vigente del fabricante.'
+    : 'Before ordering, confirm the exact model, required specifications, material, dimensions or size, compatible accessories, packaging, labeling, sterility and storage information where applicable, order quantity and destination-market documentation. Product-specific details must be checked against current manufacturer documents.';
   const body = '<div>' + (photo ? '<img src="' + escapeHtml(photo) + '" alt="' + escapeHtml(name) + '">' : '') +
     '</div><div class="detail-box"><a class="pill" href="' + categoryPath(product.category_id) + '">' +
-    escapeHtml(product.category || 'Medical Products') + '</a><h2 data-product-field="name">' + escapeHtml(name) + '</h2>' +
-    (product.subcategory ? '<p><b>Subcategory:</b> <span data-product-field="subcategory">' + escapeHtml(product.subcategory) + '</span></p>' : '') +
-    (product.specifications ? '<p><b>Specifications:</b><br><span data-product-field="specifications">' + escapeHtml(product.specifications) + '</span></p>' : '') +
-    '<p data-product-field="description">' + escapeHtml(product.description || 'Please contact us for more product information.') + '</p>' +
-    '<section class="buyer-checklist"><h3>Buyer Checklist</h3><p>Before ordering, confirm the exact model, required specifications, material, dimensions or size, compatible accessories, packaging, labeling, sterility and storage information where applicable, order quantity and destination-market documentation. Product-specific details must be checked against current manufacturer documents.</p></section>' +
+    escapeHtml(product.category || (isSpanish ? 'Productos médicos' : 'Medical Products')) + '</a><h2 data-product-field="name">' + escapeHtml(name) + '</h2>' +
+    (product.subcategory ? '<p><b>' + (isSpanish ? 'Subcategoría:' : 'Subcategory:') + '</b> <span data-product-field="subcategory">' + escapeHtml(product.subcategory) + '</span></p>' : '') +
+    (product.specifications ? '<p><b>' + (isSpanish ? 'Especificaciones:' : 'Specifications:') + '</b><br><span data-product-field="specifications">' + escapeHtml(product.specifications) + '</span></p>' : '') +
+    '<p data-product-field="description">' + escapeHtml(product.description || (isSpanish ? 'Contáctenos para obtener más información sobre el producto.' : 'Please contact us for more product information.')) + '</p>' +
+    '<section class="buyer-checklist"><h3>' + (isSpanish ? 'Lista de verificación para compradores' : 'Buyer Checklist') + '</h3><p>' + checklist + '</p></section>' +
     faqMarkup(faqs, 'buyer-faq') +
-    '<section class="request-now" id="request-now"><h3>REQUEST NOW</h3><p class="request-intro">Send us your inquiry and our team will get back to you.</p>' +
+    '<section class="request-now" id="request-now"><h3>' + (isSpanish ? 'SOLICITAR INFORMACIÓN' : 'REQUEST NOW') + '</h3><p class="request-intro">' + (isSpanish ? 'Envíenos su consulta y nuestro equipo se pondrá en contacto con usted.' : 'Send us your inquiry and our team will get back to you.') + '</p>' +
     '<form id="product-inquiry-form"><input type="hidden" name="product_id" value="' + escapeHtml(id) + '">' +
-    '<div class="request-grid"><label>Full Name *<input name="full_name" autocomplete="name" maxlength="120" required placeholder="Your full name"></label>' +
-    '<label>Email Address *<input name="email" type="email" autocomplete="email" maxlength="254" required placeholder="name@company.com"></label>' +
-    '<label>Phone / WhatsApp (Optional)<input name="phone" type="tel" autocomplete="tel" maxlength="60" placeholder="Country code + phone number (optional)"></label>' +
-    '<label class="request-message">Inquiry Details *<textarea name="message" maxlength="5000" required placeholder="Please tell us the quantity, specifications, destination market and any questions."></textarea></label></div>' +
+    '<div class="request-grid"><label>' + (isSpanish ? 'Nombre completo *' : 'Full Name *') + '<input name="full_name" autocomplete="name" maxlength="120" required placeholder="' + (isSpanish ? 'Su nombre completo' : 'Your full name') + '"></label>' +
+    '<label>' + (isSpanish ? 'Correo electrónico *' : 'Email Address *') + '<input name="email" type="email" autocomplete="email" maxlength="254" required placeholder="name@company.com"></label>' +
+    '<label>' + (isSpanish ? 'Teléfono / WhatsApp (opcional)' : 'Phone / WhatsApp (Optional)') + '<input name="phone" type="tel" autocomplete="tel" maxlength="60" placeholder="' + (isSpanish ? 'Código de país + número de teléfono (opcional)' : 'Country code + phone number (optional)') + '"></label>' +
+    '<label class="request-message">' + (isSpanish ? 'Detalles de la consulta *' : 'Inquiry Details *') + '<textarea name="message" maxlength="5000" required placeholder="' + (isSpanish ? 'Indique la cantidad, las especificaciones, el mercado de destino y cualquier pregunta.' : 'Please tell us the quantity, specifications, destination market and any questions.') + '"></textarea></label></div>' +
     '<label class="request-trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>' +
-    '<button class="request-submit" type="submit">SUBMIT INQUIRY</button><p class="request-status" id="inquiry-status" role="status" aria-live="polite"></p></form></section></div>';
+    '<button class="request-submit" type="submit">' + (isSpanish ? 'ENVIAR CONSULTA' : 'SUBMIT INQUIRY') + '</button><p class="request-status" id="inquiry-status" role="status" aria-live="polite"></p></form></section></div>';
   return {
     title: productTitle(name),
     heading: name,
@@ -484,12 +659,13 @@ async function productPage(env, id) {
         {
           '@type': 'WebPage', '@id': canonical + '#webpage',
           name, description, url: canonical,
+          inLanguage: isSpanish ? 'es' : 'en',
           primaryImageOfPage: photo ? siteOrigin + photo : undefined,
           about: { '@type': 'Thing', name, description }
         },
         { '@type': 'BreadcrumbList', itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Home', item: siteOrigin + '/' },
-          { '@type': 'ListItem', position: 2, name: product.category || 'Medical Products', item: siteOrigin + categoryPath(product.category_id) },
+          { '@type': 'ListItem', position: 1, name: isSpanish ? 'Inicio' : 'Home', item: siteOrigin + '/' },
+          { '@type': 'ListItem', position: 2, name: product.category || (isSpanish ? 'Productos médicos' : 'Medical Products'), item: siteOrigin + categoryPath(product.category_id) },
           { '@type': 'ListItem', position: 3, name, item: canonical }
         ]},
         faqSchema(faqs)
@@ -497,6 +673,7 @@ async function productPage(env, id) {
     }
   };
 }
+
 function categoryMenuMarkup(activeCategories) {
   return activeCategories.map(category => {
     const id = escapeHtml(category.id);
