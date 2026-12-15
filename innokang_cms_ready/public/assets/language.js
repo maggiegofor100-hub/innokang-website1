@@ -191,6 +191,42 @@ Object.assign(D.es,{
 "Can product documentation be confirmed for my destination market?":"¿Se puede confirmar la documentación del producto para mi mercado de destino?",
 "How can I verify product compatibility and specifications?":"¿Cómo puedo verificar la compatibilidad y las especificaciones del producto?"
 });
+Object.assign(D.es,{
+"VIEW CATEGORY →":"VER CATEGORÍA →",
+"VIEW ALL PRODUCTS →":"VER TODOS LOS PRODUCTOS →",
+"PRODUCT PORTFOLIO":"CATÁLOGO DE PRODUCTOS",
+"PRODUCTS":"PRODUCTOS",
+"OTHERS":"OTROS",
+"ABOUT INNOKANG":"SOBRE INNOKANG",
+"OUR PRODUCTS":"NUESTROS PRODUCTOS",
+"PRODUCT CATEGORIES":"CATEGORÍAS DE PRODUCTOS",
+"INJECTION PEN ↗":"PLUMA INYECTORA ↗",
+"Explore injection & punctures and related healthcare supplies from INNOKANG.":"Explore productos de inyección y punción y suministros sanitarios relacionados de INNOKANG.",
+"Explore surgical blade & sutures and related healthcare supplies from INNOKANG.":"Explore hojas de bisturí, suturas y suministros quirúrgicos de INNOKANG.",
+"Explore gastroenterology series and related healthcare supplies from INNOKANG.":"Explore dispositivos de gastroenterología y suministros médicos relacionados de INNOKANG.",
+"Explore medical bag&catheters and related healthcare supplies from INNOKANG.":"Explore bolsas médicas, catéteres y suministros sanitarios relacionados de INNOKANG.",
+"Explore medical accessories and related healthcare supplies from INNOKANG.":"Explore accesorios médicos y suministros sanitarios relacionados de INNOKANG.",
+"Explore others and related healthcare supplies from INNOKANG.":"Explore otros productos y suministros médicos de INNOKANG.",
+"Explore injection & punctures from INNOKANG.":"Explore productos de inyección y punción de INNOKANG.",
+"Explore surgical blade & sutures from INNOKANG.":"Explore hojas de bisturí y suturas quirúrgicas de INNOKANG.",
+"Explore gastroenterology series from INNOKANG.":"Explore dispositivos de gastroenterología de INNOKANG.",
+"Explore medical bag&catheters from INNOKANG.":"Explore bolsas médicas y catéteres de INNOKANG.",
+"Explore medical accessories from INNOKANG.":"Explore accesorios médicos de INNOKANG.",
+"Explore others from INNOKANG.":"Explore otros productos médicos de INNOKANG.",
+"VIEW CATEGORY":"VER CATEGORÍA",
+"Read the Guide":"Leer la guía",
+"REQUEST NOW":"SOLICITAR INFORMACIÓN",
+"SUBMIT INQUIRY":"ENVIAR CONSULTA",
+"Full Name *":"Nombre completo *",
+"Email Address *":"Correo electrónico *",
+"Phone / WhatsApp (Optional)":"Teléfono / WhatsApp (opcional)",
+"Inquiry Details *":"Detalles de la consulta *",
+"Your full name":"Su nombre completo",
+"Country code + phone number (optional)":"Código de país + número de teléfono (opcional)",
+"Please tell us the quantity, specifications, destination market and any questions.":"Indique la cantidad, las especificaciones, el mercado de destino y cualquier pregunta.",
+"Contact INNOKANG":"Contactar con INNOKANG",
+"WhatsApp":"WhatsApp"
+});
 function tr(s){return (D[lang]&&D[lang][clean(s)])||s}
 function productField(p,key){return p&&p[key]?String(p[key]):''}
 const productTranslationPromises=new Map();
