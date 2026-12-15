@@ -1055,7 +1055,7 @@ async function handleRequest(req, env) {
       'SELECT p.*, c.name AS category FROM products p JOIN categories c ON p.category_id=c.id WHERE p.id=? AND c.is_active=1'
     ).bind(legacyId).first();
     if (!legacyProduct || !isPublished(legacyProduct)) return new Response('Page not found', { status: 404 });
-    return Response.redirect(new URL(productPath(legacyProduct), url), 301);
+    return Response.redirect(new URL((isSpanish ? '/es' : '') + productPath(legacyProduct), url), 301);
   }
   const cleanPathRedirects = {
     '/products.html': '/products',
