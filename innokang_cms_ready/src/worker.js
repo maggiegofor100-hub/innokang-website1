@@ -587,6 +587,7 @@ async function productPage(env, id, isSpanish = false) {
     'SELECT p.*, c.name AS category FROM products p JOIN categories c ON c.id=p.category_id WHERE p.id=? AND c.is_active=1'
   ).bind(id).first();
   if (!product || !isPublished(product)) return null;
+  const productUrlPath = productPath(product);
 
   if (isSpanish) {
     const explicit = {
@@ -624,7 +625,7 @@ async function productPage(env, id, isSpanish = false) {
   const name = product.name || (isSpanish ? 'Producto médico' : 'Medical Product');
   const description = String(product.description || product.specifications ||
     (isSpanish ? 'Información y especificaciones del producto de INNOKANG.' : 'Product information and specifications for ' + name + ' from INNOKANG.')).replace(/\s+/g, ' ').trim();
-  const canonical = siteOrigin + productPath(product);
+  const canonical = siteOrigin + productUrlPath;
   const photo = imageUrl(product, env);
   const meta = shortenText(name + '. ' + description, 155);
   const faqs = isSpanish ? [
