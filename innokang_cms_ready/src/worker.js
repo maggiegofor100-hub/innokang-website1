@@ -1,7 +1,7 @@
 const COOKIE='innokang_admin';
 const MAX_IMAGE=900*1024;
 const IMAGE_DIR='innokang_cms_ready/public/uploads/';
-const DEFAULT_CATEGORIES=['INJECTION & PUNCTURES','SURGICAL BLADE & SUTURES','GASTROENTEROLOGY SERIES','CIRCUMCISIONS','MEDICAL CLEANING','OTHERS'];
+const DEFAULT_CATEGORIES=['INJECTION & PUNCTURES','SURGICAL BLADE & SUTURES','GASTROENTEROLOGY SERIES','MEDICAL BAG&CATHETERS','MEDICAL ACCESSORIES','OTHERS'];
 const json=(data,status=200,headers={})=>new Response(JSON.stringify(data),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store',...headers}});
 const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const fromB64u=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
@@ -207,19 +207,19 @@ const categoryDescriptions = {
   [injectionCategory]: 'Explore injection pens, syringes, needles and related injection and puncture products from INNOKANG.',
   'cat-surgical': 'Browse surgical blades and sutures for medical distributors. Compare blade numbers, handle fit, materials and packaging, then request specifications.',
   'cat-gastro': 'Explore gastroenterology and endoscopy devices for professional medical buyers. Review catalogue models and request specifications and export quotations.',
-  'cat-cleaning': 'Explore medical cleaning products and related medical consumables from INNOKANG.',
-  'cat-circumcision': 'Explore Plastibell circumcision devices and related product information for professional medical distributors and importers.',
+  'cat-cleaning': 'Explore medical bags, enema bags, urinary catheters and related catheter products from INNOKANG.',
+  'cat-circumcision': 'Explore additional medical products and healthcare consumables from INNOKANG.',
   'cba7cc56-7eb0-4dd9-8de3-f9184e7ad459': 'Explore medical accessories and healthcare consumables for professional buyers. Review catalogue options and request specifications for international supply.',
-  'ebb3bf77-e2a5-40e1-9efc-10ecda88d353': 'Explore additional medical consumables and healthcare products from INNOKANG. Review catalogue details and request specifications for international supply.'
+  'ebb3bf77-e2a5-40e1-9efc-10ecda88d353': 'Explore medical accessories and healthcare consumables from INNOKANG. Review catalogue options and request specifications for international supply.'
 };
 const categorySeoTitles = {
   [injectionCategory]: 'Injection Pens, Syringes & Needles',
   'cat-surgical': 'Surgical Blades & Sutures',
   'cat-gastro': 'Gastroenterology & Endoscopy Devices',
-  'cat-cleaning': 'Medical Cleaning Products',
-  'cat-circumcision': 'Plastibell Circumcision Devices',
+  'cat-cleaning': 'Medical Bags & Catheters',
+  'cat-circumcision': 'Other Medical Products',
   'cba7cc56-7eb0-4dd9-8de3-f9184e7ad459': 'Medical Accessories & Consumables',
-  'ebb3bf77-e2a5-40e1-9efc-10ecda88d353': 'Other Medical Consumables'
+  'ebb3bf77-e2a5-40e1-9efc-10ecda88d353': 'Medical Accessories'
 };
 const subcategorySeoTitles = {
   'INJECTION PEN': 'Empty Injection Pens',
@@ -265,28 +265,28 @@ const spanishCategoryNames = {
   'cat-injection': 'INYECCIÓN Y PUNCIÓN',
   'cat-surgical': 'HOJAS DE BISTURÍ Y SUTURAS',
   'cat-gastro': 'DISPOSITIVOS DE GASTROENTEROLOGÍA',
-  'cat-circumcision': 'CIRCUNCISIONES',
-  'cat-cleaning': 'LIMPIEZA MÉDICA',
+  'cat-circumcision': 'OTROS PRODUCTOS MÉDICOS',
+  'cat-cleaning': 'BOLSAS Y CATÉTERES MÉDICOS',
   'cba7cc56-7eb0-4dd9-8de3-f9184e7ad459': 'ACCESORIOS MÉDICOS',
-  'ebb3bf77-e2a5-40e1-9efc-10ecda88d353': 'OTROS PRODUCTOS MÉDICOS'
+  'ebb3bf77-e2a5-40e1-9efc-10ecda88d353': 'ACCESORIOS MÉDICOS'
 };
 const spanishCategoryTitles = {
   'cat-injection': 'Plumas inyectoras, jeringas y agujas',
   'cat-surgical': 'Hojas de bisturí y suturas quirúrgicas',
   'cat-gastro': 'Dispositivos de gastroenterología y endoscopia',
-  'cat-circumcision': 'Dispositivos Plastibell para circuncisión',
-  'cat-cleaning': 'Productos de limpieza médica',
+  'cat-circumcision': 'Otros productos médicos',
+  'cat-cleaning': 'Bolsas y catéteres médicos',
   'cba7cc56-7eb0-4dd9-8de3-f9184e7ad459': 'Accesorios médicos y consumibles',
-  'ebb3bf77-e2a5-40e1-9efc-10ecda88d353': 'Otros productos médicos'
+  'ebb3bf77-e2a5-40e1-9efc-10ecda88d353': 'Accesorios médicos'
 };
 const spanishCategoryDescriptions = {
   'cat-injection': 'Explore plumas inyectoras vacías, jeringas, agujas y productos relacionados para distribuidores e importadores de productos médicos.',
   'cat-surgical': 'Consulte hojas de bisturí y suturas quirúrgicas para distribuidores médicos. Revise números de hoja, compatibilidad de mangos, materiales y embalaje.',
   'cat-gastro': 'Explore dispositivos de gastroenterología y endoscopia para compradores profesionales. Consulte modelos y solicite especificaciones y cotizaciones de exportación.',
-  'cat-circumcision': 'Explore dispositivos Plastibell para circuncisión y consulte información de producto para distribuidores médicos.',
-  'cat-cleaning': 'Explore productos de limpieza médica y consumibles relacionados de INNOKANG.',
+  'cat-circumcision': 'Explore otros productos y consumibles médicos de INNOKANG para distribuidores e importadores internacionales.'
+  'cat-cleaning': 'Explore bolsas médicas, bolsas de enema, sondas urinarias y productos relacionados de INNOKANG.'
   'cba7cc56-7eb0-4dd9-8de3-f9184e7ad459': 'Explore accesorios médicos y consumibles sanitarios para compradores profesionales y distribuidores internacionales.',
-  'ebb3bf77-e2a5-40e1-9efc-10ecda88d353': 'Explore otros consumibles y productos médicos de INNOKANG para distribuidores e importadores internacionales.'
+  'ebb3bf77-e2a5-40e1-9efc-10ecda88d353': 'Explore accesorios médicos y consumibles sanitarios de INNOKANG para compradores profesionales.'
 };
 const spanishSubcategoryNames = {
   'INJECTION PEN': 'PLUMAS INYECTORAS',
@@ -722,10 +722,10 @@ function homeCategoryMarkup(activeCategories, catalog, isSpanish = false) {
     'cat-injection': 'Explore plumas inyectoras, jeringas y agujas de INNOKANG.',
     'cat-surgical': 'Explore hojas de bisturí y suturas quirúrgicas de INNOKANG.',
     'cat-gastro': 'Explore dispositivos de gastroenterología y endoscopia de INNOKANG.',
-    'cat-circumcision': 'Explore dispositivos Plastibell para circuncisión.',
-    'cat-cleaning': 'Explore productos de limpieza médica y consumibles relacionados.',
+    'cat-circumcision': 'Explore otros productos y consumibles médicos de INNOKANG.',
+    'cat-cleaning': 'Explore bolsas médicas y catéteres de INNOKANG.',
     'cba7cc56-7eb0-4dd9-8de3-f9184e7ad459': 'Explore accesorios médicos y consumibles sanitarios.',
-    'ebb3bf77-e2a5-40e1-9efc-10ecda88d353': 'Explore otros productos y consumibles médicos de INNOKANG.'
+    'ebb3bf77-e2a5-40e1-9efc-10ecda88d353': 'Explore accesorios médicos y consumibles sanitarios de INNOKANG.'
   };
   return activeCategories.map((category, index) => {
     const id = escapeHtml(category.id);
