@@ -241,8 +241,8 @@ const isPublished = (item) => item.is_active !== 0 && item.is_active !== '0';
 const slugPart = (value) => String(value ?? '').normalize('NFKD')
   .replace(/[\u0300-\u036f]/g, '').toLowerCase()
   .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const productSlug = (product) => slugPart(product.name || 'medical-product') + '-' +
-  (slugPart(product.id).replace(/-/g, '').slice(-8) || 'item');
+const productIdSuffix = (product) => slugPart(product.id).replace(/-/g, '').slice(-8) || 'item';
+const productSlug = (product) => slugPart(product.name || 'medical-product') + '-' + productIdSuffix(product);
 const productPath = (product) => '/product/' + productSlug(product);
 const shortenText = (value, maxLength = 155) => {
   const text = String(value ?? '').replace(/\s+/g, ' ').trim();
@@ -672,7 +672,7 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
   const headers = new Headers(rewritten.headers);
   headers.delete('etag');
   headers.delete('last-modified');
-  if (page.title) headers.set('cache-control', 'no-cache');
+  if (page.title || page.schema || page.replaceStructuredData || page.ogTitle) headers.set('cache-control', 'no-cache');
   if (page.noindex) headers.set('x-robots-tag', 'noindex');
   return new Response(rewritten.body, { status: rewritten.status, headers });
 }
@@ -777,9 +777,14 @@ async function handleRequest(req, env) {
 
   const categoryId = pathname === '/products' && url.searchParams.get('category');
   const requestedSlug = isProductRoute ? decodeURIComponent(pathname.slice('/product/'.length)) : '';
+  const routeProducts = isProductRoute ? await products(env) : [];
   const requestedProduct = isProductRoute
-    ? (await products(env)).find(product => productSlug(product) === requestedSlug)
+    ? (routeProducts.find(product => productSlug(product) === requestedSlug) ||
+       routeProducts.find(product => productIdSuffix(product) === requestedSlug.split('-').pop()))
     : null;
+  if (requestedProduct && productSlug(requestedProduct) !== requestedSlug) {
+    return Response.redirect(new URL(productPath(requestedProduct) + url.search, url), 301);
+  }
   const staticSchema = staticPageSchema(pathname);
   const staticPageTitles = {
     '/blog': 'Medical Product Insights | INNOKANG',
