@@ -192,6 +192,22 @@ Object.assign(D.es,{
 "How can I verify product compatibility and specifications?":"¿Cómo puedo verificar la compatibilidad y las especificaciones del producto?"
 });
 Object.assign(D.es,{
+"Injection devices, puncture products and related medical accessories.":"Dispositivos de inyección, productos de punción y accesorios médicos relacionados.",
+"Precision surgical blades, sutures and essential surgical supplies.":"Hojas de bisturí de precisión, suturas y suministros quirúrgicos esenciales.",
+"Endoscopic and gastrointestinal devices, accessories and procedure kits.":"Dispositivos endoscópicos y gastrointestinales, accesorios y kits para procedimientos.",
+"Medical bags, catheters and related medical consumables.":"Bolsas médicas, catéteres y consumibles médicos relacionados.",
+"Medical accessories and related healthcare supplies.":"Accesorios médicos y suministros sanitarios relacionados.",
+"Explore others and related healthcare supplies.":"Explore otros productos y suministros médicos relacionados.",
+"VIEW PRODUCTS →":"VER PRODUCTOS →",
+"← ALL CATEGORIES":"← TODAS LAS CATEGORÍAS",
+"Browse products across our catalogue.":"Explore los productos de nuestro catálogo.",
+"products in this category":"productos en esta categoría",
+"products in this subcategory":"productos en esta subcategoría",
+"View product details":"Ver detalles del producto",
+"All Products":"Todos los productos",
+"Products":"Productos"
+});
+Object.assign(D.es,{
 "About INNOKANG":"Sobre INNOKANG",
 "Medical Product Supplier":"Proveedor de productos médicos",
 "Product Catalogue":"Catálogo de productos",
