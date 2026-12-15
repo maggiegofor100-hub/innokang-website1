@@ -138,6 +138,25 @@ footer{background:#0d263b;color:#d4e1e8;padding:48px 0 22px}.footgrid{display:gr
  .products-dropdown:before{display:none}
 }
 
+
+/* Latest blog posts on the homepage */
+.home-blog-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.home-blog-card{min-width:0;overflow:hidden;background:#fff;border:1px solid var(--line);border-radius:13px;transition:transform .2s,box-shadow .2s}
+.home-blog-card:hover{transform:translateY(-4px);box-shadow:0 12px 30px #173b5014}
+.home-blog-cover{display:block;height:205px;background:#f5f9fb;overflow:hidden}
+.home-blog-cover img{display:block;width:100%;height:100%;object-fit:contain;padding:12px}
+.home-blog-body{padding:20px}
+.home-blog-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.home-blog-meta .pill{display:inline-block;padding:5px 10px;border-radius:20px;background:#e7f6f7;color:var(--blue);font-size:11px;font-weight:800}
+.home-blog-meta time{font-size:11px;color:var(--muted);white-space:nowrap}
+.home-blog-card h3{font-size:17px;line-height:1.45;color:var(--navy);margin:0 0 8px}
+.home-blog-card p{font-size:13px;line-height:1.6;color:var(--muted);margin:0 0 16px}
+.home-blog-card .btn{margin-top:0}
+.home-blog-footer{text-align:center;margin-top:26px}
+.home-blog-footer a{display:inline-block;color:var(--blue);font-size:14px;font-weight:800}
+.blog-date{display:block;margin:7px 0 9px;font-size:11px;color:#718696}
+@media(max-width:800px){.home-blog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.home-blog-grid{grid-template-columns:1fr}.home-blog-cover{height:220px}}
 </style><script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -209,7 +228,45 @@ footer{background:#0d263b;color:#d4e1e8;padding:48px 0 22px}.footgrid{display:gr
 </section>
 <section class="about" id="about"><div class="wrap aboutgrid"><img alt="Medical professionals preparing surgical instruments" class="aboutimg" src="https://images.unsplash.com/photo-1584982751601-97dcc096659c?auto=format&amp;fit=crop&amp;w=1100&amp;q=85"/><div><div class="kicker">About INNOKANG</div><h2>Your Partner for Medical Product Sourcing</h2><p>We aim to make medical product sourcing clear and efficient for distributors, importers and professional buyers. Share your requirements with our team to discuss suitable products and cooperation opportunities.</p><div class="checks"><span>Product sourcing</span><span>Bulk order inquiries</span><span>Export communication</span></div><a class="btn" href="#contact">Talk to Our Team</a></div></div></section>
 
-<section class="about" id="blog"><div class="wrap"><div class="section-head"><div class="kicker">Insights &amp; Updates</div><h2>From Our Blog</h2><p>Product knowledge and company updates will be published here.</p></div><div class="features"><div class="feature"><div class="kicker">Product Guide</div><b>How to Evaluate Medical Product Specifications</b><p>Key details buyers can prepare when requesting a quotation.</p></div><div class="feature"><div class="kicker">Company News</div><b>Follow INNOKANG Updates</b><p>Visit our social channels for product and company updates.</p></div></div></div></section>
+<section class="about home-blog-section" id="blog">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">Insights &amp; Updates</div>
+      <h2>From Our Blog</h2>
+      <p>Product knowledge and company updates will be published here.</p>
+    </div>
+    <div class="home-blog-grid" id="home-latest-blogs" aria-live="polite">
+      <article class="home-blog-card">
+        <a class="home-blog-cover" href="/plastibell-circumcision-guide"><img src="/media/db-e1acb13d-93ac-45d3-a876-6dc14537ca41" alt="Plastibell circumcision device" width="900" height="560" loading="lazy" decoding="async"/></a>
+        <div class="home-blog-body">
+          <div class="home-blog-meta"><span class="pill">Clinical Product Guide</span><time datetime="2026-12-14">2026-12-14</time></div>
+          <h3>How Is a Plastibell Circumcision Device Used?</h3>
+          <p>A professional overview of patient assessment, clinician-led use, aftercare, safety and product selection.</p>
+          <a class="btn" href="/plastibell-circumcision-guide">Read the Guide</a>
+        </div>
+      </article>
+      <article class="home-blog-card">
+        <a class="home-blog-cover" href="/injection-pen-guide"><img src="/assets/injection-pens.webp" alt="Injection pen devices" width="900" height="560" loading="lazy" decoding="async"/></a>
+        <div class="home-blog-body">
+          <div class="home-blog-meta"><span class="pill">Product Guide</span><time datetime="2026-12-10">2026-12-10</time></div>
+          <h3>Injection Pens: Product Types, Key Features and Sourcing Considerations</h3>
+          <p>A practical overview of injection pen types, device features, compatibility, packaging and documentation for medical product buyers.</p>
+          <a class="btn" href="/injection-pen-guide">Read the Guide</a>
+        </div>
+      </article>
+      <article class="home-blog-card">
+        <a class="home-blog-cover" href="/surgical-blades-guide"><img src="/media/db-4dbd7a77-0673-4040-aa6f-254271f7650c" alt="Surgical blades" width="900" height="560" loading="lazy" decoding="async"/></a>
+        <div class="home-blog-body">
+          <div class="home-blog-meta"><span class="pill">Product Guide</span><time datetime="2026-12-09">2026-12-09</time></div>
+          <h3>Surgical Blades: Types, Sizes and How to Choose the Right Blade</h3>
+          <p>Understand common blade profiles, materials, packaging and key sourcing considerations for medical distributors and professional buyers.</p>
+          <a class="btn" href="/surgical-blades-guide">Read the Guide</a>
+        </div>
+      </article>
+    </div>
+    <div class="home-blog-footer"><a href="/blog">View All Blogs →</a></div>
+  </div>
+</section>
 <div class="cta"><div class="wrap"><h2>Looking for a Reliable Medical Product Partner?</h2><p>Send us your product list or sourcing requirements. Our team will get back to you.</p><a class="btn" href="#contact">Send an Inquiry</a></div></div>
 <section id="contact"><div class="wrap"><div class="section-head"><div class="kicker">Contact Us</div><h2>Tell Us What You Need</h2><p>Contact INNOKANG for product details, specifications and business inquiries.</p></div><div class="features"><div class="feature"><div class="ico">✉</div><b>Email</b><p><a href="mailto:maggiesongmeiyan@hotmail.com">maggiesongmeiyan@hotmail.com</a></p></div><div class="feature"><div class="ico">◉</div><b>WhatsApp</b><p><a href="https://wa.me/8618724771925" target="_blank" rel="noopener noreferrer">+86 187 2477 1925</a></p></div><div class="feature"><div class="ico">☎</div><b>Telephone</b><p><a href="tel:+8618724771925">+86 187 2477 1925</a></p></div><div class="feature"><div class="ico">◎</div><b>Social Media</b><p>Instagram · YouTube · LinkedIn · Facebook</p></div><div class="feature"><div class="ico">▤</div><b>Business Inquiries</b><p>Product details · Specifications · Bulk orders</p></div></div></div></section>
 </main>
@@ -291,6 +348,79 @@ footer{background:#0d263b;color:#d4e1e8;padding:48px 0 22px}.footgrid{display:gr
       });
     })
     .catch(() => {});
+})();
+</script>
+
+<script>
+/* Keep the homepage in sync with the three newest published posts on /blog. */
+(function(){
+  const grid=document.getElementById('home-latest-blogs');
+  if(!grid)return;
+  const safePath=value=>typeof value==='string'&&value.startsWith('/')&&!value.startsWith('//')?value:'';
+  fetch('/blog',{cache:'no-store',credentials:'same-origin'})
+    .then(response=>{if(!response.ok)throw new Error('Blog list unavailable');return response.text();})
+    .then(markup=>{
+      const doc=new DOMParser().parseFromString(markup,'text/html');
+      const posts=Array.from(doc.querySelectorAll('.blog-post-card[data-blog-published="true"]'))
+        .map(card=>{
+          const image=card.querySelector('img.blog-card-image');
+          const title=card.querySelector('h3');
+          const summary=card.querySelector('p');
+          const category=card.querySelector('.pill');
+          const link=card.querySelector('a.btn');
+          return {
+            date:card.dataset.publishedDate||'',
+            image:safePath(image&&image.getAttribute('src')),
+            alt:image&&image.getAttribute('alt')||'INNOKANG medical product guide',
+            title:title&&title.textContent.trim()||'',
+            summary:summary&&summary.textContent.trim()||'',
+            category:category&&category.textContent.trim()||'Product Guide',
+            href:safePath(link&&link.getAttribute('href'))
+          };
+        })
+        .filter(post=>post.date&&post.image&&post.title&&post.summary&&post.href)
+        .sort((a,b)=>b.date.localeCompare(a.date))
+        .slice(0,3);
+      if(!posts.length)return;
+      const fragment=document.createDocumentFragment();
+      posts.forEach(post=>{
+        const article=document.createElement('article');
+        article.className='home-blog-card';
+        const cover=document.createElement('a');
+        cover.className='home-blog-cover';
+        cover.href=post.href;
+        const img=document.createElement('img');
+        img.src=post.image;
+        img.alt=post.alt;
+        img.loading='lazy';
+        img.decoding='async';
+        cover.appendChild(img);
+        const body=document.createElement('div');
+        body.className='home-blog-body';
+        const meta=document.createElement('div');
+        meta.className='home-blog-meta';
+        const pill=document.createElement('span');
+        pill.className='pill';
+        pill.textContent=post.category;
+        const date=document.createElement('time');
+        date.dateTime=post.date;
+        date.textContent=post.date;
+        meta.append(pill,date);
+        const heading=document.createElement('h3');
+        heading.textContent=post.title;
+        const description=document.createElement('p');
+        description.textContent=post.summary;
+        const read=document.createElement('a');
+        read.className='btn';
+        read.href=post.href;
+        read.textContent='Read the Guide';
+        body.append(meta,heading,description,read);
+        article.append(cover,body);
+        fragment.appendChild(article);
+      });
+      grid.replaceChildren(fragment);
+    })
+    .catch(()=>{ /* Keep the server-rendered latest three as a fallback. */ });
 })();
 </script>
 </body></html>
