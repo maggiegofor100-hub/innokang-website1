@@ -937,9 +937,13 @@ async function rewritePage(response, page, pathname, activeCategories = [], cata
   // Repair older cached Products HTML without changing the admin-managed categories.
   if (pathname === '/products') {
     const originalHtml = await response.text();
-    const repairedHtml = originalHtml
-      .replace(/const categoryInfo=\\[[\\s\\S]*?(?=\\s*let all=\\[\\])/, 'const categoryInfo=[];')
-      .replace("if(c.id==='cat-injection'){const required=['INJECTION PEN','SYRINGE','NEEDLES'];subs=required.concat(subs.filter(s=>!required.some(x=>x.toUpperCase()===s.toUpperCase())));}", '');
+    const categoryInfoStart = originalHtml.indexOf('const categoryInfo=[');
+    const allProductsStart = categoryInfoStart >= 0 ? originalHtml.indexOf('let all=[]', categoryInfoStart) : -1;
+    let repairedHtml = originalHtml;
+    if (categoryInfoStart >= 0 && allProductsStart >= 0) {
+      repairedHtml = originalHtml.slice(0, categoryInfoStart) + 'const categoryInfo=[];\\n' + originalHtml.slice(allProductsStart);
+    }
+    repairedHtml = repairedHtml.replace("if(c.id==='cat-injection'){const required=['INJECTION PEN','SYRINGE','NEEDLES'];subs=required.concat(subs.filter(s=>!required.some(x=>x.toUpperCase()===s.toUpperCase())));}", '');
     if (repairedHtml !== originalHtml) {
       const repairedHeaders = new Headers(response.headers);
       repairedHeaders.delete('content-length');
