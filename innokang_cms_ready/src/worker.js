@@ -684,25 +684,45 @@ async function productPage(env, id, isSpanish = false) {
   };
 }
 
-function categoryMenuMarkup(activeCategories) {
+function categoryMenuMarkup(activeCategories, isSpanish = false) {
   return activeCategories.map(category => {
     const id = escapeHtml(category.id);
-    const name = escapeHtml(category.name || 'Medical Products');
-    const description = 'Explore ' + escapeHtml(String(category.name || 'medical products').toLowerCase()) + ' and related healthcare supplies from INNOKANG.';
-    const injection = category.id === injectionCategory ? '<em>INJECTION PEN ↗</em>' : '';
-    return '<a class="product-menu-card" href="' + categoryPath(id) + '"><strong>' + name + '</strong><span>' + description + '</span>' + injection + '</a>';
+    const name = isSpanish ? (spanishCategoryNames[category.id] || category.name || 'Productos médicos') : (category.name || 'Medical Products');
+    const description = isSpanish
+      ? (spanishCategoryDescriptions[category.id] || 'Explore productos médicos y consumibles sanitarios de INNOKANG.')
+      : ('Explore ' + String(category.name || 'medical products').toLowerCase() + ' and related healthcare supplies from INNOKANG.');
+    const injection = category.id === injectionCategory
+      ? '<em>' + (isSpanish ? 'PLUMAS INYECTORAS ↗' : 'INJECTION PEN ↗') + '</em>'
+      : '';
+    return '<a class="product-menu-card" href="' + categoryPath(id) + '"><strong>' + escapeHtml(name) + '</strong><span>' + escapeHtml(description) + '</span>' + injection + '</a>';
   }).join('');
 }
-function homeCategoryMarkup(activeCategories, catalog) {
+function homeCategoryMarkup(activeCategories, catalog, isSpanish = false) {
   const fallbackImage = '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="440" viewBox="0 0 900 440"><rect width="900" height="440" fill="#edf6f8"/><circle cx="450" cy="174" r="86" fill="#fff" stroke="#c6e1e6" stroke-width="5"/><path d="M425 119h50v30h30v50h-30v30h-50v-30h-30v-50h30z" fill="#0a829c"/><text x="450" y="324" font-family="Arial,sans-serif" font-size="31" text-anchor="middle" fill="#476174" letter-spacing="6">INNOKANG</text><text x="450" y="365" font-family="Arial,sans-serif" font-size="18" text-anchor="middle" fill="#72889a" letter-spacing="3">MEDICAL SUPPLIES</text></svg>';
   const image = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(fallbackImage);
+  const spanishTeasers = {
+    'cat-injection': 'Explore plumas inyectoras, jeringas y agujas de INNOKANG.',
+    'cat-surgical': 'Explore hojas de bisturí y suturas quirúrgicas de INNOKANG.',
+    'cat-gastro': 'Explore dispositivos de gastroenterología y endoscopia de INNOKANG.',
+    'cat-cleaning': 'Explore bolsas médicas, catéteres y consumibles relacionados.',
+    'cba7cc56-7eb0-4dd9-8de3-f9184e7ad459': 'Explore accesorios médicos y consumibles sanitarios.',
+    'ebb3bf77-e2a5-40e1-9efc-10ecda88d353': 'Explore otros productos y consumibles médicos de INNOKANG.'
+  };
   return activeCategories.map((category, index) => {
-    const id = escapeHtml(category.id), name = escapeHtml(category.name || 'Medical Products');
+    const id = escapeHtml(category.id);
+    const name = isSpanish ? (spanishCategoryNames[category.id] || category.name || 'Productos médicos') : (category.name || 'Medical Products');
     const listed = catalog.filter(product => product.category_id === category.id);
     const subcategories = categorySubcategories(category.id, listed);
-    const pills = subcategories.length ? '<div class="subcats">' + subcategories.map(label => '<span>' + escapeHtml(label) + '</span>').join('') + '</div>' : '';
-    const count = listed.length + (listed.length === 1 ? ' PRODUCT' : ' PRODUCTS');
-    return '<article class="cat" data-category-id="' + id + '"><a class="cat-image-link" href="' + categoryPath(id) + '" aria-label="View all products in ' + name + '"><img class="category-cover" src="' + image + '" alt="INNOKANG ' + name + '" loading="lazy" decoding="async"/></a><div class="catbody"><small>' + String(index+1).padStart(2,'0') + '</small><h3>' + name + '</h3><p>Explore ' + escapeHtml(String(category.name || 'medical products').toLowerCase()) + ' from INNOKANG.</p>' + pills + '<a href="' + categoryPath(id) + '">VIEW CATEGORY →</a><span class="category-count">' + count + '</span></div></article>';
+    const pills = subcategories.length ? '<div class="subcats">' + subcategories.map(label =>
+      '<span>' + escapeHtml(isSpanish ? (spanishSubcategoryNames[subcategoryKey(label)] || label) : label) + '</span>'
+    ).join('') + '</div>' : '';
+    const count = listed.length + (listed.length === 1
+      ? (isSpanish ? ' PRODUCTO' : ' PRODUCT')
+      : (isSpanish ? ' PRODUCTOS' : ' PRODUCTS'));
+    const teaser = isSpanish
+      ? (spanishTeasers[category.id] || 'Explore productos médicos de INNOKANG.')
+      : ('Explore ' + String(category.name || 'medical products').toLowerCase() + ' from INNOKANG.');
+    return '<article class="cat" data-category-id="' + id + '"><a class="cat-image-link" href="' + categoryPath(id) + '" aria-label="' + escapeHtml(isSpanish ? 'Ver todos los productos de ' + name : 'View all products in ' + name) + '"><img class="category-cover" src="' + image + '" alt="INNOKANG ' + escapeHtml(name) + '" loading="lazy" decoding="async"/></a><div class="catbody"><small>' + String(index+1).padStart(2,'0') + '</small><h3>' + escapeHtml(name) + '</h3><p>' + escapeHtml(teaser) + '</p>' + pills + '<a href="' + categoryPath(id) + '">' + (isSpanish ? 'VER CATEGORÍA →' : 'VIEW CATEGORY →') + '</a><span class="category-count">' + count + '</span></div></article>';
   }).join('');
 }
 const homeTopbarMarkup = "<div class=\"innokang-topbar\"><div class=\"innokang-topbar-inner\"><div class=\"innokang-topbar-contacts\"><a href=\"mailto:maggiesongmeiyan@hotmail.com\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3.5 6.5h17v11h-17z\"/><path d=\"m4 7 8 6 8-6\"/></svg><span>maggiesongmeiyan@hotmail.com</span></a><a href=\"tel:+8618724771925\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M7 3.8 4.8 5c-.9.5-1.3 1.6-.9 2.6 2.4 5.6 6.9 10.1 12.5 12.5 1 .4 2.1 0 2.6-.9l1.2-2.2-4.2-3.1-2 2a15.7 15.7 0 0 1-5.4-5.4l2-2z\"/></svg><span>+86 187 2477 1925</span></a></div><div class=\"innokang-topbar-social\" aria-label=\"INNOKANG social media\"><span class=\"innokang-social-icon\" title=\"LinkedIn\" aria-label=\"LinkedIn\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5.2 8.8H2.4V21h2.8zM3.8 7.1a1.65 1.65 0 1 0 0-3.3 1.65 1.65 0 0 0 0 3.3ZM21.6 13.9c0-3.7-2-5.4-4.7-5.4-2.1 0-3 1.2-3.5 2V8.8h-2.8V21h2.8v-6.1c0-1.6.3-3.1 2.3-3.1s2.1 1.8 2.1 3.2V21h2.8z\"/></svg></span><span class=\"innokang-social-icon\" title=\"YouTube\" aria-label=\"YouTube\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M22 7.1a2.8 2.8 0 0 0-2-2C18.3 4.6 12 4.6 12 4.6s-6.3 0-8 .5a2.8 2.8 0 0 0-2 2A29 29 0 0 0 1.5 12a29 29 0 0 0 .5 4.9 2.8 2.8 0 0 0 2 2c1.7.5 8 .5 8 .5s6.3 0 8-.5a2.8 2.8 0 0 0 2-2 29 29 0 0 0 .5-4.9 29 29 0 0 0-.5-4.9ZM9.8 15.4V8.6l5.8 3.4z\"/></svg></span><span class=\"innokang-social-icon\" title=\"Facebook\" aria-label=\"Facebook\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M13.7 21v-8.2h2.8l.4-3.2h-3.2V7.5c0-.9.3-1.6 1.6-1.6H17V3.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.5v3.2h2.8V21z\"/></svg></span><span class=\"innokang-social-icon\" title=\"Instagram\" aria-label=\"Instagram\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3.2\" y=\"3.2\" width=\"17.6\" height=\"17.6\" rx=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"4\"/><circle class=\"instagram-dot\" cx=\"17.7\" cy=\"6.5\" r=\"1\"/></svg></span></div></div></div>";
@@ -907,8 +927,8 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
         }
       }
     })
-    .on('.products-dropdown-grid', { element(grid) { grid.setInnerContent(categoryMenuMarkup(activeCategories), { html: true }); } })
-    .on('section#products .grid', { element(grid) { grid.setInnerContent(homeCategoryMarkup(activeCategories, catalog), { html: true }); } })
+    .on('.products-dropdown-grid', { element(grid) { grid.setInnerContent(categoryMenuMarkup(activeCategories, isSpanish), { html: true }); } })
+    .on('section#products .grid', { element(grid) { grid.setInnerContent(homeCategoryMarkup(activeCategories, catalog, isSpanish), { html: true }); } })
     .on('header.site-header', {
       element(header) { if (pathname === '/') header.prepend(homeTopbarMarkup, { html: true }); }
     })
