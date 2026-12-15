@@ -933,25 +933,7 @@ function languageAlternateUrl(value, toSpanish) {
   return url.toString();
 }
 
-async function rewritePage(response, page, pathname, activeCategories = [], catalog = [], isSpanish = false) {
-  // Repair older cached Products HTML without changing the admin-managed categories.
-  if (pathname === '/products') {
-    const originalHtml = await response.text();
-    const categoryInfoStart = originalHtml.indexOf('const categoryInfo=[');
-    const allProductsStart = categoryInfoStart >= 0 ? originalHtml.indexOf('let all=[]', categoryInfoStart) : -1;
-    let repairedHtml = originalHtml;
-    if (categoryInfoStart >= 0 && allProductsStart >= 0) {
-      repairedHtml = originalHtml.slice(0, categoryInfoStart) + 'const categoryInfo=[];\\n' + originalHtml.slice(allProductsStart);
-    }
-    repairedHtml = repairedHtml.replace("if(c.id==='cat-injection'){const required=['INJECTION PEN','SYRINGE','NEEDLES'];subs=required.concat(subs.filter(s=>!required.some(x=>x.toUpperCase()===s.toUpperCase())));}", '');
-    if (repairedHtml !== originalHtml) {
-      const repairedHeaders = new Headers(response.headers);
-      repairedHeaders.delete('content-length');
-      repairedHeaders.delete('etag');
-      repairedHeaders.delete('last-modified');
-      response = new Response(repairedHtml, { status: response.status, statusText: response.statusText, headers: repairedHeaders });
-    }
-  }
+function rewritePage(response, page, pathname, activeCategories = [], catalog = [], isSpanish = false) {
   const isProductPage = pathname === '/product' || pathname === '/product.html' || pathname.startsWith('/product/');
   const writer = new HTMLRewriter()
     .on('html', { element(html) { html.setAttribute('lang', isSpanish ? 'es' : 'en'); } })
