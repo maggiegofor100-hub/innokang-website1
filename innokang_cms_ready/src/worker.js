@@ -432,13 +432,23 @@ async function sitemap(env) {
       lastModified.set(path, product.updated_at);
     }
   }
+  const uniquePaths = [...new Set(paths)];
+  const xmlEntries = uniquePaths.flatMap(path => {
+    const date = lastModified.get(path);
+    const lastmod = date ? '<lastmod>' + new Date(date).toISOString() + '</lastmod>' : '';
+    const enUrl = siteOrigin + path;
+    const esUrl = siteOrigin + spanishPath(path);
+    const alternates = '<xhtml:link rel="alternate" hreflang="en" href="' + escapeHtml(enUrl) + '"/>' +
+      '<xhtml:link rel="alternate" hreflang="es" href="' + escapeHtml(esUrl) + '"/>' +
+      '<xhtml:link rel="alternate" hreflang="x-default" href="' + escapeHtml(enUrl) + '"/>';
+    return [
+      '<url><loc>' + escapeHtml(enUrl) + '</loc>' + lastmod + alternates + '</url>',
+      '<url><loc>' + escapeHtml(esUrl) + '</loc>' + lastmod + alternates + '</url>'
+    ];
+  });
   const xml = '<?xml version="1.0" encoding="UTF-8"?>\n' +
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-    paths.map(path => {
-      const date = lastModified.get(path);
-      const lastmod = date ? '<lastmod>' + new Date(date).toISOString() + '</lastmod>' : '';
-      return '<url><loc>' + escapeHtml(siteOrigin + path) + '</loc>' + lastmod + '</url>';
-    }).join('\n') + '\n</urlset>';
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' +
+    xmlEntries.join('\n') + '\n</urlset>';
   return new Response(xml, {
     headers: {
       'content-type': 'application/xml; charset=utf-8',
@@ -776,9 +786,127 @@ function staticPageSchema(pathname) {
   };
 }
 
-function rewritePage(response, page, pathname, activeCategories = [], catalog = []) {
+function spanishStaticPageSchema(pathname) {
+  const publisher = { '@id': siteOrigin + '/#organization' };
+  const posts = [
+    {
+      headline: '¿Cómo se utiliza el dispositivo de circuncisión Plastibell?',
+      url: siteOrigin + '/es/plastibell-circumcision-guide',
+      datePublished: '2026-12-14',
+      image: siteOrigin + '/media/db-e1acb13d-93ac-45d3-a876-6dc14537ca41'
+    },
+    {
+      headline: 'Plumas inyectoras: tipos, características clave y aspectos de compra',
+      url: siteOrigin + '/es/injection-pen-guide',
+      datePublished: '2026-12-10',
+      image: siteOrigin + '/assets/injection-pens.webp'
+    },
+    {
+      headline: 'Hojas de bisturí: tipos, tamaños y cómo elegir la hoja adecuada',
+      url: siteOrigin + '/es/surgical-blades-guide',
+      datePublished: '2026-12-09',
+      image: siteOrigin + '/media/db-4dbd7a77-0673-4040-aa6f-254271f7650c'
+    }
+  ];
+  if (pathname === '/blog') {
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'Blog',
+      '@id': siteOrigin + '/es/blog#blog',
+      name: 'Guías de productos médicos INNOKANG',
+      url: siteOrigin + '/es/blog',
+      description: spanishStaticSeo['/blog'].description,
+      publisher,
+      inLanguage: 'es',
+      blogPost: posts
+    };
+  }
+  const articles = {
+    '/injection-pen-guide': {
+      headline: posts[1].headline,
+      description: 'Guía para compradores sobre plumas inyectoras vacías, compatibilidad de cartuchos, ajustes de dosis, embalaje y documentación para distribuidores de dispositivos médicos.',
+      image: posts[1].image,
+      datePublished: posts[1].datePublished
+    },
+    '/surgical-blades-guide': {
+      headline: posts[2].headline,
+      description: 'Guía práctica sobre tipos, tamaños, materiales, embalaje y criterios de compra de hojas de bisturí para distribuidores médicos y compradores profesionales.',
+      image: posts[2].image,
+      datePublished: posts[2].datePublished
+    },
+    '/plastibell-circumcision-guide': {
+      headline: posts[0].headline,
+      description: 'Información profesional sobre el dispositivo de circuncisión Plastibell, evaluación del paciente, uso clínico, cuidados posteriores, seguridad y selección del producto.',
+      image: posts[0].image,
+      datePublished: posts[0].datePublished
+    }
+  };
+  const article = articles[pathname];
+  if (!article) return undefined;
+  const canonical = siteOrigin + '/es' + pathname;
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'BlogPosting',
+        '@id': canonical + '#article',
+        ...article,
+        author: { '@type': 'Organization', name: 'INNOKANG', url: siteOrigin + '/' },
+        publisher,
+        mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
+        inLanguage: 'es'
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Inicio', item: siteOrigin + '/es/' },
+          { '@type': 'ListItem', position: 2, name: 'Blog', item: siteOrigin + '/es/blog' },
+          { '@type': 'ListItem', position: 3, name: article.headline, item: canonical }
+        ]
+      }
+    ]
+  };
+}
+function spanishHref(href) {
+  if (!href || /^(?:#|[a-z][a-z0-9+.-]*:|\/\/)/i.test(href)) return href;
+  try {
+    const target = new URL(href, siteOrigin);
+    if (target.origin !== siteOrigin) return href;
+    const path = target.pathname;
+    if (/^\/(?:api|assets|media|uploads|admin)(?:\/|$)/i.test(path) ||
+        path === '/robots.txt' || path === '/sitemap.xml' || path === '/favicon.ico') return href;
+    if (path === '/es' || path.startsWith('/es/')) return href;
+    target.pathname = path === '/' ? '/es/' : '/es' + path;
+    return target.pathname + target.search + target.hash;
+  } catch (error) {
+    return href;
+  }
+}
+function languageAlternateUrl(value, toSpanish) {
+  const url = new URL(value);
+  if (toSpanish) {
+    if (!url.pathname.startsWith('/es/')) url.pathname = spanishPath(url.pathname);
+  } else if (url.pathname === '/es' || url.pathname === '/es/') {
+    url.pathname = '/';
+  } else if (url.pathname.startsWith('/es/')) {
+    url.pathname = url.pathname.slice(3) || '/';
+  }
+  return url.toString();
+}
+
+function rewritePage(response, page, pathname, activeCategories = [], catalog = [], isSpanish = false) {
   const isProductPage = pathname === '/product' || pathname === '/product.html' || pathname.startsWith('/product/');
   const writer = new HTMLRewriter()
+    .on('html', { element(html) { html.setAttribute('lang', isSpanish ? 'es' : 'en'); } })
+    .on('a[href]', {
+      element(anchor) {
+        if (isSpanish) {
+          const href = anchor.getAttribute('href');
+          const localized = spanishHref(href);
+          if (localized !== href) anchor.setAttribute('href', localized);
+        }
+      }
+    })
     .on('.products-dropdown-grid', { element(grid) { grid.setInnerContent(categoryMenuMarkup(activeCategories), { html: true }); } })
     .on('section#products .grid', { element(grid) { grid.setInnerContent(homeCategoryMarkup(activeCategories, catalog), { html: true }); } })
     .on('header.site-header', {
@@ -793,7 +921,7 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
     .on('link[rel="canonical"]', { element(link) { link.remove(); } })
     .on('meta[name="description"]', {
       element(meta) {
-        if (pathname === '/about') meta.setAttribute('content',
+        if (!isSpanish && pathname === '/about') meta.setAttribute('content',
           'INNOKANG, based in Qingdao, China, supplies surgical blades, sutures, injection pens and medical devices to international distributors and importers.');
       }
     })
@@ -802,33 +930,42 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
     })
     .on('title', {
       element(title) {
-        if (pathname === '/') title.setInnerContent('INNOKANG | Surgical Blades, Sutures & Medical Devices');
+        if (!page.title && pathname === '/') title.setInnerContent('INNOKANG | Surgical Blades, Sutures & Medical Devices');
       }
     })
     .on('head', {
-    element(head) {
-      head.append('<style>' + globalContactStyles + '</style>', { html: true });
-      head.append('<link rel="canonical" href="' + escapeHtml(page.canonical) + '">', { html: true });
-      if (!page.schema) return;
-      const type = page.ogType || (isProductPage ? 'product' : 'website');
-      const ogTitle = page.title || page.ogTitle;
-      const ogDescription = page.description || page.ogDescription;
-      if (ogTitle) head.append('<meta property="og:title" content="' + escapeHtml(ogTitle) + '">', { html: true });
-      if (ogDescription) head.append('<meta property="og:description" content="' + escapeHtml(ogDescription) + '">', { html: true });
-      head.append(
-        '<meta property="og:type" content="' + type + '">' +
-        '<meta property="og:url" content="' + escapeHtml(page.canonical) + '">' +
-        '<script type="application/ld+json">' + JSON.stringify(page.schema).replace(/</g, '\\u003c') + '</script>',
-        { html: true }
-      );
-    }
-  });
+      element(head) {
+        head.append('<style>' + globalContactStyles + '</style>', { html: true });
+        head.append('<link rel="canonical" href="' + escapeHtml(page.canonical) + '">', { html: true });
+        const enUrl = languageAlternateUrl(page.canonical, false);
+        const esUrl = languageAlternateUrl(page.canonical, true);
+        head.append(
+          '<link rel="alternate" hreflang="en" href="' + escapeHtml(enUrl) + '">' +
+          '<link rel="alternate" hreflang="es" href="' + escapeHtml(esUrl) + '">' +
+          '<link rel="alternate" hreflang="x-default" href="' + escapeHtml(enUrl) + '">',
+          { html: true }
+        );
+        if (isSpanish) head.append('<meta property="og:locale" content="es_ES">', { html: true });
+        if (!page.schema) return;
+        const type = page.ogType || (isProductPage ? 'product' : 'website');
+        const ogTitle = page.title || page.ogTitle;
+        const ogDescription = page.description || page.ogDescription;
+        if (ogTitle) head.append('<meta property="og:title" content="' + escapeHtml(ogTitle) + '">', { html: true });
+        if (ogDescription) head.append('<meta property="og:description" content="' + escapeHtml(ogDescription) + '">', { html: true });
+        head.append(
+          '<meta property="og:type" content="' + type + '">' +
+          '<meta property="og:url" content="' + escapeHtml(page.canonical) + '">' +
+          '<script type="application/ld+json">' + JSON.stringify(page.schema).replace(/</g, '\\u003c') + '</script>',
+          { html: true }
+        );
+      }
+    });
   if (page.title) {
     writer.on('title', { element(title) { title.setInnerContent(page.title); } })
       .on('meta[name="description"]', {
         element(meta) { meta.setAttribute('content', escapeHtml(page.description)); }
       })
-      .on('.page-hero h1', { element(heading) { heading.setInnerContent(page.heading); } })
+      .on('.page-hero h1', { element(heading) { if (page.heading) heading.setInnerContent(page.heading); } })
       .on(isProductPage ? '#detail' : '#catalogue', {
         element(catalogue) {
           if(page.productId) catalogue.setAttribute('data-product-id',page.productId);
@@ -849,14 +986,19 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
   const headers = new Headers(rewritten.headers);
   headers.delete('etag');
   headers.delete('last-modified');
-  if (page.title || page.schema || page.replaceStructuredData || page.ogTitle) headers.set('cache-control', 'no-cache');
+  if (isSpanish || page.title || page.schema || page.replaceStructuredData || page.ogTitle) headers.set('cache-control', 'no-cache');
   if (page.noindex) headers.set('x-robots-tag', 'noindex');
   return new Response(rewritten.body, { status: rewritten.status, headers });
 }
 
 async function handleRequest(req, env) {
   const url = new URL(req.url);
-  const { pathname } = url;
+  const requestedPathname = url.pathname;
+  if (requestedPathname === '/es') return Response.redirect(new URL('/es/' + url.search, url), 301);
+  const isSpanish = requestedPathname === '/es/' || requestedPathname.startsWith('/es/');
+  const pathname = isSpanish
+    ? (requestedPathname === '/es/' ? '/' : requestedPathname.slice(3))
+    : requestedPathname;
   if (pathname === '/assets/about-innokang.webp' && req.method === 'GET') {
     const image = await env.DB.prepare(
       'SELECT CAST(data AS TEXT) AS image_b64 FROM product_images WHERE id=?'
@@ -901,7 +1043,7 @@ async function handleRequest(req, env) {
   if (pathname === '/admin.html') return Response.redirect(new URL('/admin', url), 302);
   if (req.method === 'GET' && (pathname === '/product' || pathname === '/product.html')) {
     const legacyId = url.searchParams.get('id');
-    if (!legacyId) return Response.redirect(new URL('/products', url), 301);
+    if (!legacyId) return Response.redirect(new URL((isSpanish ? '/es' : '') + '/products', url), 301);
     // These catalogue items were permanently discontinued and must not be reindexed.
     if (['gastro-08', 'gastro-09'].includes(legacyId)) {
       return new Response('This product has been permanently discontinued.', {
@@ -925,7 +1067,7 @@ async function handleRequest(req, env) {
     '/plastibell-circumcision-guide.html': '/plastibell-circumcision-guide'
   };
   if (req.method === 'GET' && cleanPathRedirects[pathname]) {
-    const destination = new URL(cleanPathRedirects[pathname] + url.search, url);
+    const destination = new URL((isSpanish ? '/es' : '') + cleanPathRedirects[pathname] + url.search, url);
     return Response.redirect(destination, 301);
   }
   if (pathname === '/robots.txt' && req.method === 'GET') {
@@ -960,9 +1102,9 @@ async function handleRequest(req, env) {
        routeProducts.find(product => productIdSuffix(product) === requestedSlug.split('-').pop()))
     : null;
   if (requestedProduct && productSlug(requestedProduct) !== requestedSlug) {
-    return Response.redirect(new URL(productPath(requestedProduct) + url.search, url), 301);
+    return Response.redirect(new URL((isSpanish ? '/es' : '') + productPath(requestedProduct) + url.search, url), 301);
   }
-  const staticSchema = staticPageSchema(pathname);
+  const staticSchema = isSpanish ? spanishStaticPageSchema(pathname) : staticPageSchema(pathname);
   const staticPageTitles = {
     '/blog': 'Medical Product Insights | INNOKANG',
     '/injection-pen-guide': 'Injection Pen Buying Guide | INNOKANG',
@@ -973,8 +1115,8 @@ async function handleRequest(req, env) {
     '/injection-pen-guide': 'A buyer guide to empty injection pens, cartridge compatibility, dose settings, packaging and documentation for medical-device distributors.',
     '/plastibell-circumcision-guide': 'A professional overview of Plastibell circumcision devices, clinician-led use, aftercare, safety considerations and buyer questions.'
   };
-  const page = categoryId ? await categoryPage(url, env, categoryId) :
-    isProductRoute ? (requestedProduct && await productPage(env, requestedProduct.id)) :
+  const page = categoryId ? await categoryPage(url, env, categoryId, isSpanish) :
+    isProductRoute ? (requestedProduct && await productPage(env, requestedProduct.id, isSpanish)) :
       {
         canonical: siteOrigin + pathname,
         schema: staticSchema,
@@ -984,6 +1126,22 @@ async function handleRequest(req, env) {
         ogType: ['/injection-pen-guide', '/plastibell-circumcision-guide'].includes(pathname) ? 'article' : 'website'
       };
   if (!page) return new Response('Page not found', { status: 404 });
+  if (isSpanish) {
+    const seo = !categoryId && !isProductRoute ? spanishStaticSeo[pathname] : null;
+    if (seo) {
+      page.title = seo.title;
+      page.description = seo.description;
+      page.ogTitle = seo.title;
+      page.ogDescription = seo.description;
+      page.ogType = ['/blog', '/injection-pen-guide', '/surgical-blades-guide', '/plastibell-circumcision-guide'].includes(pathname) ? 'article' : 'website';
+    }
+    const canonicalUrl = new URL(page.canonical || siteOrigin + pathname);
+    if (!canonicalUrl.pathname.startsWith('/es/')) canonicalUrl.pathname = spanishPath(canonicalUrl.pathname);
+    page.canonical = canonicalUrl.toString();
+    if (page.schema) page.schema = localizeSchema(page.schema);
+    page.replaceStructuredData = page.replaceStructuredData ||
+      ['/blog', '/injection-pen-guide', '/surgical-blades-guide', '/plastibell-circumcision-guide'].includes(pathname);
+  }
 
   // Validators from the static HTML template do not represent the rewritten page.
   const assetHeaders = new Headers(req.headers);
@@ -991,14 +1149,16 @@ async function handleRequest(req, env) {
   assetHeaders.delete('if-modified-since');
   const assetUrl = new URL(req.url);
   if (isProductRoute) assetUrl.pathname = '/product.html';
-  else if (pathname !== '/' && !pathname.includes('.')) assetUrl.pathname = pathname + '.html';
+  else if (pathname === '/') assetUrl.pathname = '/';
+  else if (!pathname.includes('.')) assetUrl.pathname = pathname + '.html';
+  else assetUrl.pathname = pathname;
   const response = await env.ASSETS.fetch(new Request(assetUrl.toString(), { method: req.method, headers: assetHeaders }));
   if (!response.ok) return response;
   const activeCategories = (await categories(env)).filter(isPublished);
   const allProducts = await products(env);
   const activeIds = new Set(activeCategories.map(category => category.id));
   const catalog = allProducts.filter(product => isPublished(product) && activeIds.has(product.category_id));
-  return rewritePage(response, page, pathname, activeCategories, catalog);
+  return rewritePage(response, page, pathname, activeCategories, catalog, isSpanish);
 }
 
 export default { fetch: handleRequest };
