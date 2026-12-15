@@ -283,8 +283,8 @@ const spanishCategoryDescriptions = {
   'cat-injection': 'Explore plumas inyectoras vacías, jeringas, agujas y productos relacionados para distribuidores e importadores de productos médicos.',
   'cat-surgical': 'Consulte hojas de bisturí y suturas quirúrgicas para distribuidores médicos. Revise números de hoja, compatibilidad de mangos, materiales y embalaje.',
   'cat-gastro': 'Explore dispositivos de gastroenterología y endoscopia para compradores profesionales. Consulte modelos y solicite especificaciones y cotizaciones de exportación.',
-  'cat-circumcision': 'Explore otros productos y consumibles médicos de INNOKANG para distribuidores e importadores internacionales.'
-  'cat-cleaning': 'Explore bolsas médicas, bolsas de enema, sondas urinarias y productos relacionados de INNOKANG.'
+  'cat-circumcision': 'Explore otros productos y consumibles médicos de INNOKANG para distribuidores e importadores internacionales.',
+  'cat-cleaning': 'Explore bolsas médicas, bolsas de enema, sondas urinarias y productos relacionados de INNOKANG.',
   'cba7cc56-7eb0-4dd9-8de3-f9184e7ad459': 'Explore accesorios médicos y consumibles sanitarios para compradores profesionales y distribuidores internacionales.',
   'ebb3bf77-e2a5-40e1-9efc-10ecda88d353': 'Explore accesorios médicos y consumibles sanitarios de INNOKANG para compradores profesionales.'
 };
