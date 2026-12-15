@@ -132,6 +132,29 @@ let lang=localStorage.getItem('innokang_lang')||'en';
 const clean=s=>(s||'').replace(/\s+/g,' ').trim();
 Object.assign(D.zh,{"MEDICAL BAG&CATHETERS":"医用袋及导管","Medical bags, catheters and related medical consumables.":"医用袋、导管及相关医疗耗材。","Medical accessories and related healthcare supplies.":"医疗配件及相关医疗用品。"});
 Object.assign(D.es,{"MEDICAL BAG&CATHETERS":"BOLSAS MÉDICAS Y CATÉTERES","Medical bags, catheters and related medical consumables.":"Bolsas médicas, catéteres y consumibles médicos relacionados.","Medical accessories and related healthcare supplies.":"Accesorios médicos y suministros sanitarios relacionados."});
+Object.assign(D.zh,{
+"From Our Blog":"最新博客",
+"Product knowledge and company updates will be published here.":"这里将发布产品知识与公司动态。",
+"Clinical Product Guide":"临床产品指南",
+"How Is a Plastibell Circumcision Device Used?":"Plastibell 包皮环切装置如何使用？",
+"A professional overview of patient assessment, clinician-led use, aftercare, safety and product selection.":"介绍患者评估、临床专业人员操作、术后护理、安全注意事项及产品选择。",
+"Injection Pens: Product Types, Key Features and Sourcing Considerations":"注射笔：产品类型、主要特点及采购注意事项",
+"A practical overview of injection pen types, device features, compatibility, packaging and documentation for medical product buyers.":"为医疗产品采购商介绍注射笔类型、产品特点、兼容性、包装及相关文件。",
+"Understand common blade profiles, materials, packaging and key sourcing considerations for medical distributors and professional buyers.":"了解常见刀片形状、材料、包装，以及医疗产品经销商和专业采购商需要关注的采购要点。",
+"View All Blogs →":"查看全部博客 →"
+});
+Object.assign(D.es,{
+"From Our Blog":"Desde nuestro blog",
+"Product knowledge and company updates will be published here.":"Aquí publicaremos conocimientos sobre productos y novedades de la empresa.",
+"Clinical Product Guide":"Guía clínica del producto",
+"How Is a Plastibell Circumcision Device Used?":"¿Cómo se utiliza el dispositivo de circuncisión Plastibell?",
+"A professional overview of patient assessment, clinician-led use, aftercare, safety and product selection.":"Una descripción profesional de la evaluación del paciente, el uso por parte de profesionales clínicos, los cuidados posteriores, la seguridad y la selección del producto.",
+"Injection Pens: Product Types, Key Features and Sourcing Considerations":"Plumas inyectoras: tipos de productos, características clave y aspectos a considerar al comprar",
+"A practical overview of injection pen types, device features, compatibility, packaging and documentation for medical product buyers.":"Una descripción práctica de los tipos de plumas inyectoras, sus características, compatibilidad, embalaje y documentación para compradores de productos médicos.",
+"Surgical Blades: Types, Sizes and How to Choose the Right Blade":"Hojas de bisturí: tipos, tamaños y cómo elegir la hoja adecuada",
+"Understand common blade profiles, materials, packaging and key sourcing considerations for medical distributors and professional buyers.":"Conozca los perfiles habituales de las hojas, los materiales, el embalaje y los aspectos clave de compra para distribuidores médicos y compradores profesionales.",
+"View All Blogs →":"Ver todos los blogs →"
+});
 function tr(s){return (D[lang]&&D[lang][clean(s)])||s}
 function productField(p,key){return p&&p[key]?String(p[key]):''}
 const productTranslationPromises=new Map();
