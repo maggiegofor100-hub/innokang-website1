@@ -24,8 +24,6 @@
 .category-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto}
 .category-count{font-size:11px;color:#718696;font-weight:700;letter-spacing:.4px}
 .category-action{font-size:12px;color:#087e9b;font-weight:800;letter-spacing:.5px}
-.category-subcats{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 13px}
-.subcategory-btn{font-size:10px;letter-spacing:.35px;color:#087e9b;background:#e7f6f7;border:1px solid transparent;border-radius:20px;padding:6px 9px;font-weight:800;cursor:pointer}.subcategory-btn:hover,.subcategory-btn.active{background:#087e9b;color:#fff}.category-subcats .more-subcats{font-size:10px;color:#718696;padding:5px 2px}
 .catalogue-results{padding-top:54px;scroll-margin-top:90px}
 body.category-view #category-grid,body.category-view .catalogue-intro{display:none}
 body.category-view .catalogue-results{padding-top:12px}
@@ -112,11 +110,10 @@ function selectCategory(id,sub=''){
 }
 function renderCategories(){
  const active=categories.filter(c=>c.is_active!==0);
- const list=active.map((c,i)=>{const info={id:c.id,title:c.name||'Medical Products',desc:'Explore '+String(c.name||'medical products').toLowerCase()+' and related healthcare supplies.',mark:(String(c.name||'MED').replace(/[^A-Za-z]/g,'').slice(0,3).toUpperCase()||'MED'),fallback:String(i+1).padStart(2,'0')};const items=categoryProducts(c.id);const image=items.find(p=>p.image_url)?.image_url||'';let subs=[...new Set(items.map(p=>String(p.subcategory||'').trim()).filter(Boolean))];return {c,info,image,subs,count:items.length};}).filter(Boolean);
+ const list=active.map((c,i)=>{const info={id:c.id,title:c.name||'Medical Products',desc:'Explore '+String(c.name||'medical products').toLowerCase()+' and related healthcare supplies.',mark:(String(c.name||'MED').replace(/[^A-Za-z]/g,'').slice(0,3).toUpperCase()||'MED'),fallback:String(i+1).padStart(2,'0')};const items=categoryProducts(c.id);const image=items.find(p=>p.image_url)?.image_url||'';return {c,info,image,count:items.length};}).filter(Boolean);
  const spanish=window.INNOKANG_LANG&&window.INNOKANG_LANG()==='es';
- categoryGrid.innerHTML=list.map(({c,info,image,subs,count},i)=>'<article class="category-card'+(selected===c.id?' active':'')+'"><button type="button" class="category-select" data-category="'+esc(c.id)+'"><div class="category-visual"><span class="category-number">'+String(i+1).padStart(2,'0')+'</span>'+(image?'<img loading="lazy" src="'+esc(image)+'" alt="">':'')+'<span class="category-mark">'+esc(info.mark)+'</span></div><div class="category-copy"><h3>'+esc(trText(c.name||info.title))+'</h3><p>'+esc(trText(info.desc))+'</p><div class="category-meta"><span class="category-count">'+count+' '+(count===1?(spanish?'PRODUCTO':'PRODUCT'):(spanish?'PRODUCTOS':'PRODUCTS'))+'</span><span class="category-action">'+(spanish?'VER PRODUCTOS →':'VIEW PRODUCTS →')+'</span></div></div></button>'+(subs.length?'<div class="category-subcats" aria-label="'+(spanish?'Subcategorías':'Subcategories')+'">'+subs.map(sub=>'<button type="button" class="subcategory-btn'+(selected===c.id&&selectedSubcategory===sub?' active':'')+'" data-category="'+esc(c.id)+'" data-subcategory="'+esc(sub)+'">'+esc(trText(sub))+'</button>').join('')+'</div>':'')+'</article>').join('');
+ categoryGrid.innerHTML=list.map(({c,info,image,count},i)=>'<article class="category-card'+(selected===c.id?' active':'')+'"><button type="button" class="category-select" data-category="'+esc(c.id)+'"><div class="category-visual"><span class="category-number">'+String(i+1).padStart(2,'0')+'</span>'+(image?'<img loading="lazy" src="'+esc(image)+'" alt="">':'')+'<span class="category-mark">'+esc(info.mark)+'</span></div><div class="category-copy"><h3>'+esc(trText(c.name||info.title))+'</h3><p>'+esc(trText(info.desc))+'</p><div class="category-meta"><span class="category-count">'+count+' '+(count===1?(spanish?'PRODUCTO':'PRODUCT'):(spanish?'PRODUCTOS':'PRODUCTS'))+'</span><span class="category-action">'+(spanish?'VER PRODUCTOS →':'VIEW PRODUCTS →')+'</span></div></div></button></article>').join('');
  categoryGrid.querySelectorAll('.category-select').forEach(btn=>btn.addEventListener('click',()=>selectCategory(btn.dataset.category)));
- categoryGrid.querySelectorAll('.subcategory-btn').forEach(btn=>btn.addEventListener('click',()=>selectCategory(btn.dataset.category,btn.dataset.subcategory)));
 }
 function renderProducts(){
  let shown=selected==='all'?all:categoryProducts(selected);
