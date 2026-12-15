@@ -192,6 +192,17 @@ Object.assign(D.es,{
 "How can I verify product compatibility and specifications?":"¿Cómo puedo verificar la compatibilidad y las especificaciones del producto?"
 });
 Object.assign(D.es,{
+"About INNOKANG":"Sobre INNOKANG",
+"Medical Product Supplier":"Proveedor de productos médicos",
+"Product Catalogue":"Catálogo de productos",
+"Product Portfolio":"Catálogo de productos",
+"Product Information":"Información del producto",
+"Product Details":"Detalles del producto",
+"View Category →":"Ver categoría →",
+"View All Products →":"Ver todos los productos →",
+"Explore Our Products":"Explore nuestros productos"
+});
+Object.assign(D.es,{
 "VIEW CATEGORY →":"VER CATEGORÍA →",
 "VIEW ALL PRODUCTS →":"VER TODOS LOS PRODUCTOS →",
 "PRODUCT PORTFOLIO":"CATÁLOGO DE PRODUCTOS",
