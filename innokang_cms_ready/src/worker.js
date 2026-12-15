@@ -199,7 +199,7 @@ const injectionCategory = 'cat-injection';
 const injectionSubcategories = ['INJECTION PEN', 'SYRINGE', 'NEEDLES'];
 const categoryDescriptions = {
   [injectionCategory]: 'Explore injection pens, syringes, needles and related injection and puncture products from INNOKANG.',
-  'cat-surgical': 'Browse surgical blades and sutures for medical distributors. Compare blade numbers, handle fit, suture materials and packaging, then request product specifications.',
+  'cat-surgical': 'Browse surgical blades and sutures for medical distributors. Compare blade numbers, handle fit, materials and packaging, then request specifications.',
   'cat-gastro': 'Explore gastroenterology and endoscopy devices for professional medical buyers. Review catalogue models and request specifications and export quotations.',
   'cat-cleaning': 'Explore medical bags, catheters and related medical consumables from INNOKANG.',
   'cat-circumcision': 'Explore Plastibell circumcision devices and related product information for professional medical distributors and importers.',
@@ -625,7 +625,7 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
     })
     .on('title', {
       element(title) {
-        if (pathname === '/') title.setInnerContent('INNOKANG | Surgical Blades, Sutures & Medical Devices Supplier');
+        if (pathname === '/') title.setInnerContent('INNOKANG | Surgical Blades, Sutures & Medical Devices');
       }
     })
     .on('head', {
