@@ -199,10 +199,29 @@ const injectionCategory = 'cat-injection';
 const injectionSubcategories = ['INJECTION PEN', 'SYRINGE', 'NEEDLES'];
 const categoryDescriptions = {
   [injectionCategory]: 'Explore injection pens, syringes, needles and related injection and puncture products from INNOKANG.',
-  'cat-surgical': 'Explore surgical blades, sutures and essential surgical supplies from INNOKANG.',
-  'cat-gastro': 'Explore gastrointestinal and endoscopy devices and accessories from INNOKANG.',
+  'cat-surgical': 'Browse surgical blades and sutures for medical distributors. Compare blade numbers, handle fit, suture materials and packaging, then request product specifications.',
+  'cat-gastro': 'Explore gastroenterology and endoscopy devices for professional medical buyers. Review catalogue models and request specifications and export quotations.',
   'cat-cleaning': 'Explore medical bags, catheters and related medical consumables from INNOKANG.',
-  'cba7cc56-7eb0-4dd9-8de3-f9184e7ad459': 'Explore medical accessories and related healthcare supplies from INNOKANG.'
+  'cat-circumcision': 'Explore Plastibell circumcision devices and related product information for professional medical distributors and importers.',
+  'cba7cc56-7eb0-4dd9-8de3-f9184e7ad459': 'Explore medical accessories and healthcare consumables for professional buyers. Review catalogue options and request specifications for international supply.',
+  'ebb3bf77-e2a5-40e1-9efc-10ecda88d353': 'Explore additional medical consumables and healthcare products from INNOKANG. Review catalogue details and request specifications for international supply.'
+};
+const categorySeoTitles = {
+  [injectionCategory]: 'Injection Pens, Syringes & Needles',
+  'cat-surgical': 'Surgical Blades & Sutures',
+  'cat-gastro': 'Gastroenterology & Endoscopy Devices',
+  'cat-cleaning': 'Medical Bags & Catheters',
+  'cat-circumcision': 'Plastibell Circumcision Devices',
+  'cba7cc56-7eb0-4dd9-8de3-f9184e7ad459': 'Medical Accessories & Consumables',
+  'ebb3bf77-e2a5-40e1-9efc-10ecda88d353': 'Other Medical Consumables'
+};
+const subcategorySeoTitles = {
+  'INJECTION PEN': 'Empty Injection Pens',
+  'SYRINGE': 'Medical Syringes',
+  'NEEDLES': 'Medical Needles',
+  'SURGICAL BLADES': 'Surgical Blades',
+  'DISPOSABLE SCALPELS': 'Disposable Surgical Scalpels',
+  'SURGICAL SUTURES': 'Surgical Sutures'
 };
 const injectionDescriptions = {
   'INJECTION PEN': 'Explore empty injection pen devices and review model specifications, cartridge compatibility and packaging details for medical device sourcing.',
@@ -262,7 +281,13 @@ async function sitemap(env) {
   const categoryIds = new Set(activeCategories.map(category => category.id));
   const catalog = allProducts.filter(product => isPublished(product) && categoryIds.has(product.category_id));
   const paths = [...staticPages];
-  const lastModified = new Map();
+  const lastModified = new Map([
+    ['/', '2026-12-15'],
+    ['/blog', '2026-12-14'],
+    ['/injection-pen-guide', '2026-12-10'],
+    ['/surgical-blades-guide', '2026-12-15'],
+    ['/plastibell-circumcision-guide', '2026-12-14']
+  ]);
   const newestDate = (items) => items.map(item => item.updated_at).filter(value =>
     value && Number.isFinite(Date.parse(value))
   ).sort((a, b) => Date.parse(b) - Date.parse(a))[0] || '';
@@ -363,7 +388,9 @@ async function categoryPage(url, env, categoryId) {
     (subcategoryDescriptions[subcategoryKey(subcategory)] || (subcategory ?
       'Explore ' + subcategory.toLowerCase() + ' products and specifications from INNOKANG.' :
       categoryDescriptions[categoryId] || 'Explore ' + name.toLowerCase() + ' products and specifications from INNOKANG.'));
-  const title = subcategory ? subcategory + ' | ' + name : name;
+  const title = subcategory
+    ? (subcategorySeoTitles[subcategoryKey(subcategory)] || subcategory + ' | ' + name)
+    : (categorySeoTitles[categoryId] || name);
   const links = subcategories.map(label => '<a class="subcategory-btn" href="' +
     escapeHtml(categoryPath(categoryId, label)) + '"' + (label === subcategory ? ' aria-current="page"' : '') +
     '>' + escapeHtml(label) + '</a>').join('');
@@ -400,9 +427,9 @@ async function categoryPage(url, env, categoryId) {
           }
         },
         { '@type': 'BreadcrumbList', itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Home', item: { '@id': siteOrigin + '/', name: 'Home' } },
-          { '@type': 'ListItem', position: 2, name: 'Products', item: { '@id': siteOrigin + '/products', name: 'Products' } },
-          { '@type': 'ListItem', position: 3, name: subcategory || name, item: { '@id': canonical, name: subcategory || name } }
+          { '@type': 'ListItem', position: 1, name: 'Home', item: siteOrigin + '/' },
+          { '@type': 'ListItem', position: 2, name: 'Products', item: siteOrigin + '/products' },
+          { '@type': 'ListItem', position: 3, name: subcategory || name, item: canonical }
         ]},
         faqSchema(faqs)
       ]
@@ -455,17 +482,15 @@ async function productPage(env, id) {
       '@graph': [
         { '@type': 'Organization', '@id': siteOrigin + '/#organization', name: 'INNOKANG', url: siteOrigin + '/' },
         {
-          '@type': 'Product', '@id': canonical + '#product',
+          '@type': 'WebPage', '@id': canonical + '#webpage',
           name, description, url: canonical,
-          image: photo ? siteOrigin + photo : undefined,
-          category: product.category,
-          mainEntityOfPage: { '@id': canonical },
-          additionalProperty: product.specifications ? [{ '@type': 'PropertyValue', name: 'Catalogue specifications', value: product.specifications }] : undefined
+          primaryImageOfPage: photo ? siteOrigin + photo : undefined,
+          about: { '@type': 'Thing', name, description }
         },
         { '@type': 'BreadcrumbList', itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Home', item: { '@id': siteOrigin + '/', name: 'Home' } },
-          { '@type': 'ListItem', position: 2, name: product.category || 'Medical Products', item: { '@id': siteOrigin + categoryPath(product.category_id), name: product.category || 'Medical Products' } },
-          { '@type': 'ListItem', position: 3, name, item: { '@id': canonical, name } }
+          { '@type': 'ListItem', position: 1, name: 'Home', item: siteOrigin + '/' },
+          { '@type': 'ListItem', position: 2, name: product.category || 'Medical Products', item: siteOrigin + categoryPath(product.category_id) },
+          { '@type': 'ListItem', position: 3, name, item: canonical }
         ]},
         faqSchema(faqs)
       ]
@@ -497,6 +522,83 @@ const homeTopbarMarkup = "<div class=\"innokang-topbar\"><div class=\"innokang-t
 const whatsappFloatMarkup = "<a class=\"innokang-whatsapp-float\" href=\"https://wa.me/8618724771925?text=Hello%20INNOKANG%2C%20I%20would%20like%20to%20enquire%20about%20your%20medical%20products.\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Chat with INNOKANG on WhatsApp\"><svg viewBox=\"0 0 24 24\" width=\"25\" height=\"25\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.768.966-.94 1.164-.173.198-.347.223-.644.075-.297-.149-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.496.099-.198.05-.372-.025-.521-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.273.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.095 3.2 5.076 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.999-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.002-5.45 4.437-9.884 9.893-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.002 5.45-4.437 9.884-9.891 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.89c0 2.096.547 4.142 1.588 5.946L.05 24l6.305-1.655a11.88 11.88 0 005.684 1.447h.005c6.554 0 11.89-5.335 11.893-11.89a11.82 11.82 0 00-3.473-8.414\"/></svg><span>WhatsApp</span></a>";
 const globalContactStyles = ".innokang-topbar{width:100%;background:#18244f;color:#f4f7ff;font-size:12px;letter-spacing:.12px}\n.innokang-topbar-inner{width:min(1200px,92%);min-height:42px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:22px;flex-wrap:wrap;padding:0}\n.innokang-topbar-contacts,.innokang-topbar-social{display:flex;align-items:center}\n.innokang-topbar-contacts{gap:30px}\n.innokang-topbar-contacts a{display:inline-flex;align-items:center;gap:9px;color:#f4f7ff;text-decoration:none;white-space:nowrap;transition:color .18s ease}\n.innokang-topbar-contacts a:hover{color:#8fe0e4}\n.innokang-topbar-contacts svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}\n.innokang-topbar-social{gap:19px}\n.innokang-social-icon{display:inline-flex;align-items:center;justify-content:center;width:18px;height:22px;color:#f4f7ff;transition:color .18s ease,transform .18s ease}\n.innokang-social-icon:hover{color:#8fe0e4;transform:translateY(-1px)}\n.innokang-social-icon svg{display:block;width:17px;height:17px;fill:currentColor}\n.innokang-social-icon[title=\"Instagram\"] svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}\n.innokang-social-icon[title=\"Instagram\"] .instagram-dot{fill:currentColor;stroke:none}\n.cat-image-link{display:block;line-height:0;cursor:pointer}\n.cat-image-link:focus-visible{outline:3px solid #087e9b;outline-offset:3px}\n.innokang-whatsapp-float{position:fixed;right:22px;bottom:22px;z-index:2147483000;display:inline-flex;align-items:center;gap:9px;padding:13px 18px;border-radius:999px;background:#25D366;color:#fff!important;text-decoration:none!important;font:700 14px/1 Arial,Helvetica,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.22);transition:transform .18s ease,box-shadow .18s ease}\n.innokang-whatsapp-float:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(0,0,0,.25)}\n.innokang-whatsapp-float:focus-visible{outline:3px solid #12304a;outline-offset:3px}\n.innokang-whatsapp-float svg{display:block;flex:0 0 auto}\n@media(max-width:640px){.innokang-topbar-inner{justify-content:center;gap:9px;padding:8px 0}.innokang-topbar-contacts{gap:12px;flex-wrap:wrap;justify-content:center}.innokang-topbar-contacts a{font-size:11px}.innokang-topbar-contacts svg{width:13px;height:13px}.innokang-topbar-social{gap:16px}.innokang-social-icon{width:17px;height:20px}.innokang-social-icon svg{width:16px;height:16px}.innokang-whatsapp-float{right:14px;bottom:14px;padding:12px 14px;font-size:13px}}";
 
+function staticPageSchema(pathname) {
+  const publisher = { '@id': siteOrigin + '/#organization' };
+  if (pathname === '/blog') {
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'Blog',
+      '@id': siteOrigin + '/blog#blog',
+      name: 'INNOKANG Medical Product Insights',
+      url: siteOrigin + '/blog',
+      description: 'Practical product guides and sourcing information for global medical-device distributors, importers and professional buyers.',
+      publisher,
+      inLanguage: 'en',
+      blogPost: [
+        {
+          '@type': 'BlogPosting',
+          headline: 'How Is a Plastibell Circumcision Device Used?',
+          url: siteOrigin + '/plastibell-circumcision-guide',
+          datePublished: '2026-12-14',
+          image: siteOrigin + '/media/db-e1acb13d-93ac-45d3-a876-6dc14537ca41'
+        },
+        {
+          '@type': 'BlogPosting',
+          headline: 'Injection Pens: Product Types, Key Features and Sourcing Considerations',
+          url: siteOrigin + '/injection-pen-guide',
+          datePublished: '2026-12-10',
+          image: siteOrigin + '/assets/injection-pens.webp'
+        },
+        {
+          '@type': 'BlogPosting',
+          headline: 'Surgical Blades: Types, Sizes and How to Choose the Right Blade',
+          url: siteOrigin + '/surgical-blades-guide',
+          datePublished: '2026-12-09',
+          image: siteOrigin + '/media/db-4dbd7a77-0673-4040-aa6f-254271f7650c'
+        }
+      ]
+    };
+  }
+  const articles = {
+    '/injection-pen-guide': {
+      headline: 'Injection Pens: Product Types, Key Features and Sourcing Considerations',
+      description: 'A buyer\'s guide to injection pen types, cartridge compatibility, dose settings, packaging and documentation for medical device distributors.',
+      image: siteOrigin + '/assets/injection-pens.webp',
+      datePublished: '2026-12-10'
+    },
+    '/plastibell-circumcision-guide': {
+      headline: 'How Is a Plastibell Circumcision Device Used?',
+      description: 'A professional overview of the Plastibell circumcision device, patient assessment, clinician-led use, aftercare, safety considerations and buyer questions.',
+      image: siteOrigin + '/media/db-e1acb13d-93ac-45d3-a876-6dc14537ca41',
+      datePublished: '2026-12-14'
+    }
+  };
+  const article = articles[pathname];
+  if (!article) return undefined;
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'BlogPosting',
+        '@id': siteOrigin + pathname + '#article',
+        ...article,
+        author: { '@type': 'Organization', name: 'INNOKANG', url: siteOrigin + '/' },
+        publisher,
+        mainEntityOfPage: { '@type': 'WebPage', '@id': siteOrigin + pathname },
+        inLanguage: 'en'
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: siteOrigin + '/' },
+          { '@type': 'ListItem', position: 2, name: 'Blog', item: siteOrigin + '/blog' },
+          { '@type': 'ListItem', position: 3, name: article.headline, item: siteOrigin + pathname }
+        ]
+      }
+    ]
+  };
+}
+
 function rewritePage(response, page, pathname, activeCategories = [], catalog = []) {
   const isProductPage = pathname === '/product' || pathname === '/product.html' || pathname.startsWith('/product/');
   const writer = new HTMLRewriter()
@@ -511,16 +613,34 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
         if (pathname === '/products') body.setAttribute('class', 'category-view');
       }
     })
+    .on('link[rel="canonical"]', { element(link) { link.remove(); } })
+    .on('meta[name="description"]', {
+      element(meta) {
+        if (pathname === '/about') meta.setAttribute('content',
+          'INNOKANG, based in Qingdao, China, supplies surgical blades, sutures, injection pens and medical devices to international distributors and importers.');
+      }
+    })
+    .on('script[type="application/ld+json"]', {
+      element(script) { if (page.replaceStructuredData) script.remove(); }
+    })
+    .on('title', {
+      element(title) {
+        if (pathname === '/') title.setInnerContent('INNOKANG | Surgical Blades, Sutures & Medical Devices Supplier');
+      }
+    })
     .on('head', {
     element(head) {
       head.append('<style>' + globalContactStyles + '</style>', { html: true });
       head.append('<link rel="canonical" href="' + escapeHtml(page.canonical) + '">', { html: true });
       if (!page.schema) return;
-      const type = isProductPage ? 'product' : 'website';
+      const type = page.ogType || (isProductPage ? 'product' : 'website');
+      const ogTitle = page.title || page.ogTitle;
+      const ogDescription = page.description || page.ogDescription;
+      if (ogTitle) head.append('<meta property="og:title" content="' + escapeHtml(ogTitle) + '">', { html: true });
+      if (ogDescription) head.append('<meta property="og:description" content="' + escapeHtml(ogDescription) + '">', { html: true });
       head.append(
         '<meta property="og:type" content="' + type + '">' +
-        '<meta property="og:title" content="' + escapeHtml(page.title) + '">' +
-        '<meta property="og:description" content="' + escapeHtml(page.description) + '">' +
+        '<meta property="og:url" content="' + escapeHtml(page.canonical) + '">' +
         '<script type="application/ld+json">' + JSON.stringify(page.schema).replace(/</g, '\\u003c') + '</script>',
         { html: true }
       );
@@ -660,9 +780,27 @@ async function handleRequest(req, env) {
   const requestedProduct = isProductRoute
     ? (await products(env)).find(product => productSlug(product) === requestedSlug)
     : null;
+  const staticSchema = staticPageSchema(pathname);
+  const staticPageTitles = {
+    '/blog': 'Medical Product Insights | INNOKANG',
+    '/injection-pen-guide': 'Injection Pen Buying Guide | INNOKANG',
+    '/plastibell-circumcision-guide': 'Plastibell Circumcision Device Guide | INNOKANG'
+  };
+  const staticPageDescriptions = {
+    '/blog': 'Practical product guides and sourcing insights on surgical blades, sutures, injection pens and medical devices for global distributors.',
+    '/injection-pen-guide': 'A buyer guide to empty injection pens, cartridge compatibility, dose settings, packaging and documentation for medical-device distributors.',
+    '/plastibell-circumcision-guide': 'A professional overview of Plastibell circumcision devices, clinician-led use, aftercare, safety considerations and buyer questions.'
+  };
   const page = categoryId ? await categoryPage(url, env, categoryId) :
     isProductRoute ? (requestedProduct && await productPage(env, requestedProduct.id)) :
-      { canonical: siteOrigin + pathname };
+      {
+        canonical: siteOrigin + pathname,
+        schema: staticSchema,
+        replaceStructuredData: ['/injection-pen-guide', '/plastibell-circumcision-guide'].includes(pathname),
+        ogTitle: staticPageTitles[pathname],
+        ogDescription: staticPageDescriptions[pathname],
+        ogType: ['/injection-pen-guide', '/plastibell-circumcision-guide'].includes(pathname) ? 'article' : 'website'
+      };
   if (!page) return new Response('Page not found', { status: 404 });
 
   // Validators from the static HTML template do not represent the rewritten page.
