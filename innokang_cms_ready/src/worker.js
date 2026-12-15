@@ -51,7 +51,6 @@ async function productTranslation(req,env){
  const language=body.language==='zh'?'zh':body.language==='es'?'es':'';
  const fields=Array.isArray(body.fields)?[...new Set(body.fields.filter(x=>productTranslationFields.has(x)))]:['name','subcategory','specifications','description'];
  if(!productId||!language||!fields.length)return json({error:'翻译请求参数无效'},400);
- if(!env.AI||typeof env.AI.run!=='function')return json({error:'自动翻译服务暂时不可用'},503);
  const product=await env.DB.prepare(
   'SELECT id,name,subcategory,specifications,description,name_es,subcategory_es,specifications_es,description_es FROM products WHERE id=?'
  ).bind(productId).first();
@@ -76,6 +75,7 @@ async function productTranslation(req,env){
   else missing[field]=source[field];
  }
  if(Object.keys(missing).length){
+  if(!env.AI||typeof env.AI.run!=='function')return json({error:'自动翻译服务暂时不可用'},503);
   const target=language==='zh'?'Simplified Chinese':'neutral Latin American Spanish';
   const properties=Object.fromEntries(Object.keys(missing).map(field=>[field,{type:'string'}]));
   const schema={type:'object',properties,required:Object.keys(missing),additionalProperties:false};
