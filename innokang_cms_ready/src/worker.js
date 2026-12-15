@@ -626,7 +626,7 @@ async function handleRequest(req, env) {
       'User-agent: PerplexityBot', 'Allow: /', 'Disallow: /admin', 'Disallow: /api/', 'Allow: /media/', '',
       'User-agent: ClaudeBot', 'Allow: /', 'Disallow: /admin', 'Disallow: /api/', 'Allow: /media/', '',
       'Sitemap: ' + siteOrigin + '/sitemap.xml'
-    ].join('\\n') + '\\n';
+    ].join(String.fromCharCode(10)) + String.fromCharCode(10);
     return new Response(robots, {
       headers: {
         'content-type': 'text/plain; charset=utf-8',
