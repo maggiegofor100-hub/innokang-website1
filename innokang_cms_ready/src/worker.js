@@ -602,9 +602,17 @@ async function productPage(env, id, isSpanish = false) {
       specifications: product.specifications_es,
       description: product.description_es
     };
-    for (const field of Object.keys(explicit)) if (explicit[field]) product[field] = explicit[field];
+    const approvedTranslations = new Set();
+    for (const field of Object.keys(explicit)) {
+      const translated = String(explicit[field] || '').trim();
+      const original = String(product[field] || '').trim();
+      if (translated && translated !== original) {
+        product[field] = translated;
+        approvedTranslations.add(field);
+      }
+    }
     const missing = ['name', 'subcategory', 'specifications', 'description'].filter(field =>
-      !explicit[field] && String(product[field] || '').trim()
+      !approvedTranslations.has(field) && String(product[field] || '').trim()
     );
     if (missing.length) {
       try {
