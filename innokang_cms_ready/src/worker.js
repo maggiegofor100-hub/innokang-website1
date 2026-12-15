@@ -1,3 +1,4 @@
+import { productCopy, guideLinks } from './catalog-seo.js';
 const COOKIE='innokang_admin';
 const MAX_IMAGE=900*1024;
 const IMAGE_DIR='innokang_cms_ready/public/uploads/';
@@ -345,13 +346,14 @@ async function sitemap(env) {
   const categoryIds = new Set(activeCategories.map(category => category.id));
   const catalog = allProducts.filter(product => isPublished(product) && categoryIds.has(product.category_id));
   const paths = [...staticPages];
+  const images = new Map();
   const lastModified = new Map([
     ['/', '2026-12-15'],
     ['/blog', '2026-12-15'],
     ['/products', '2026-12-15'],
     ['/injection-pen-guide', '2026-12-15'],
     ['/surgical-blades-guide', '2026-12-15'],
-    ['/plastibell-circumcision-guide', '2026-12-14']
+    ['/plastibell-circumcision-guide', '2026-12-15']
   ]);
   const newestDate = (items) => items.map(item => item.updated_at).filter(value =>
     value && Number.isFinite(Date.parse(value))
@@ -367,12 +369,17 @@ async function sitemap(env) {
   for (const product of catalog) {
     const path = productPath(product);
     paths.push(path);
+    const photo = imageUrl(product);
+    if (photo) images.set(path, siteOrigin + photo);
     // The catalogue navigation and product template were revised on this date.
     lastModified.set(path, Date.parse(product.updated_at) > Date.parse('2026-12-15') ? product.updated_at : '2026-12-15');
   }
   const uniquePaths = [...new Set(paths)];
   const xmlEntries = uniquePaths.flatMap(path => {
     const date = lastModified.get(path);
+    const image = images.has(path)
+      ? '<image:image><image:loc>' + escapeHtml(images.get(path)) + '</image:loc></image:image>'
+      : '';
     const lastmod = date ? '<lastmod>' + new Date(date).toISOString() + '</lastmod>' : '';
     const enUrl = siteOrigin + path;
     const esUrl = siteOrigin + spanishPath(path);
@@ -380,12 +387,12 @@ async function sitemap(env) {
       '<xhtml:link rel="alternate" hreflang="es" href="' + escapeHtml(esUrl) + '"/>' +
       '<xhtml:link rel="alternate" hreflang="x-default" href="' + escapeHtml(enUrl) + '"/>';
     return [
-      '<url><loc>' + escapeHtml(enUrl) + '</loc>' + lastmod + alternates + '</url>',
-      '<url><loc>' + escapeHtml(esUrl) + '</loc>' + lastmod + alternates + '</url>'
+      '<url><loc>' + escapeHtml(enUrl) + '</loc>' + lastmod + alternates + image + '</url>',
+      '<url><loc>' + escapeHtml(esUrl) + '</loc>' + lastmod + alternates + image + '</url>'
     ];
   });
   const xml = '<?xml version="1.0" encoding="UTF-8"?>\n' +
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' +
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' +
     xmlEntries.join('\n') + '\n</urlset>';
   return new Response(xml, {
     headers: {
@@ -457,7 +464,7 @@ function categoryPage(categoryId, categories, catalog, isSpanish) {
     const productName = isSpanish ? (product.name_es || product.name) : product.name;
     const productSpecs = isSpanish ? (product.specifications_es || product.specifications) : product.specifications;
     return '<a class="product-card" data-product-id="' + escapeHtml(product.id) + '" href="' + localizedPath(productPath(product), isSpanish) + '">' +
-      (product.image_url ? '<img loading="lazy" src="' + escapeHtml(product.image_url) +
+      (product.image_url ? '<img loading="lazy" decoding="async" src="' + escapeHtml(product.image_url) +
         '" alt="' + escapeHtml(productName) + '">' : '') +
       '<div class="product-card-body"><h3 data-product-field="name">' + escapeHtml(productName) + '</h3>' +
       (productSpecs ? '<p class="product-spec" data-product-field="specifications">' + escapeHtml(productSpecs) + '</p>' : '') +
@@ -504,11 +511,37 @@ function categoryPage(categoryId, categories, catalog, isSpanish) {
   };
 }
 
-async function productPage(env, id, isSpanish = false) {
-  const product = await env.DB.prepare(
-    'SELECT p.*, c.name AS category FROM products p JOIN categories c ON c.id=p.category_id WHERE p.id=? AND c.is_active=1'
-  ).bind(id).first();
-  if (!product || !isPublished(product)) return null;
+function matchingCopy(product) {
+  const copy = productCopy[product.id];
+  return copy?.name === product.name ? copy : undefined;
+}
+
+function productLinks(ids, catalog, es, heading, guidePath = '') {
+  const lang = es ? 'es' : 'en';
+  const links = [];
+  for (const id of ids) {
+    const target = catalog.find(p => p.id === id);
+    if (!target || !matchingCopy(target)) continue;
+    const targetCopy = matchingCopy(target);
+    const label = targetCopy.specifications === target.specifications ? targetCopy[lang].title : ((es && target.name_es) || target.name);
+    const href = localizedPath(productPath(target), es);
+    links.push('<li><a href="' + escapeHtml(href) + '">' + escapeHtml(label) + '</a></li>');
+  }
+  if (guidePath) {
+    links.push('<li><a href="' + localizedPath(guidePath, es) + '">' + escapeHtml(guideLinks[guidePath][lang]) + '</a></li>');
+  }
+  return links.length ? '<section class="catalog-links"><h2>' + heading + '</h2><ul>' + links.join('') + '</ul></section>' : '';
+}
+
+async function productPage(env, source, catalog, isSpanish = false) {
+  // Localize a copy so related links always use the original English slug.
+  const product = { ...source };
+  const id = product.id;
+  const copy = matchingCopy(source);
+  const searchCopy = copy && copy.specifications === source.specifications ? copy[isSpanish ? 'es' : 'en'] : null;
+  const guide = Object.keys(guideLinks).find(path => guideLinks[path].ids.includes(id));
+  const links = copy ? productLinks(copy.related, catalog, isSpanish,
+    isSpanish ? 'Referencias relacionadas' : 'Related resources', guide) : '';
   const productUrlPath = productPath(product);
 
   if (isSpanish) {
@@ -555,7 +588,9 @@ async function productPage(env, id, isSpanish = false) {
     (isSpanish ? 'Información y especificaciones del producto de INNOKANG.' : 'Product information and specifications for ' + name + ' from INNOKANG.')).replace(/\s+/g, ' ').trim();
   const canonical = siteOrigin + productUrlPath;
   const photo = imageUrl(product, env);
-  const meta = shortenText(name + '. ' + description, 155);
+  const meta = searchCopy?.description || shortenText(name + '. ' + description, 155);
+  const title = searchCopy ? searchCopy.title + ' | INNOKANG' : productTitle(name);
+  const image = photo ? siteOrigin + photo : undefined;
   const faqs = isSpanish ? [
     { question: '¿Qué especificaciones debo confirmar para ' + name + '?', answer: 'Confirme la referencia exacta, las especificaciones del modelo, los materiales, las dimensiones o el tamaño, los accesorios compatibles, el embalaje, la esterilidad y las condiciones de almacenamiento cuando corresponda. Consulte la ficha técnica y las instrucciones de uso vigentes del fabricante.' },
     { question: '¿Qué información debo incluir al solicitar una cotización de ' + name + '?', answer: 'Indique el nombre o la referencia del producto, las especificaciones requeridas, la cantidad estimada, las necesidades de embalaje y etiquetado, el país de destino y los documentos necesarios.' },
@@ -568,13 +603,13 @@ async function productPage(env, id, isSpanish = false) {
   const checklist = isSpanish
     ? 'Antes de realizar un pedido, confirme el modelo exacto, las especificaciones requeridas, el material, las dimensiones o el tamaño, los accesorios compatibles, el embalaje, el etiquetado, la esterilidad y las condiciones de almacenamiento cuando corresponda, la cantidad y la documentación exigida en el mercado de destino. Verifique los detalles específicos del producto con la documentación vigente del fabricante.'
     : 'Before ordering, confirm the exact model, required specifications, material, dimensions or size, compatible accessories, packaging, labeling, sterility and storage information where applicable, order quantity and destination-market documentation. Product-specific details must be checked against current manufacturer documents.';
-  const body = '<div>' + (photo ? '<img src="' + escapeHtml(photo) + '" alt="' + escapeHtml(name) + '">' : '') +
+  const body = '<div>' + (photo ? '<img fetchpriority="high" src="' + escapeHtml(photo) + '" alt="' + escapeHtml(name) + '">' : '') +
     '</div><div class="detail-box"><a class="pill" href="' + localizedPath(categoryPath(product.category_id), isSpanish) + '">' +
     escapeHtml(product.category || (isSpanish ? 'Productos médicos' : 'Medical Products')) + '</a><h2 data-product-field="name">' + escapeHtml(name) + '</h2>' +
     (product.specifications ? '<p><b>' + (isSpanish ? 'Especificaciones:' : 'Specifications:') + '</b><br><span data-product-field="specifications">' + escapeHtml(product.specifications) + '</span></p>' : '') +
-    '<p data-product-field="description">' + escapeHtml(product.description || (isSpanish ? 'Contáctenos para obtener más información sobre el producto.' : 'Please contact us for more product information.')) + '</p>' +
+    '<p data-product-field="description"' + (copy?.excludeDescription ? ' data-nosnippet' : '') + '>' + escapeHtml(product.description || (isSpanish ? 'Contáctenos para obtener más información sobre el producto.' : 'Please contact us for more product information.')) + '</p>' +
     '<section class="buyer-checklist"><h3>' + (isSpanish ? 'Lista de verificación para compradores' : 'Buyer Checklist') + '</h3><p>' + checklist + '</p></section>' +
-    faqMarkup(faqs, 'buyer-faq', isSpanish) +
+    faqMarkup(faqs, 'buyer-faq', isSpanish) + links +
     '<section class="request-now" id="request-now"><h3>' + (isSpanish ? 'SOLICITAR INFORMACIÓN' : 'REQUEST NOW') + '</h3><p class="request-intro">' + (isSpanish ? 'Envíenos su consulta y nuestro equipo se pondrá en contacto con usted.' : 'Send us your inquiry and our team will get back to you.') + '</p>' +
     '<form id="product-inquiry-form"><input type="hidden" name="product_id" value="' + escapeHtml(id) + '">' +
     '<div class="request-grid"><label>' + (isSpanish ? 'Nombre completo *' : 'Full Name *') + '<input name="full_name" autocomplete="name" maxlength="120" required placeholder="' + (isSpanish ? 'Su nombre completo' : 'Your full name') + '"></label>' +
@@ -584,7 +619,9 @@ async function productPage(env, id, isSpanish = false) {
     '<label class="request-trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>' +
     '<button class="request-submit" type="submit">' + (isSpanish ? 'ENVIAR CONSULTA' : 'SUBMIT INQUIRY') + '</button><p class="request-status" id="inquiry-status" role="status" aria-live="polite"></p></form></section></div>';
   return {
-    title: productTitle(name),
+    title,
+    image,
+    imageAlt: name,
     heading: name,
     description: meta,
     canonical,
@@ -596,10 +633,10 @@ async function productPage(env, id, isSpanish = false) {
         { '@type': 'Organization', '@id': siteOrigin + '/#organization', name: 'INNOKANG', url: siteOrigin + '/' },
         {
           '@type': 'WebPage', '@id': canonical + '#webpage',
-          name, description, url: canonical,
+          name, description: meta, url: canonical,
           inLanguage: isSpanish ? 'es' : 'en',
-          primaryImageOfPage: photo ? siteOrigin + photo : undefined,
-          about: { '@type': 'Thing', name, description }
+          primaryImageOfPage: image ? { '@type': 'ImageObject', contentUrl: image, caption: name } : undefined,
+          about: { '@type': 'Thing', name, description: meta, image }
         },
         { '@type': 'BreadcrumbList', itemListElement: [
           { '@type': 'ListItem', position: 1, name: isSpanish ? 'Inicio' : 'Home', item: siteOrigin + '/' },
@@ -873,6 +910,14 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
     })
     .on('.products-dropdown-grid', { element(grid) { grid.setInnerContent(categoryMenuMarkup(activeCategories, isSpanish), { html: true }); } })
     .on('section#products .grid', { element(grid) { grid.setInnerContent(homeCategoryMarkup(activeCategories, catalog, isSpanish), { html: true }); } })
+    .on('.article-cta', {
+      element(cta) {
+        const guide = guideLinks[pathname];
+        if (!guide) return;
+        const links = productLinks(guide.ids, catalog, isSpanish, isSpanish ? 'Productos de esta guía' : 'Products in this guide');
+        if (links) cta.before(links, { html: true });
+      }
+    })
     .on('header.site-header', {
       element(header) { if (pathname === '/') header.prepend(homeTopbarMarkup, { html: true }); }
     })
@@ -910,7 +955,16 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
           { html: true }
         );
         if (isSpanish) head.append('<meta property="og:locale" content="es_ES">', { html: true });
-        if (!page.schema) return;
+        if (isProductPage || guideLinks[pathname]) {
+          head.append('<style>.catalog-links{margin:26px 0;padding:18px 20px;border-left:3px solid #087e9b;background:#f3f9fb}.catalog-links h2{font-size:19px;color:#12304a;margin:0 0 10px}.catalog-links ul{margin:0;padding-left:18px}.catalog-links li{margin:5px 0}.catalog-links a{color:#076782;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}</style>', { html: true });
+        }
+        if (page.image) {
+          head.append('<meta property="og:image" content="' + escapeHtml(page.image) + '">' +
+            '<meta property="og:image:alt" content="' + escapeHtml(page.imageAlt) + '">' +
+            '<meta name="twitter:card" content="summary_large_image">' +
+            '<meta name="robots" content="max-image-preview:large">', { html: true });
+        }
+        if (!page.schema && !page.ogTitle) return;
         const type = page.ogType || (isProductPage ? 'product' : 'website');
         const ogTitle = page.title || page.ogTitle;
         const ogDescription = page.description || page.ogDescription;
@@ -919,7 +973,7 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
         head.append(
           '<meta property="og:type" content="' + type + '">' +
           '<meta property="og:url" content="' + escapeHtml(page.canonical) + '">' +
-          '<script type="application/ld+json">' + JSON.stringify(page.schema).replace(/</g, '\\u003c') + '</script>',
+          (page.schema ? '<script type="application/ld+json">' + JSON.stringify(page.schema).replace(/</g, '\\u003c') + '</script>' : ''),
           { html: true }
         );
       }
@@ -1087,26 +1141,28 @@ async function handleRequest(req, env) {
   const staticSchema = isSpanish ? spanishStaticPageSchema(pathname) : staticPageSchema(pathname);
   const staticPageTitles = {
     '/blog': 'Medical Device Buying Guides | INNOKANG',
-    '/injection-pen-guide': 'Injection Pen Buying Guide | INNOKANG',
+    '/surgical-blades-guide': 'Surgical Blade Sizes, Numbers and Handle Fit | INNOKANG',
+    '/injection-pen-guide': 'Empty Injection Pen Buying Guide | INNOKANG',
     '/plastibell-circumcision-guide': 'Plastibell Circumcision Device Guide | INNOKANG'
   };
   const staticPageDescriptions = {
     '/blog': 'Read buying guides for surgical blades, empty injection pens and Plastibell rings. Compare specifications and prepare a sourcing enquiry.',
-    '/injection-pen-guide': 'A buyer guide to empty injection pens, cartridge compatibility, dose settings, packaging and documentation for medical-device distributors.',
-    '/plastibell-circumcision-guide': 'A professional overview of Plastibell circumcision devices, clinician-led use, aftercare, safety considerations and buyer questions.'
+    '/surgical-blades-guide': 'Compare surgical blade sizes and numbers, No. 3 and No. 4 handle fit, steel options and packaging details before requesting a quotation.',
+    '/injection-pen-guide': 'Sourcing empty injection pens? Compare device formats, cartridge requirements, dose settings and documentation for DI and D2 model enquiries.',
+    '/plastibell-circumcision-guide': 'Read a professional overview of Plastibell circumcision rings, then review the size range and request product documentation by reference.'
   };
   const page = categoryId ? categoryPage(categoryId, activeCategories, catalog, isSpanish) :
-    isProductRoute ? (requestedProduct && await productPage(env, requestedProduct.id, isSpanish)) :
+    isProductRoute ? (requestedProduct && await productPage(env, requestedProduct, catalog, isSpanish)) :
       {
         canonical: siteOrigin + pathname,
         schema: staticSchema,
         replaceStructuredData: ['/injection-pen-guide', '/plastibell-circumcision-guide'].includes(pathname),
         ogTitle: staticPageTitles[pathname],
         ogDescription: staticPageDescriptions[pathname],
-        ogType: ['/injection-pen-guide', '/plastibell-circumcision-guide'].includes(pathname) ? 'article' : 'website'
+        ogType: guideLinks[pathname] ? 'article' : 'website'
       };
   if (!page) return new Response('Page not found', { status: 404 });
-  if (pathname === '/blog' && !isSpanish) {
+  if (!isSpanish && staticPageTitles[pathname]) {
     page.title = staticPageTitles[pathname];
     page.description = staticPageDescriptions[pathname];
   }
@@ -1124,7 +1180,7 @@ async function handleRequest(req, env) {
       page.description = seo.description;
       page.ogTitle = seo.title;
       page.ogDescription = seo.description;
-      page.ogType = ['/blog', '/injection-pen-guide', '/surgical-blades-guide', '/plastibell-circumcision-guide'].includes(pathname) ? 'article' : 'website';
+      page.ogType = guideLinks[pathname] ? 'article' : 'website';
     }
     const canonicalUrl = new URL(page.canonical || siteOrigin + pathname);
     if (!canonicalUrl.pathname.startsWith('/es/')) canonicalUrl.pathname = spanishPath(canonicalUrl.pathname);
@@ -1132,6 +1188,12 @@ async function handleRequest(req, env) {
     if (page.schema) page.schema = localizeSchema(page.schema);
     page.replaceStructuredData = page.replaceStructuredData ||
       ['/blog', '/injection-pen-guide', '/surgical-blades-guide', '/plastibell-circumcision-guide'].includes(pathname);
+  }
+
+  if (guideLinks[pathname]) {
+    const article = staticPageSchema('/blog').blogPost.find(post => post.url === siteOrigin + pathname);
+    page.image = article?.image;
+    page.imageAlt = page.heading || article?.headline || page.title;
   }
 
   // Validators from the static HTML template do not represent the rewritten page.

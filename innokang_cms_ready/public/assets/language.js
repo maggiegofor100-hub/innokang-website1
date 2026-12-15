@@ -285,7 +285,7 @@ async function translateProductElement(el){
   nodes.forEach(node=>{const value=translations[node.dataset.productField];if(value)node.textContent=value;});
   el.dataset.translationLang=lang;el.dataset.translationState='done';
   if(el.id==='detail'&&translations.name){
-   document.title=translations.name+' | INNOKANG';
+   if(!document.querySelector('meta[property="og:type"][content="product"]'))document.title=translations.name+' | INNOKANG';
    const heading=document.querySelector('.page-hero h1,#title');if(heading)heading.textContent=translations.name;
   }
  }catch(e){el.dataset.translationState='failed';}
@@ -306,10 +306,10 @@ function translateProductElements(root){
 }
 async function syncCategoryNames(){
  try{
-  const response=await fetch('/api/public',{cache:'no-store'});
+  const response=await fetch('/api/categories',{cache:'no-store'});
   if(!response.ok)return;
   const data=await response.json();
-  const categories=new Map((data.categories||[]).map(c=>[String(c.id),c]));
+  const categories=new Map((Array.isArray(data)?data:[]).map(c=>[String(c.id),c]));
   document.querySelectorAll('a[href*="category="]').forEach(link=>{
    let id='';
    try{id=new URL(link.getAttribute('href'),window.location.href).searchParams.get('category')||'';}catch(e){}
