@@ -155,6 +155,42 @@ Object.assign(D.es,{
 "Understand common blade profiles, materials, packaging and key sourcing considerations for medical distributors and professional buyers.":"Conozca los perfiles habituales de las hojas, los materiales, el embalaje y los aspectos clave de compra para distribuidores médicos y compradores profesionales.",
 "View All Blogs →":"Ver todos los blogs →"
 });
+Object.assign(D.zh,{
+"Frequently Asked Questions":"常见问题","Buyer Checklist":"采购核对清单",
+"Which surgical blade numbers are listed in the INNOKANG catalogue?":"INNOKANG 产品目录列出了哪些手术刀片编号？",
+"Which scalpel handles are listed as compatible?":"目录列出了哪些兼容刀柄？",
+"What materials and packaging are listed for these surgical blades?":"这些手术刀片列出了哪些材料和包装方式？",
+"What information should I include in a surgical blade quotation request?":"询价手术刀片时应提供哪些信息？",
+"Which surgical suture materials are listed in the INNOKANG catalogue?":"INNOKANG 产品目录列出了哪些手术缝线材料？",
+"Which surgical suture constructions and configurations are listed?":"目录列出了哪些缝线结构和配置？",
+"What suture details should buyers confirm before ordering?":"采购缝线前应确认哪些细节？",
+"Can INNOKANG confirm the exact sizes and needle options?":"INNOKANG 能否确认具体规格和针型选项？",
+"Does every injection pen model come empty?":"每款注射笔都是空笔吗？",
+"Are injection pens interchangeable between medicines or cartridges?":"不同药物或药筒之间的注射笔可以互换吗？",
+"What should I include in an empty injection pen sourcing enquiry?":"采购空注射笔时应提供哪些信息？",
+"Which documents should buyers request for an injection pen?":"采购注射笔时应索取哪些文件？",
+"What information should I include when requesting a medical product quotation?":"申请医疗产品报价时应提供哪些信息？",
+"Can product documentation be confirmed for my destination market?":"能否确认产品文件是否符合我的目标市场要求？",
+"How can I verify product compatibility and specifications?":"如何核实产品兼容性和规格？"
+});
+Object.assign(D.es,{
+"Frequently Asked Questions":"Preguntas frecuentes","Buyer Checklist":"Lista de verificación para compradores",
+"Which surgical blade numbers are listed in the INNOKANG catalogue?":"¿Qué números de hojas quirúrgicas aparecen en el catálogo de INNOKANG?",
+"Which scalpel handles are listed as compatible?":"¿Qué mangos de bisturí figuran como compatibles?",
+"What materials and packaging are listed for these surgical blades?":"¿Qué materiales y embalajes se indican para estas hojas quirúrgicas?",
+"What information should I include in a surgical blade quotation request?":"¿Qué información debo incluir para solicitar una cotización de hojas quirúrgicas?",
+"Which surgical suture materials are listed in the INNOKANG catalogue?":"¿Qué materiales de sutura quirúrgica aparecen en el catálogo de INNOKANG?",
+"Which surgical suture constructions and configurations are listed?":"¿Qué estructuras y configuraciones de suturas quirúrgicas se ofrecen?",
+"What suture details should buyers confirm before ordering?":"¿Qué detalles de las suturas deben confirmar los compradores antes de realizar un pedido?",
+"Can INNOKANG confirm the exact sizes and needle options?":"¿Puede INNOKANG confirmar los tamaños exactos y las opciones de aguja?",
+"Does every injection pen model come empty?":"¿Todos los modelos de pluma inyectora se suministran vacíos?",
+"Are injection pens interchangeable between medicines or cartridges?":"¿Las plumas inyectoras son intercambiables entre medicamentos o cartuchos?",
+"What should I include in an empty injection pen sourcing enquiry?":"¿Qué debo incluir en una consulta de compra de plumas inyectoras vacías?",
+"Which documents should buyers request for an injection pen?":"¿Qué documentos deben solicitar los compradores para una pluma inyectora?",
+"What information should I include when requesting a medical product quotation?":"¿Qué información debo incluir al solicitar una cotización de productos médicos?",
+"Can product documentation be confirmed for my destination market?":"¿Se puede confirmar la documentación del producto para mi mercado de destino?",
+"How can I verify product compatibility and specifications?":"¿Cómo puedo verificar la compatibilidad y las especificaciones del producto?"
+});
 function tr(s){return (D[lang]&&D[lang][clean(s)])||s}
 function productField(p,key){return p&&p[key]?String(p[key]):''}
 const productTranslationPromises=new Map();

@@ -307,6 +307,45 @@ async function sitemap(env) {
   });
 }
 
+function categoryFaqs(categoryId, subcategory) {
+  const key = subcategoryKey(subcategory);
+  if (categoryId === 'cat-surgical' && key === 'SURGICAL BLADES') return [
+    { question: 'Which surgical blade numbers are listed in the INNOKANG catalogue?', answer: 'The catalogue lists 10, 11, 12, 12D, 13, 14, 15, 15C, 16, 17, 18, 19, 20, 21, 22, 23, 24, 24D, 25, 26, 27, 34, 36 and 36D. Confirm current availability for the exact order.' },
+    { question: 'Which scalpel handles are listed as compatible?', answer: 'The catalogue specifies fitment for No. 3 and No. 4 handles. Buyers should confirm compatibility against the exact blade reference and handle system.' },
+    { question: 'What materials and packaging are listed for these surgical blades?', answer: 'The catalogue lists carbon steel or stainless steel, individual aluminum foil bag packaging and gamma-ray sterilization. Check the current product label and manufacturer documentation for the selected model.' },
+    { question: 'What information should I include in a surgical blade quotation request?', answer: 'Include the required blade numbers, handle compatibility, material preference, pack and carton requirements, order quantity, destination country and any market-specific documentation needs.' }
+  ];
+  if (categoryId === 'cat-surgical' && key === 'SURGICAL SUTURES') return [
+    { question: 'Which surgical suture materials are listed in the INNOKANG catalogue?', answer: 'The catalogue lists absorbable options including PGA, PGLA, PDO/PDS, chromic catgut and plain catgut, plus non-absorbable options including nylon monofilament, polypropylene monofilament, polyester braided and silk braided sutures.' },
+    { question: 'Which surgical suture constructions and configurations are listed?', answer: 'The catalogue includes braided and monofilament constructions and versions with a needle or without a needle. Exact combinations depend on the product reference.' },
+    { question: 'What suture details should buyers confirm before ordering?', answer: 'Confirm the material, absorbability, braided or monofilament construction, suture size, length, needle type and curvature, needle/no-needle configuration, packaging and destination-market requirements.' },
+    { question: 'Can INNOKANG confirm the exact sizes and needle options?', answer: 'Exact size ranges and needle configurations must be confirmed against the current manufacturer specification for the selected product reference. Request the model-specific specification before ordering.' }
+  ];
+  if (categoryId === injectionCategory && key === 'INJECTION PEN') return [
+    { question: 'Does every injection pen model come empty?', answer: 'Do not assume that all pen devices have the same supply configuration. Whether a selected model is supplied empty or prefilled must be confirmed from its exact product designation and manufacturer documentation.' },
+    { question: 'Are injection pens interchangeable between medicines or cartridges?', answer: 'No. Similar appearance does not establish compatibility. Confirm the exact medicine or cartridge presentation, dose range, needle interface and accessories against the manufacturer instructions for the selected model.' },
+    { question: 'What should I include in an empty injection pen sourcing enquiry?', answer: 'Include the exact model, empty or prefilled configuration, intended cartridge or medicine presentation, required dose range, needle interface, quantity, packaging, destination country and documentation requirements.' },
+    { question: 'Which documents should buyers request for an injection pen?', answer: 'Request current model-specific specifications, instructions for use, labeling and applicable conformity or registration documents for the intended destination market. Requirements and document availability vary by model and country.' }
+  ];
+  return [
+    { question: 'What information should I include when requesting a medical product quotation?', answer: 'Provide the product name or reference, required specifications, estimated quantity, packaging and labeling needs, destination country and any documentation requirements.' },
+    { question: 'Can product documentation be confirmed for my destination market?', answer: 'Regulatory and import requirements vary by product and country. Ask INNOKANG to confirm which current documents apply to the exact product reference and destination market before ordering.' },
+    { question: 'How can I verify product compatibility and specifications?', answer: 'Check the exact model and current manufacturer specification or instructions for use. Do not assume that products with similar names or appearances are interchangeable.' }
+  ];
+}
+function faqMarkup(faqs, className) {
+  if (!faqs || !faqs.length) return '';
+  return '<section class="' + className + '"><h2>Frequently Asked Questions</h2>' +
+    faqs.map(item => '<details><summary>' + escapeHtml(item.question) + '</summary><p>' + escapeHtml(item.answer) + '</p></details>').join('') +
+    '</section>';
+}
+function faqSchema(faqs) {
+  return { '@type': 'FAQPage', mainEntity: faqs.map(item => ({
+    '@type': 'Question', name: item.question,
+    acceptedAnswer: { '@type': 'Answer', text: item.answer }
+  })) };
+}
+
 async function categoryPage(url, env, categoryId) {
   const category = await env.DB.prepare('SELECT name FROM categories WHERE id=? AND is_active=1').bind(categoryId).first();
   if (!category) return null;
@@ -335,6 +374,7 @@ async function categoryPage(url, env, categoryId) {
     '<div class="product-card-body"><h3 data-product-field="name">' + escapeHtml(product.name) + '</h3>' +
     (product.specifications ? '<p class="product-spec" data-product-field="specifications">' + escapeHtml(product.specifications) + '</p>' : '') +
     '</div></a>').join('');
+  const faqs = categoryFaqs(categoryId, subcategory);
   return {
     title: title + ' | INNOKANG',
     heading: subcategory || name,
@@ -343,21 +383,29 @@ async function categoryPage(url, env, categoryId) {
     noindex: !selected.length,
     body: cards || '<div class="empty">No products are currently listed in this category. Please contact us for more information.</div>',
     subcategoryNav,
+    faqMarkup: faqMarkup(faqs, 'category-faq'),
     subtitle: selected.length + (selected.length === 1 ? ' product' : ' products') +
       (subcategory ? ' in this subcategory' : ' in this category'),
     schema: {
       '@context': 'https://schema.org',
-      '@type': 'CollectionPage',
-      name: title,
-      description,
-      url: canonical,
-      mainEntity: {
-        '@type': 'ItemList',
-        numberOfItems: selected.length,
-        itemListElement: selected.slice(0, 100).map((product, index) => ({
-          '@type': 'ListItem', position: index + 1, url: siteOrigin + productPath(product), name: product.name
-        }))
-      }
+      '@graph': [
+        { '@type': 'Organization', '@id': siteOrigin + '/#organization', name: 'INNOKANG', url: siteOrigin + '/' },
+        {
+          '@type': 'CollectionPage', name: title, description, url: canonical,
+          isPartOf: { '@id': siteOrigin + '/#website' },
+          mainEntity: { '@type': 'ItemList', numberOfItems: selected.length,
+            itemListElement: selected.slice(0, 100).map((product, index) => ({
+              '@type': 'ListItem', position: index + 1, url: siteOrigin + productPath(product), name: product.name
+            }))
+          }
+        },
+        { '@type': 'BreadcrumbList', itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: { '@id': siteOrigin + '/', name: 'Home' } },
+          { '@type': 'ListItem', position: 2, name: 'Products', item: { '@id': siteOrigin + '/products', name: 'Products' } },
+          { '@type': 'ListItem', position: 3, name: subcategory || name, item: { '@id': canonical, name: subcategory || name } }
+        ]},
+        faqSchema(faqs)
+      ]
     }
   };
 }
@@ -374,12 +422,19 @@ async function productPage(env, id) {
   const canonical = siteOrigin + productPath(product);
   const photo = imageUrl(product, env);
   const meta = shortenText(name + '. ' + description, 155);
+  const faqs = [
+    { question: 'What specifications should I confirm for ' + name + '?', answer: 'Confirm the exact product reference, model-specific specifications, materials, dimensions or size, compatible accessories, packaging, sterility status and storage information where applicable. Use the current manufacturer specification and instructions for use.' },
+    { question: 'What information should I include in a quotation request for ' + name + '?', answer: 'Provide the product name or reference, required specifications, estimated order quantity, packaging and labeling needs, destination country and any documentation requirements.' },
+    { question: 'Can INNOKANG confirm regulatory documents for ' + name + '?', answer: 'Applicable documents and import requirements depend on the exact product and destination market. Request current model-specific documentation and verify local requirements before ordering.' }
+  ];
   const body = '<div>' + (photo ? '<img src="' + escapeHtml(photo) + '" alt="' + escapeHtml(name) + '">' : '') +
     '</div><div class="detail-box"><a class="pill" href="' + categoryPath(product.category_id) + '">' +
     escapeHtml(product.category || 'Medical Products') + '</a><h2 data-product-field="name">' + escapeHtml(name) + '</h2>' +
     (product.subcategory ? '<p><b>Subcategory:</b> <span data-product-field="subcategory">' + escapeHtml(product.subcategory) + '</span></p>' : '') +
     (product.specifications ? '<p><b>Specifications:</b><br><span data-product-field="specifications">' + escapeHtml(product.specifications) + '</span></p>' : '') +
     '<p data-product-field="description">' + escapeHtml(product.description || 'Please contact us for more product information.') + '</p>' +
+    '<section class="buyer-checklist"><h3>Buyer Checklist</h3><p>Before ordering, confirm the exact model, required specifications, material, dimensions or size, compatible accessories, packaging, labeling, sterility and storage information where applicable, order quantity and destination-market documentation. Product-specific details must be checked against current manufacturer documents.</p></section>' +
+    faqMarkup(faqs, 'buyer-faq') +
     '<section class="request-now" id="request-now"><h3>REQUEST NOW</h3><p class="request-intro">Send us your inquiry and our team will get back to you.</p>' +
     '<form id="product-inquiry-form"><input type="hidden" name="product_id" value="' + escapeHtml(id) + '">' +
     '<div class="request-grid"><label>Full Name *<input name="full_name" autocomplete="name" maxlength="120" required placeholder="Your full name"></label>' +
@@ -398,23 +453,21 @@ async function productPage(env, id) {
     schema: {
       '@context': 'https://schema.org',
       '@graph': [
+        { '@type': 'Organization', '@id': siteOrigin + '/#organization', name: 'INNOKANG', url: siteOrigin + '/' },
         {
-          '@type': 'Product',
-          name,
-          description,
-          url: canonical,
+          '@type': 'Product', '@id': canonical + '#product',
+          name, description, url: canonical,
           image: photo ? siteOrigin + photo : undefined,
           category: product.category,
-          brand: { '@type': 'Brand', name: 'INNOKANG' }
+          mainEntityOfPage: { '@id': canonical },
+          additionalProperty: product.specifications ? [{ '@type': 'PropertyValue', name: 'Catalogue specifications', value: product.specifications }] : undefined
         },
-        {
-          '@type': 'BreadcrumbList',
-          itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: siteOrigin + '/' },
-            { '@type': 'ListItem', position: 2, name: product.category || 'Medical Products', item: siteOrigin + categoryPath(product.category_id) },
-            { '@type': 'ListItem', position: 3, name, item: canonical }
-          ]
-        }
+        { '@type': 'BreadcrumbList', itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: { '@id': siteOrigin + '/', name: 'Home' } },
+          { '@type': 'ListItem', position: 2, name: product.category || 'Medical Products', item: { '@id': siteOrigin + categoryPath(product.category_id), name: product.category || 'Medical Products' } },
+          { '@type': 'ListItem', position: 3, name, item: { '@id': canonical, name } }
+        ]},
+        faqSchema(faqs)
       ]
     }
   };
@@ -466,7 +519,11 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
       })
       .on('.page-hero h1', { element(heading) { heading.setInnerContent(page.heading); } })
       .on(isProductPage ? '#detail' : '#catalogue', {
-        element(catalogue) { if(page.productId) catalogue.setAttribute('data-product-id',page.productId); catalogue.setInnerContent(page.body, { html: true }); }
+        element(catalogue) {
+          if(page.productId) catalogue.setAttribute('data-product-id',page.productId);
+          catalogue.setInnerContent(page.body, { html: true });
+          if(!isProductPage && page.faqMarkup) catalogue.after(page.faqMarkup, { html: true });
+        }
       });
     if (pathname === '/products') {
       writer.on('body', { element(body) { body.setAttribute('class', 'category-view'); } })
@@ -562,8 +619,15 @@ async function handleRequest(req, env) {
     return Response.redirect(destination, 301);
   }
   if (pathname === '/robots.txt' && req.method === 'GET') {
-    return new Response('User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nAllow: /media/\nSitemap: ' +
-      siteOrigin + '/sitemap.xml\n', {
+    const robots = [
+      'User-agent: *', 'Allow: /', 'Disallow: /admin', 'Disallow: /api/', 'Allow: /media/', '',
+      'User-agent: OAI-SearchBot', 'Allow: /', 'Disallow: /admin', 'Disallow: /api/', 'Allow: /media/', '',
+      'User-agent: ChatGPT-User', 'Allow: /', 'Disallow: /admin', 'Disallow: /api/', 'Allow: /media/', '',
+      'User-agent: PerplexityBot', 'Allow: /', 'Disallow: /admin', 'Disallow: /api/', 'Allow: /media/', '',
+      'User-agent: ClaudeBot', 'Allow: /', 'Disallow: /admin', 'Disallow: /api/', 'Allow: /media/', '',
+      'Sitemap: ' + siteOrigin + '/sitemap.xml'
+    ].join('\\n') + '\\n';
+    return new Response(robots, {
       headers: {
         'content-type': 'text/plain; charset=utf-8',
         'cache-control': 'public, max-age=3600',
