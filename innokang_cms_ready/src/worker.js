@@ -933,7 +933,21 @@ function languageAlternateUrl(value, toSpanish) {
   return url.toString();
 }
 
-function rewritePage(response, page, pathname, activeCategories = [], catalog = [], isSpanish = false) {
+async function rewritePage(response, page, pathname, activeCategories = [], catalog = [], isSpanish = false) {
+  // Repair older cached Products HTML without changing the admin-managed categories.
+  if (pathname === '/products') {
+    const originalHtml = await response.text();
+    const repairedHtml = originalHtml
+      .replace(/const categoryInfo=\\[[\\s\\S]*?(?=\\s*let all=\\[\\])/, 'const categoryInfo=[];')
+      .replace("if(c.id==='cat-injection'){const required=['INJECTION PEN','SYRINGE','NEEDLES'];subs=required.concat(subs.filter(s=>!required.some(x=>x.toUpperCase()===s.toUpperCase())));}", '');
+    if (repairedHtml !== originalHtml) {
+      const repairedHeaders = new Headers(response.headers);
+      repairedHeaders.delete('content-length');
+      repairedHeaders.delete('etag');
+      repairedHeaders.delete('last-modified');
+      response = new Response(repairedHtml, { status: response.status, statusText: response.statusText, headers: repairedHeaders });
+    }
+  }
   const isProductPage = pathname === '/product' || pathname === '/product.html' || pathname.startsWith('/product/');
   const writer = new HTMLRewriter()
     .on('html', { element(html) { html.setAttribute('lang', isSpanish ? 'es' : 'en'); } })
