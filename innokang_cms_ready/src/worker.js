@@ -490,16 +490,30 @@ function homeCategoryMarkup(activeCategories, catalog) {
     const subcategories = categorySubcategories(category.id, listed);
     const pills = subcategories.length ? '<div class="subcats">' + subcategories.map(label => '<span>' + escapeHtml(label) + '</span>').join('') + '</div>' : '';
     const count = listed.length + (listed.length === 1 ? ' PRODUCT' : ' PRODUCTS');
-    return '<article class="cat" data-category-id="' + id + '"><img class="category-cover" src="' + image + '" alt="INNOKANG ' + name + '" loading="lazy" decoding="async"/><div class="catbody"><small>' + String(index+1).padStart(2,'0') + '</small><h3>' + name + '</h3><p>Explore ' + escapeHtml(String(category.name || 'medical products').toLowerCase()) + ' from INNOKANG.</p>' + pills + '<a href="' + categoryPath(id) + '">VIEW CATEGORY →</a><span class="category-count">' + count + '</span></div></article>';
+    return '<article class="cat" data-category-id="' + id + '"><a class="cat-image-link" href="' + categoryPath(id) + '" aria-label="View all products in ' + name + '"><img class="category-cover" src="' + image + '" alt="INNOKANG ' + name + '" loading="lazy" decoding="async"/></a><div class="catbody"><small>' + String(index+1).padStart(2,'0') + '</small><h3>' + name + '</h3><p>Explore ' + escapeHtml(String(category.name || 'medical products').toLowerCase()) + ' from INNOKANG.</p>' + pills + '<a href="' + categoryPath(id) + '">VIEW CATEGORY →</a><span class="category-count">' + count + '</span></div></article>';
   }).join('');
 }
+const homeTopbarMarkup = "<div class=\"innokang-topbar\"><div class=\"innokang-topbar-inner\"><div class=\"innokang-topbar-contacts\"><a href=\"mailto:maggiesongmeiyan@hotmail.com\"><span aria-hidden=\"true\">✉</span> maggiesongmeiyan@hotmail.com</a><a href=\"tel:+8618724771925\"><span aria-hidden=\"true\">☎</span> +86 187 2477 1925</a></div><div class=\"innokang-topbar-social\" aria-label=\"INNOKANG social media\"><span class=\"innokang-social-icon\" title=\"LinkedIn\" aria-label=\"LinkedIn\">in</span><span class=\"innokang-social-icon\" title=\"YouTube\" aria-label=\"YouTube\">▶</span><span class=\"innokang-social-icon\" title=\"Facebook\" aria-label=\"Facebook\">f</span><span class=\"innokang-social-icon\" title=\"Instagram\" aria-label=\"Instagram\">◎</span></div></div></div>";
+const whatsappFloatMarkup = "<a class=\"innokang-whatsapp-float\" href=\"https://wa.me/8618724771925?text=Hello%20INNOKANG%2C%20I%20would%20like%20to%20enquire%20about%20your%20medical%20products.\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Chat with INNOKANG on WhatsApp\"><svg viewBox=\"0 0 24 24\" width=\"25\" height=\"25\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.768.966-.94 1.164-.173.198-.347.223-.644.075-.297-.149-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.496.099-.198.05-.372-.025-.521-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.273.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.095 3.2 5.076 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.999-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.002-5.45 4.437-9.884 9.893-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.002 5.45-4.437 9.884-9.891 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.89c0 2.096.547 4.142 1.588 5.946L.05 24l6.305-1.655a11.88 11.88 0 005.684 1.447h.005c6.554 0 11.89-5.335 11.893-11.89a11.82 11.82 0 00-3.473-8.414\"/></svg><span>WhatsApp</span></a>";
+const globalContactStyles = ".innokang-topbar{background:#12304a;color:#f3f8fb;font-size:12px}\n.innokang-topbar-inner{width:min(1160px,92%);min-height:38px;margin:0 auto;display:flex;align-items:center;justify-content:flex-end;gap:24px;flex-wrap:wrap;padding:5px 0}\n.innokang-topbar-contacts,.innokang-topbar-social{display:flex;align-items:center;gap:18px}\n.innokang-topbar-contacts a{display:inline-flex;align-items:center;gap:7px;color:#f3f8fb;text-decoration:none;white-space:nowrap}\n.innokang-topbar-contacts a:hover{color:#8fe0e4}\n.innokang-topbar-social{gap:8px}\n.innokang-social-icon{width:23px;height:23px;border:1px solid rgba(255,255,255,.55);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:700;line-height:1}\n.cat-image-link{display:block;line-height:0;cursor:pointer}\n.cat-image-link:focus-visible{outline:3px solid #087e9b;outline-offset:3px}\n.innokang-whatsapp-float{position:fixed;right:22px;bottom:22px;z-index:2147483000;display:inline-flex;align-items:center;gap:9px;padding:13px 18px;border-radius:999px;background:#25D366;color:#fff!important;text-decoration:none!important;font:700 14px/1 Arial,Helvetica,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.22);transition:transform .18s ease,box-shadow .18s ease}\n.innokang-whatsapp-float:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(0,0,0,.25)}\n.innokang-whatsapp-float:focus-visible{outline:3px solid #12304a;outline-offset:3px}\n.innokang-whatsapp-float svg{display:block;flex:0 0 auto}\n@media(max-width:640px){.innokang-topbar-inner{justify-content:center;gap:9px}.innokang-topbar-contacts{gap:10px;flex-wrap:wrap;justify-content:center}.innokang-topbar-contacts a{font-size:11px}.innokang-topbar-social{gap:6px}.innokang-social-icon{width:21px;height:21px}.innokang-whatsapp-float{right:14px;bottom:14px;padding:12px 14px;font-size:13px}}";
+
 function rewritePage(response, page, pathname, activeCategories = [], catalog = []) {
   const isProductPage = pathname === '/product' || pathname === '/product.html' || pathname.startsWith('/product/');
   const writer = new HTMLRewriter()
     .on('.products-dropdown-grid', { element(grid) { grid.setInnerContent(categoryMenuMarkup(activeCategories), { html: true }); } })
     .on('section#products .grid', { element(grid) { grid.setInnerContent(homeCategoryMarkup(activeCategories, catalog), { html: true }); } })
+    .on('header.site-header', {
+      element(header) { if (pathname === '/') header.prepend(homeTopbarMarkup, { html: true }); }
+    })
+    .on('body', {
+      element(body) {
+        body.append(whatsappFloatMarkup, { html: true });
+        if (pathname === '/products') body.setAttribute('class', 'category-view');
+      }
+    })
     .on('head', {
     element(head) {
+      head.append('<style>' + globalContactStyles + '</style>', { html: true });
       head.append('<link rel="canonical" href="' + escapeHtml(page.canonical) + '">', { html: true });
       if (!page.schema) return;
       const type = isProductPage ? 'product' : 'website';
@@ -526,8 +540,7 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
         }
       });
     if (pathname === '/products') {
-      writer.on('body', { element(body) { body.setAttribute('class', 'category-view'); } })
-        .on('#back-categories', { element(link) { link.removeAttribute('hidden'); } })
+      writer.on('#back-categories', { element(link) { link.removeAttribute('hidden'); } })
         .on('#results-title', { element(heading) { heading.setInnerContent(page.heading); } })
         .on('#results-subtitle', { element(subtitle) { subtitle.setInnerContent(page.subtitle); } })
         .on('#catalogue', {
