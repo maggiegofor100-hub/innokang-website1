@@ -591,7 +591,7 @@ async function productPage(env, source, catalog, isSpanish = false) {
   const meta = searchCopy?.description || shortenText(name + '. ' + description, 155);
   const title = searchCopy ? searchCopy.title + ' | INNOKANG' : productTitle(name);
   const image = photo ? siteOrigin + photo : undefined;
-  const faqs = isSpanish ? [
+  let faqs = isSpanish ? [
     { question: '¿Qué especificaciones debo confirmar para ' + name + '?', answer: 'Confirme la referencia exacta, las especificaciones del modelo, los materiales, las dimensiones o el tamaño, los accesorios compatibles, el embalaje, la esterilidad y las condiciones de almacenamiento cuando corresponda. Consulte la ficha técnica y las instrucciones de uso vigentes del fabricante.' },
     { question: '¿Qué información debo incluir al solicitar una cotización de ' + name + '?', answer: 'Indique el nombre o la referencia del producto, las especificaciones requeridas, la cantidad estimada, las necesidades de embalaje y etiquetado, el país de destino y los documentos necesarios.' },
     { question: '¿Puede INNOKANG confirmar la documentación reglamentaria de ' + name + '?', answer: 'Los documentos aplicables y los requisitos de importación dependen del producto y del mercado de destino. Solicite la documentación vigente del modelo exacto y verifique los requisitos locales antes de realizar el pedido.' }
@@ -600,6 +600,22 @@ async function productPage(env, source, catalog, isSpanish = false) {
     { question: 'What information should I include in a quotation request for ' + name + '?', answer: 'Provide the product name or reference, required specifications, estimated order quantity, packaging and labeling needs, destination country and any documentation requirements.' },
     { question: 'Can INNOKANG confirm regulatory documents for ' + name + '?', answer: 'Applicable documents and import requirements depend on the exact product and destination market. Request current model-specific documentation and verify local requirements before ordering.' }
   ];
+  if (id === '2ddfa0a2-72e1-4b2d-bc4d-ee026aa8ce13') {
+    faqs = isSpanish ? [
+      { question: '¿Qué tamaños de anillo Plastibell están disponibles?', answer: 'La ficha del producto indica tamaños de 11 a 19 mm. Confirme el tamaño exacto, la tabla de medidas y la disponibilidad antes de realizar el pedido.' },
+      { question: '¿Qué información debo incluir en una consulta de anillos Plastibell?', answer: 'Indique los tamaños requeridos, la cantidad por tamaño, el embalaje, el etiquetado, el mercado de destino y los documentos necesarios para la importación.' },
+      { question: '¿Qué documentos debo solicitar antes de comprar?', answer: 'Solicite la ficha técnica, las instrucciones de uso, la información de etiquetado y los documentos aplicables al modelo y al mercado de destino.' }
+    ] : [
+      { question: 'Which Plastibell ring sizes are available?', answer: 'The product specification lists sizes from 11 to 19 mm. Confirm the exact size chart and current availability before ordering.' },
+      { question: 'What should I include in a Plastibell ring enquiry?', answer: 'List the required sizes, quantity per size, packaging, labeling, destination market and any documents needed for import review.' },
+      { question: 'Which documents should I request before buying?', answer: 'Request the current product specification, instructions for use, labeling information and documents applicable to the exact model and destination market.' }
+    ];
+  }
+  const plastibellOverview = id === '2ddfa0a2-72e1-4b2d-bc4d-ee026aa8ce13'
+    ? (isSpanish
+      ? '<section class="product-overview"><h3>Información clave para compradores</h3><ul><li>Tamaños indicados: 11–19 mm</li><li>Tipo de producto: anillo plástico desechable para circuncisión</li><li>Para solicitar una cotización: indique tamaños, cantidades, embalaje y mercado de destino</li></ul></section>'
+      : '<section class="product-overview"><h3>Key Buyer Information</h3><ul><li>Listed sizes: 11–19 mm</li><li>Product type: disposable plastic circumcision ring</li><li>For a quotation: specify sizes, quantities, packaging and destination market</li></ul></section>')
+    : '';
   const checklist = isSpanish
     ? 'Antes de realizar un pedido, confirme el modelo exacto, las especificaciones requeridas, el material, las dimensiones o el tamaño, los accesorios compatibles, el embalaje, el etiquetado, la esterilidad y las condiciones de almacenamiento cuando corresponda, la cantidad y la documentación exigida en el mercado de destino. Verifique los detalles específicos del producto con la documentación vigente del fabricante.'
     : 'Before ordering, confirm the exact model, required specifications, material, dimensions or size, compatible accessories, packaging, labeling, sterility and storage information where applicable, order quantity and destination-market documentation. Product-specific details must be checked against current manufacturer documents.';
@@ -607,7 +623,7 @@ async function productPage(env, source, catalog, isSpanish = false) {
     '</div><div class="detail-box"><a class="pill" href="' + localizedPath(categoryPath(product.category_id), isSpanish) + '">' +
     escapeHtml(product.category || (isSpanish ? 'Productos médicos' : 'Medical Products')) + '</a><h2 data-product-field="name">' + escapeHtml(name) + '</h2>' +
     (product.specifications ? '<p><b>' + (isSpanish ? 'Especificaciones:' : 'Specifications:') + '</b><br><span data-product-field="specifications">' + escapeHtml(product.specifications) + '</span></p>' : '') +
-    '<p data-product-field="description"' + (copy?.excludeDescription ? ' data-nosnippet' : '') + '>' + escapeHtml(product.description || (isSpanish ? 'Contáctenos para obtener más información sobre el producto.' : 'Please contact us for more product information.')) + '</p>' +
+    '<p data-product-field="description"' + (copy?.excludeDescription ? ' data-nosnippet' : '') + '>' + escapeHtml(product.description || (isSpanish ? 'Contáctenos para obtener más información sobre el producto.' : 'Please contact us for more product information.')) + '</p>' + plastibellOverview +
     '<section class="buyer-checklist"><h3>' + (isSpanish ? 'Lista de verificación para compradores' : 'Buyer Checklist') + '</h3><p>' + checklist + '</p></section>' +
     faqMarkup(faqs, 'buyer-faq', isSpanish) + links +
     '<section class="request-now" id="request-now"><h3>' + (isSpanish ? 'SOLICITAR INFORMACIÓN' : 'REQUEST NOW') + '</h3><p class="request-intro">' + (isSpanish ? 'Envíenos su consulta y nuestro equipo se pondrá en contacto con usted.' : 'Send us your inquiry and our team will get back to you.') + '</p>' +
@@ -637,6 +653,17 @@ async function productPage(env, source, catalog, isSpanish = false) {
           inLanguage: isSpanish ? 'es' : 'en',
           primaryImageOfPage: image ? { '@type': 'ImageObject', contentUrl: image, caption: name } : undefined,
           about: { '@type': 'Thing', name, description: meta, image }
+        },
+        {
+          '@type': 'Product',
+          '@id': canonical + '#product',
+          name: searchCopy?.title || name,
+          description: meta,
+          image: image ? [image] : undefined,
+          sku: id,
+          brand: { '@type': 'Brand', name: 'INNOKANG' },
+          category: isSpanish ? 'Dispositivo de circuncisión' : 'Circumcision device',
+          additionalProperty: product.specifications ? [{ '@type': 'PropertyValue', name: isSpanish ? 'Tamaños indicados' : 'Listed sizes', value: product.specifications }] : undefined
         },
         { '@type': 'BreadcrumbList', itemListElement: [
           { '@type': 'ListItem', position: 1, name: isSpanish ? 'Inicio' : 'Home', item: siteOrigin + '/' },
@@ -956,7 +983,7 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
         );
         if (isSpanish) head.append('<meta property="og:locale" content="es_ES">', { html: true });
         if (isProductPage || guideLinks[pathname]) {
-          head.append('<style>.catalog-links{margin:26px 0;padding:18px 20px;border-left:3px solid #087e9b;background:#f3f9fb}.catalog-links h2{font-size:19px;color:#12304a;margin:0 0 10px}.catalog-links ul{margin:0;padding-left:18px}.catalog-links li{margin:5px 0}.catalog-links a{color:#076782;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}</style>', { html: true });
+          head.append('<style>.product-overview{margin:24px 0;padding:18px 20px;border:1px solid #d8e8ec;border-radius:10px;background:#f5fafb}.product-overview h3{margin:0 0 8px;color:#12304a;font-size:18px}.product-overview ul{margin:0;padding-left:20px;color:#526d7e}.product-overview li{margin:5px 0}.catalog-links{margin:26px 0;padding:18px 20px;border-left:3px solid #087e9b;background:#f3f9fb}.catalog-links h2{font-size:19px;color:#12304a;margin:0 0 10px}.catalog-links ul{margin:0;padding-left:18px}.catalog-links li{margin:5px 0}.catalog-links a{color:#076782;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}</style>', { html: true });
         }
         if (page.image) {
           head.append('<meta property="og:image" content="' + escapeHtml(page.image) + '">' +
@@ -1143,13 +1170,13 @@ async function handleRequest(req, env) {
     '/blog': 'Medical Device Buying Guides | INNOKANG',
     '/surgical-blades-guide': 'Surgical Blade Sizes, Numbers and Handle Fit | INNOKANG',
     '/injection-pen-guide': 'Empty Injection Pen Buying Guide | INNOKANG',
-    '/plastibell-circumcision-guide': 'Plastibell Circumcision Device Guide | INNOKANG'
+    '/plastibell-circumcision-guide': 'Plastibell Ring Sizes & Buyer Guide | INNOKANG'
   };
   const staticPageDescriptions = {
     '/blog': 'Read buying guides for surgical blades, empty injection pens and Plastibell rings. Compare specifications and prepare a sourcing enquiry.',
     '/surgical-blades-guide': 'Compare surgical blade sizes and numbers, No. 3 and No. 4 handle fit, steel options and packaging details before requesting a quotation.',
     '/injection-pen-guide': 'Sourcing empty injection pens? Compare device formats, cartridge requirements, dose settings and documentation for DI and D2 model enquiries.',
-    '/plastibell-circumcision-guide': 'Read a professional overview of Plastibell circumcision rings, then review the size range and request product documentation by reference.'
+    '/plastibell-circumcision-guide': 'Compare Plastibell circumcision ring sizes, clinician-led use, packaging and sourcing questions for medical distributors.'
   };
   const page = categoryId ? categoryPage(categoryId, activeCategories, catalog, isSpanish) :
     isProductRoute ? (requestedProduct && await productPage(env, requestedProduct, catalog, isSpanish)) :
