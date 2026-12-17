@@ -5,11 +5,11 @@ export const productCopy = {
     "specifications": "11mm-19mm",
     "en": {
       "title": "Plastibell Circumcision Ring, 11–19 mm",
-      "description": "Plastibell circumcision rings in 11–19 mm sizes for medical distributors. Request the size chart, packaging details, quantities and an export quotation."
+      "description": "Source Plastibell circumcision rings in the 11–19 mm range. Request the size chart, pack quantities and a distributor quote by diameter."
     },
     "es": {
-      "title": "Anillo Plastibell, 11–19 mm",
-      "description": "Anillos Plastibell de 11–19 mm para distribuidores médicos. Solicite tabla de tamaños, embalaje, cantidades y cotización de exportación."
+      "title": "Anillo de circuncisión Plastibell, 11–19 mm",
+      "description": "Consulte los tamaños del anillo de circuncisión Plastibell de 11 a 19 mm. Solicite una cotización por diámetro y detalles de embalaje para su mercado."
     },
     "related": []
   },
