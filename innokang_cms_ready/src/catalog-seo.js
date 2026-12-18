@@ -806,6 +806,11 @@ export const productCopy = {
 };
 
 export const guideLinks = {
+  "/silicone-enema-bag-guide": {
+    "ids": ["dee35a05-8f11-414f-a7d1-89e2dc6dfb1d"],
+    "en": "How to use a silicone enema bag",
+    "es": "Cómo usar una bolsa de enema de silicona"
+  },
   "/injection-pen-guide": {
     "ids": [
       "injection-pen-di-disposable-01",

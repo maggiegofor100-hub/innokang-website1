@@ -277,6 +277,15 @@ footer{background:#0d263b;color:#d4e1e8;padding:48px 0 22px}.footgrid{display:gr
       <p>Product knowledge and company updates will be published here.</p>
     </div>
     <div class="home-blog-grid" id="home-latest-blogs" aria-live="polite">
+      <article class="home-blog-card" data-guide="enema">
+        <a class="home-blog-cover" href="/silicone-enema-bag-guide"><img src="/assets/silicone-enema-bag-kit.webp" alt="Blue silicone enema bag with coiled tubing, clamp, connector, tips, hook and storage pouch" width="771" height="722" loading="lazy" decoding="async"/></a>
+        <div class="home-blog-body">
+          <div class="home-blog-meta"><span class="pill">Product Guide</span><time datetime="2026-12-18">2026-12-18</time></div>
+          <h3>How to Use a Silicone Enema Bag</h3>
+          <p>Identify the parts in the photo, learn how the clamp controls flow and check which pieces you can reuse.</p>
+          <a class="btn" href="/silicone-enema-bag-guide">Read the Guide</a>
+        </div>
+      </article>
       <article class="home-blog-card">
         <a class="home-blog-cover" href="/plastibell-circumcision-guide"><img src="/media/db-e1acb13d-93ac-45d3-a876-6dc14537ca41" alt="Plastibell circumcision device" width="900" height="560" loading="lazy" decoding="async"/></a>
         <div class="home-blog-body">
@@ -293,15 +302,6 @@ footer{background:#0d263b;color:#d4e1e8;padding:48px 0 22px}.footgrid{display:gr
           <h3>Injection Pens: Product Types, Key Features and Sourcing Considerations</h3>
           <p>A practical overview of injection pen types, device features, compatibility, packaging and documentation for medical product buyers.</p>
           <a class="btn" href="/injection-pen-guide">Read the Guide</a>
-        </div>
-      </article>
-      <article class="home-blog-card">
-        <a class="home-blog-cover" href="/surgical-blades-guide"><img src="/media/db-4dbd7a77-0673-4040-aa6f-254271f7650c" alt="Surgical blades" width="900" height="560" loading="lazy" decoding="async"/></a>
-        <div class="home-blog-body">
-          <div class="home-blog-meta"><span class="pill">Product Guide</span><time datetime="2026-12-09">2026-12-09</time></div>
-          <h3>Surgical Blades: Types, Sizes and How to Choose the Right Blade</h3>
-          <p>Understand common blade profiles, materials, packaging and key sourcing considerations for medical distributors and professional buyers.</p>
-          <a class="btn" href="/surgical-blades-guide">Read the Guide</a>
         </div>
       </article>
     </div>
@@ -399,7 +399,7 @@ footer{background:#0d263b;color:#d4e1e8;padding:48px 0 22px}.footgrid{display:gr
   const grid=document.getElementById('home-latest-blogs');
   if(!grid)return;
   const safePath=value=>typeof value==='string'&&value.startsWith('/')&&!value.startsWith('//')?value:'';
-  fetch('/blog',{cache:'no-store',credentials:'same-origin'})
+  fetch(document.documentElement.lang==='es'?'/es/blog':'/blog',{cache:'no-store',credentials:'same-origin'})
     .then(response=>{if(!response.ok)throw new Error('Blog list unavailable');return response.text();})
     .then(markup=>{
       const doc=new DOMParser().parseFromString(markup,'text/html');

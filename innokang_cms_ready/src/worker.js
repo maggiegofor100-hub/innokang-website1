@@ -201,7 +201,7 @@ async function api(req,env,url){
 }
 
 const siteOrigin = 'https://www.innokang.com';
-const staticPages = ['/', '/products', '/about', '/contact', '/blog', '/injection-pen-guide', '/surgical-blades-guide', '/plastibell-circumcision-guide'];
+const staticPages = ['/', '/products', '/about', '/contact', '/blog', '/injection-pen-guide', '/surgical-blades-guide', '/silicone-enema-bag-guide', '/plastibell-circumcision-guide'];
 const injectionCategory = 'cat-injection';
 const categoryDescriptions = {
   [injectionCategory]: 'Compare DI and D2 injection pens, insulin syringes, pen needles and biopsy needles. Request model specifications, packaging details and a quotation.',
@@ -299,6 +299,10 @@ const spanishStaticSeo = {
     title: 'Hojas de bisturí: tipos, tamaños y selección | INNOKANG',
     description: 'Guía práctica sobre tipos, tamaños, materiales, embalaje y criterios de compra de hojas de bisturí para distribuidores médicos y compradores profesionales.'
   },
+  '/silicone-enema-bag-guide': {
+    title: 'Cómo usar una bolsa de enema de silicona | INNOKANG',
+    description: 'Aprenda a identificar la cánula rectal, montar la bolsa de silicona, regular el flujo con la pinza y limpiar las piezas reutilizables. Sepa cuándo parar.'
+  },
   '/plastibell-circumcision-guide': {
     title: 'Guía del dispositivo de circuncisión Plastibell | INNOKANG',
     description: 'Guía profesional del dispositivo de circuncisión Plastibell, uso clínico, cuidados posteriores, seguridad y preguntas de compra.'
@@ -346,10 +350,11 @@ async function sitemap(env) {
   const categoryIds = new Set(activeCategories.map(category => category.id));
   const catalog = allProducts.filter(product => isPublished(product) && categoryIds.has(product.category_id));
   const paths = [...staticPages];
-  const images = new Map();
+  const images = new Map([['/silicone-enema-bag-guide', siteOrigin + '/assets/silicone-enema-bag-kit.webp']]);
   const lastModified = new Map([
-    ['/', '2026-12-15'],
-    ['/blog', '2026-12-15'],
+    ['/', '2026-12-18'],
+    ['/blog', '2026-12-18'],
+    ['/silicone-enema-bag-guide', '2026-12-18'],
     ['/products', '2026-12-15'],
     ['/injection-pen-guide', '2026-12-15'],
     ['/surgical-blades-guide', '2026-12-15'],
@@ -730,6 +735,17 @@ const homeTopbarMarkup = "<div class=\"innokang-topbar\"><div class=\"innokang-t
 const whatsappFloatMarkup = "<a class=\"innokang-whatsapp-float\" href=\"https://wa.me/8618724771925?text=Hello%20INNOKANG%2C%20I%20would%20like%20to%20enquire%20about%20your%20medical%20products.\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"WhatsApp INNOKANG: +86 187 2477 1925\"><svg viewBox=\"0 0 24 24\" width=\"25\" height=\"25\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.768.966-.94 1.164-.173.198-.347.223-.644.075-.297-.149-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.496.099-.198.05-.372-.025-.521-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.273.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.095 3.2 5.076 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.999-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.002-5.45 4.437-9.884 9.893-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.002 5.45-4.437 9.884-9.891 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.89c0 2.096.547 4.142 1.588 5.946L.05 24l6.305-1.655a11.88 11.88 0 005.684 1.447h.005c6.554 0 11.89-5.335 11.893-11.89a11.82 11.82 0 00-3.473-8.414\"/></svg><span>WhatsApp: +86 187 2477 1925</span></a>";
 const globalContactStyles = ".innokang-topbar{width:100%;background:#18244f;color:#f4f7ff;font-size:12px;letter-spacing:.12px}\n.innokang-topbar-inner{width:min(1200px,92%);min-height:42px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:22px;flex-wrap:wrap;padding:0}\n.innokang-topbar-contacts,.innokang-topbar-social{display:flex;align-items:center}\n.innokang-topbar-contacts{gap:30px}\n.innokang-topbar-contacts a{display:inline-flex;align-items:center;gap:9px;color:#f4f7ff;text-decoration:none;white-space:nowrap;transition:color .18s ease}\n.innokang-topbar-contacts a:hover{color:#8fe0e4}\n.innokang-topbar-contacts svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}\n.innokang-topbar-social{gap:19px}\n.innokang-social-icon{display:inline-flex;align-items:center;justify-content:center;width:18px;height:22px;color:#f4f7ff;transition:color .18s ease,transform .18s ease}\n.innokang-social-icon:hover{color:#8fe0e4;transform:translateY(-1px)}\n.innokang-social-icon svg{display:block;width:17px;height:17px;fill:currentColor}\n.innokang-social-icon[title=\"Instagram\"] svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}\n.innokang-social-icon[title=\"Instagram\"] .instagram-dot{fill:currentColor;stroke:none}\n.cat-image-link{display:block;line-height:0;cursor:pointer}\n.cat-image-link:focus-visible{outline:3px solid #087e9b;outline-offset:3px}\n.innokang-whatsapp-float{position:fixed;right:22px;bottom:22px;z-index:2147483000;display:inline-flex;align-items:center;gap:9px;padding:13px 18px;max-width:calc(100vw - 28px);white-space:nowrap;border-radius:999px;background:#25D366;color:#fff!important;text-decoration:none!important;font:700 14px/1 Arial,Helvetica,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.22);transition:transform .18s ease,box-shadow .18s ease}\n.innokang-whatsapp-float:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(0,0,0,.25)}\n.innokang-whatsapp-float:focus-visible{outline:3px solid #12304a;outline-offset:3px}\n.innokang-whatsapp-float svg{display:block;flex:0 0 auto}\n@media(max-width:640px){.innokang-topbar-inner{justify-content:center;gap:9px;padding:8px 0}.innokang-topbar-contacts{gap:12px;flex-wrap:wrap;justify-content:center}.innokang-topbar-contacts a{font-size:11px}.innokang-topbar-contacts svg{width:13px;height:13px}.innokang-topbar-social{gap:16px}.innokang-social-icon{width:17px;height:20px}.innokang-social-icon svg{width:16px;height:16px}.innokang-whatsapp-float{right:12px;bottom:12px;padding:12px 13px;font-size:12px;gap:8px}}";
 
+function enemaPost(es = false) {
+  return {
+    '@type': 'BlogPosting',
+    headline: es ? 'Cómo usar una bolsa de enema de silicona' : 'How to Use a Silicone Enema Bag',
+    url: siteOrigin + (es ? '/es' : '') + '/silicone-enema-bag-guide',
+    description: es ? spanishStaticSeo['/silicone-enema-bag-guide'].description : 'Learn how to identify the rectal tip, set up a silicone enema bag, control the flow with the clamp and clean reusable parts. Know when to stop.',
+    datePublished: '2026-12-18',
+    image: siteOrigin + '/assets/silicone-enema-bag-kit.webp'
+  };
+}
+
 function staticPageSchema(pathname) {
   const publisher = { '@id': siteOrigin + '/#organization' };
   if (pathname === '/blog') {
@@ -743,6 +759,7 @@ function staticPageSchema(pathname) {
       publisher,
       inLanguage: 'en',
       blogPost: [
+        enemaPost(),
         {
           '@type': 'BlogPosting',
           headline: 'How Is a Plastibell Circumcision Device Used?',
@@ -768,6 +785,7 @@ function staticPageSchema(pathname) {
     };
   }
   const articles = {
+    '/silicone-enema-bag-guide': enemaPost(),
     '/injection-pen-guide': {
       headline: 'Injection Pens: Product Types, Key Features and Sourcing Considerations',
       description: 'A buyer\'s guide to injection pen types, cartridge compatibility, dose settings, packaging and documentation for medical device distributors.',
@@ -839,10 +857,11 @@ function spanishStaticPageSchema(pathname) {
       description: spanishStaticSeo['/blog'].description,
       publisher,
       inLanguage: 'es',
-      blogPost: posts
+      blogPost: [enemaPost(true), ...posts]
     };
   }
   const articles = {
+    '/silicone-enema-bag-guide': enemaPost(true),
     '/injection-pen-guide': {
       headline: posts[1].headline,
       description: 'Cómo comparar plumas inyectoras vacías, compatibilidad de cartuchos, ajustes de dosis, embalaje y documentación antes de solicitar una cotización.',
@@ -1019,6 +1038,19 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
       label.setInnerContent(isSpanish ? 'Dispositivo de circuncisión Plastibell' : 'Plastibell circumcision device');
     }});
   }
+  if (pathname === '/silicone-enema-bag-guide') {
+    writer.on(isSpanish ? 'main[lang="en"]' : 'main[lang="es"]', {
+      element(main) { main.remove(); }
+    });
+  }
+  if (isSpanish && (pathname === '/' || pathname === '/blog')) {
+    const card = '[data-guide="enema"]';
+    writer.on(card + ' h3', { element(el) { el.setInnerContent(enemaPost(true).headline); } })
+      .on(card + ' p', { element(el) { el.setInnerContent('Identifique las piezas de la foto, aprenda a regular el flujo con la pinza y compruebe qué piezas puede reutilizar.'); } })
+      .on(card + ' img', { element(el) { el.setAttribute('alt', 'Bolsa azul de silicona para enema con tubo enrollado, pinza, conector, cánulas, gancho y funda'); } })
+      .on(card + ' .pill', { element(el) { el.setInnerContent('Guía de producto'); } })
+      .on(card + ' a.btn', { element(el) { el.setInnerContent('Leer la guía'); } });
+  }
   if (page.heading) writer.on('h1', { element(heading) { heading.setInnerContent(page.heading); } });
   if (isProductPage || page.isCategory) {
     writer
@@ -1086,7 +1118,7 @@ async function handleRequest(req, env) {
       }, 500);
     }
   }
-  if (req.method === 'HEAD' && ([...staticPages, '/product', '/product.html', '/products.html', '/about.html', '/contact.html', '/blog.html', '/injection-pen-guide.html', '/surgical-blades-guide.html', '/plastibell-circumcision-guide.html', '/sitemap.xml', '/robots.txt'].includes(pathname) || pathname.startsWith('/product/'))) {
+  if (req.method === 'HEAD' && ([...staticPages, '/product', '/product.html', '/products.html', '/about.html', '/contact.html', '/blog.html', '/injection-pen-guide.html', '/surgical-blades-guide.html', '/plastibell-circumcision-guide.html', '/silicone-enema-bag-guide.html', '/sitemap.xml', '/robots.txt'].includes(pathname) || pathname.startsWith('/product/'))) {
     const response = await handleRequest(new Request(req, { method: 'GET' }), env);
     await response.body?.cancel();
     return new Response(null, response);
@@ -1130,6 +1162,7 @@ async function handleRequest(req, env) {
     '/blog.html': '/blog',
     '/injection-pen-guide.html': '/injection-pen-guide',
     '/surgical-blades-guide.html': '/surgical-blades-guide',
+    '/silicone-enema-bag-guide.html': '/silicone-enema-bag-guide',
     '/plastibell-circumcision-guide.html': '/plastibell-circumcision-guide'
   };
   if (req.method === 'GET' && cleanPathRedirects[pathname]) {
@@ -1175,12 +1208,14 @@ async function handleRequest(req, env) {
   }
   const staticSchema = isSpanish ? spanishStaticPageSchema(pathname) : staticPageSchema(pathname);
   const staticPageTitles = {
+    '/silicone-enema-bag-guide': 'How to Use a Silicone Enema Bag | INNOKANG',
     '/blog': 'Medical Device Buying Guides | INNOKANG',
     '/surgical-blades-guide': 'Surgical Blade Sizes, Numbers and Handle Fit | INNOKANG',
     '/injection-pen-guide': 'Empty Injection Pen Buying Guide | INNOKANG',
     '/plastibell-circumcision-guide': 'Plastibell Circumcision Device Guide | INNOKANG'
   };
   const staticPageDescriptions = {
+    '/silicone-enema-bag-guide': enemaPost().description,
     '/blog': 'Read buying guides for surgical blades, empty injection pens and Plastibell rings. Compare specifications and prepare a sourcing enquiry.',
     '/surgical-blades-guide': 'Compare surgical blade sizes and numbers, No. 3 and No. 4 handle fit, steel options and packaging details before requesting a quotation.',
     '/injection-pen-guide': 'Sourcing empty injection pens? Compare device formats, cartridge requirements, dose settings and documentation for DI and D2 model enquiries.',
@@ -1191,7 +1226,7 @@ async function handleRequest(req, env) {
       {
         canonical: siteOrigin + pathname,
         schema: staticSchema,
-        replaceStructuredData: ['/injection-pen-guide', '/plastibell-circumcision-guide'].includes(pathname),
+        replaceStructuredData: ['/injection-pen-guide', '/silicone-enema-bag-guide', '/plastibell-circumcision-guide'].includes(pathname),
         ogTitle: staticPageTitles[pathname],
         ogDescription: staticPageDescriptions[pathname],
         ogType: guideLinks[pathname] ? 'article' : 'website'
@@ -1222,7 +1257,7 @@ async function handleRequest(req, env) {
     page.canonical = canonicalUrl.toString();
     if (page.schema) page.schema = localizeSchema(page.schema);
     page.replaceStructuredData = page.replaceStructuredData ||
-      ['/blog', '/injection-pen-guide', '/surgical-blades-guide', '/plastibell-circumcision-guide'].includes(pathname);
+      ['/blog', '/injection-pen-guide', '/surgical-blades-guide', '/silicone-enema-bag-guide', '/plastibell-circumcision-guide'].includes(pathname);
   }
 
   if (guideLinks[pathname]) {
