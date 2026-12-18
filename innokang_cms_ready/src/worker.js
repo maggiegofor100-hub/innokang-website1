@@ -204,11 +204,11 @@ const siteOrigin = 'https://www.innokang.com';
 const staticPages = ['/', '/products', '/about', '/contact', '/blog', '/injection-pen-guide', '/surgical-blades-guide', '/surgical-sutures-guide', '/silicone-enema-bag-guide', '/plastibell-circumcision-guide'];
 const injectionCategory = 'cat-injection';
 const categoryDescriptions = {
-  [injectionCategory]: 'Compare DI and D2 injection pens, insulin syringes, pen needles and biopsy needles. Request model specifications, packaging details and a quotation.',
+  [injectionCategory]: 'Compare DI and D2 injection pens, insulin syringes, pen needles and biopsy needles. Find elastomeric pumps and veterinary IV sets by model.',
   'cat-surgical': 'Compare surgical blades, disposable scalpels and absorbable or non-absorbable sutures. Request blade sizes, suture materials and packaging details.',
-  'cat-gastro': 'Explore gastroenterology and endoscopy devices for professional medical buyers. Review catalogue models and request specifications and export quotations.',
-  'cat-cleaning': 'Explore medical bags, enema bags, urinary catheters and related catheter products from INNOKANG.',
-  'cat-circumcision': 'Browse Plastibell circumcision rings and other medical supplies. Request product sizes, packaging details and a quotation for your destination market.',
+  'cat-gastro': 'Compare endoscopic biopsy forceps, hemoclips, snares, stone baskets and PEG tubes by working length, tip design or French size.',
+  'cat-cleaning': 'Source urine leg bags, ostomy pouches, silicone enema kits, Foley catheters and hemodialysis kits. Compare sizes and included accessories.',
+  'cat-circumcision': 'Review Plastibell ring diameters, hydrogel dressings, lubricant sachets, pipette tips, specimen cups and ultrasound gel packaging.',
   'cba7cc56-7eb0-4dd9-8de3-f9184e7ad459': 'Explore medical accessories and healthcare consumables for professional buyers. Review catalogue options and request specifications for international supply.',
   'ebb3bf77-e2a5-40e1-9efc-10ecda88d353': 'Browse two-way and three-way stopcocks, Luer lock connectors and other medical accessories. Request specifications and export quotations.'
 };
@@ -262,13 +262,13 @@ const spanishCategoryTitles = {
   'ebb3bf77-e2a5-40e1-9efc-10ecda88d353': 'Accesorios médicos'
 };
 const spanishCategoryDescriptions = {
-  'cat-injection': 'Explore plumas inyectoras vacías, jeringas, agujas y productos relacionados para distribuidores e importadores de productos médicos.',
+  'cat-injection': 'Compare plumas DI y D2, jeringas de insulina, agujas de biopsia, bombas elastoméricas y equipos de infusión veterinaria por modelo.',
   'cat-surgical': 'Consulte hojas de bisturí y suturas quirúrgicas para distribuidores médicos. Revise números de hoja, compatibilidad de mangos, materiales y embalaje.',
-  'cat-gastro': 'Explore dispositivos de gastroenterología y endoscopia para compradores profesionales. Consulte modelos y solicite especificaciones y cotizaciones de exportación.',
-  'cat-circumcision': 'Explore otros productos y consumibles médicos de INNOKANG para distribuidores e importadores internacionales.',
-  'cat-cleaning': 'Explore bolsas médicas, bolsas de enema, sondas urinarias y productos relacionados de INNOKANG.',
+  'cat-gastro': 'Compare pinzas de biopsia, hemoclips, asas de polipectomía, cestas de extracción y sondas PEG por longitud, forma y calibre.',
+  'cat-circumcision': 'Consulte anillos Plastibell, apósitos de hidrogel, sobres de lubricante, puntas de pipeta, recipientes de orina y gel de ultrasonido.',
+  'cat-cleaning': 'Compare bolsas de orina, bolsas de colostomía, kits de enema, sondas Foley, catéteres de hemodiálisis y resucitadores manuales.',
   'cba7cc56-7eb0-4dd9-8de3-f9184e7ad459': 'Explore accesorios médicos y consumibles sanitarios para compradores profesionales y distribuidores internacionales.',
-  'ebb3bf77-e2a5-40e1-9efc-10ecda88d353': 'Explore accesorios médicos y consumibles sanitarios de INNOKANG para compradores profesionales.'
+  'ebb3bf77-e2a5-40e1-9efc-10ecda88d353': 'Compare llaves de dos y tres vías, conectores Luer Lock, tapones y extensiones sin aguja. Solicite planos y datos de embalaje.'
 };
 const spanishStaticSeo = {
   '/': {
@@ -362,7 +362,7 @@ async function sitemap(env) {
     ['/', '2026-12-18'],
     ['/blog', '2026-12-18'],
     ['/silicone-enema-bag-guide', '2026-12-18'],
-    ['/products', '2026-12-15'],
+    ['/products', '2026-12-18'],
     ['/injection-pen-guide', '2026-12-15'],
     ['/surgical-blades-guide', '2026-12-18'],
     ['/surgical-sutures-guide', '2026-12-18'],
@@ -377,7 +377,7 @@ async function sitemap(env) {
     const categoryUrl = categoryPath(category.id);
     paths.push(categoryUrl);
     const categoryDate = newestDate(listed);
-    const revised = category.id === 'cat-surgical' ? '2026-12-18' : '2026-12-15';
+    const revised = '2026-12-18';
     lastModified.set(categoryUrl, Date.parse(categoryDate) > Date.parse(revised) ? categoryDate : revised);
   }
   for (const product of catalog) {
@@ -386,8 +386,7 @@ async function sitemap(env) {
     const photo = imageUrl(product);
     if (photo) images.set(path, siteOrigin + photo);
     // The catalogue navigation and product template were revised on this date.
-    const revised = product.id === 'surgical-blades-medico' || guideLinks['/surgical-sutures-guide'].ids.includes(product.id)
-      ? '2026-12-18' : '2026-12-15';
+    const revised = '2026-12-18';
     lastModified.set(path, Date.parse(product.updated_at) > Date.parse(revised) ? product.updated_at : revised);
   }
   const uniquePaths = [...new Set(paths)];
@@ -477,9 +476,11 @@ function categoryPage(categoryId, categories, catalog, isSpanish) {
     : categoryDescriptions[categoryId] || 'Browse ' + displayName + ' and request specifications and a quotation.';
   const title = (isSpanish ? spanishCategoryTitles : categorySeoTitles)[categoryId] || displayName;
   const cards = selected.map(product => {
-    const productName = isSpanish ? (product.name_es || product.name) : product.name;
-    const productSpecs = isSpanish ? (product.specifications_es || product.specifications) : product.specifications;
-    return '<a class="product-card" data-product-id="' + escapeHtml(product.id) + '" href="' + localizedPath(productPath(product), isSpanish) + '">' +
+    const entry = matchingCopy(product)?.[isSpanish ? 'es' : 'en'];
+    const productName = entry?.title || (isSpanish && product.name_es) || product.name;
+    const productSpecs = entry?.spec || (isSpanish && product.specifications_es) || product.specifications;
+    const localized = entry && isSpanish ? ' data-translation-lang="es"' : '';
+    return '<a class="product-card"'+ localized +' data-product-id="' + escapeHtml(product.id) + '" href="' + localizedPath(productPath(product), isSpanish) + '">' +
       (product.image_url ? '<img loading="lazy" decoding="async" src="' + escapeHtml(product.image_url) +
         '" alt="' + escapeHtml(productName) + '">' : '') +
       '<div class="product-card-body"><h3 data-product-field="name">' + escapeHtml(productName) + '</h3>' +
@@ -507,13 +508,13 @@ function categoryPage(categoryId, categories, catalog, isSpanish) {
       '@graph': [
         { '@type': 'Organization', '@id': siteOrigin + '/#organization', name: 'INNOKANG', url: siteOrigin + '/' },
         {
-          '@type': 'CollectionPage', name: title, description, url: canonical,
+          '@type': 'CollectionPage', '@id': canonical, name: title, description, url: canonical,
           inLanguage: isSpanish ? 'es' : 'en',
           isPartOf: { '@id': siteOrigin + '/#website' },
           mainEntity: { '@type': 'ItemList', numberOfItems: selected.length,
             itemListElement: selected.slice(0, 100).map((product, index) => ({
               '@type': 'ListItem', position: index + 1, url: siteOrigin + productPath(product),
-              name: isSpanish ? (product.name_es || product.name) : product.name
+              name: matchingCopy(product)?.[isSpanish ? 'es' : 'en'].title || (isSpanish && product.name_es) || product.name
             }))
           }
         },
@@ -530,7 +531,9 @@ function categoryPage(categoryId, categories, catalog, isSpanish) {
 
 function matchingCopy(product) {
   const copy = productCopy[product.id];
-  return copy?.name === product.name ? copy : undefined;
+  // Do not mask later CMS edits. Fall back to the live record as soon as it changes.
+  return copy && copy.name === product.name && copy.specifications === product.specifications &&
+    copy.revision === product.updated_at ? copy : undefined;
 }
 
 function productLinks(ids, catalog, es, heading, guidePath = '') {
@@ -540,7 +543,7 @@ function productLinks(ids, catalog, es, heading, guidePath = '') {
     const target = catalog.find(p => p.id === id);
     if (!target || !matchingCopy(target)) continue;
     const targetCopy = matchingCopy(target);
-    const label = targetCopy.specifications === target.specifications ? targetCopy[lang].title : ((es && target.name_es) || target.name);
+    const label = targetCopy[lang].title;
     const href = localizedPath(productPath(target), es);
     links.push('<li><a href="' + escapeHtml(href) + '">' + escapeHtml(label) + '</a></li>');
   }
@@ -555,13 +558,18 @@ async function productPage(env, source, catalog, isSpanish = false) {
   const product = { ...source };
   const id = product.id;
   const copy = matchingCopy(source);
-  const searchCopy = copy && copy.specifications === source.specifications ? copy[isSpanish ? 'es' : 'en'] : null;
+  const searchCopy = copy?.[isSpanish ? 'es' : 'en'];
   const guide = Object.keys(guideLinks).find(path => guideLinks[path].ids.includes(id));
   const links = copy ? productLinks(copy.related, catalog, isSpanish,
     isSpanish ? 'Referencias relacionadas' : 'Related resources', guide) : '';
   const productUrlPath = productPath(product);
 
-  if (isSpanish) {
+  if (searchCopy) {
+    product.name = searchCopy.title;
+    product.specifications = searchCopy.spec;
+    product.description = searchCopy.intro || searchCopy.answer;
+    if (isSpanish) product.category = spanishCategoryNames[product.category_id] || product.category;
+  } else if (isSpanish) {
     const explicit = {
       name: product.name_es,
       specifications: product.specifications_es,
@@ -670,16 +678,23 @@ async function productPage(env, source, catalog, isSpanish = false) {
       ? '<section class="product-overview"><h3>Cotización para distribuidores</h3><p>Indique la cantidad de anillos por diámetro y el país de destino. Si aún no ha elegido las referencias, solicite la tabla de tamaños y las unidades por caja.</p><a class="btn" href="#request-now">Solicitar tabla y cotización</a></section>'
       : '<section class="product-overview"><h3>Distributor quotation</h3><p>List the number of rings you need for each diameter and the destination country. If you are comparing references, ask for the current size chart and units per box.</p><a class="btn" href="#request-now">Request a size chart and quote</a></section>')
     : '';
+  const buyingNote = searchCopy?.question;
+  if (buyingNote) faqs = [];
   const checklist = isSpanish
     ? 'Antes de realizar un pedido, confirme el modelo exacto, las especificaciones requeridas, el material, las dimensiones o el tamaño, los accesorios compatibles, el embalaje, el etiquetado, la esterilidad y las condiciones de almacenamiento cuando corresponda, la cantidad y la documentación exigida en el mercado de destino. Verifique los detalles específicos del producto con la documentación vigente del fabricante.'
     : 'Before ordering, confirm the exact model, required specifications, material, dimensions or size, compatible accessories, packaging, labeling, sterility and storage information where applicable, order quantity and destination-market documentation. Product-specific details must be checked against current manufacturer documents.';
   const body = '<div>' + (photo ? '<img fetchpriority="high" src="' + escapeHtml(photo) + '" alt="' + escapeHtml(name) + '">' : '') +
     '</div><div class="detail-box"><a class="pill" href="' + localizedPath(categoryPath(product.category_id), isSpanish) + '">' +
-    escapeHtml(product.category || (isSpanish ? 'Productos médicos' : 'Medical Products')) + '</a><h2 data-product-field="name">' + escapeHtml(name) + '</h2>' +
+    escapeHtml(product.category || (isSpanish ? 'Productos médicos' : 'Medical Products')) + '</a>' +
+    (buyingNote ? '<h2 class="buying-question">' + escapeHtml(buyingNote) + '</h2>' :
+      '<h2 data-product-field="name">' + escapeHtml(isBlade ? (isSpanish ? 'Acero y compatibilidad del mango' : 'Blade materials and handle fit') :
+        isRing ? (isSpanish ? 'Diámetros y componentes' : 'Ring diameters and components') : name) + '</h2>') +
     (isBlade ? bladeDetails : (product.specifications ? '<p><b>' + (isSpanish ? 'Especificaciones:' : 'Specifications:') + '</b><br><span data-product-field="specifications">' + escapeHtml(product.specifications) + '</span></p>' : '') +
-    '<p data-product-field="description"' + (copy?.excludeDescription ? ' data-nosnippet' : '') + '>' + escapeHtml(product.description || (isSpanish ? 'Contáctenos para obtener más información sobre el producto.' : 'Please contact us for more product information.')) + '</p>' + plastibellOverview) +
-    (isSuture ? '<a class="btn quote-link" href="#request-now">' + (isSpanish ? 'Cotizar esta sutura' : 'Request a Suture Quote') + '</a>' : '') +
-    (isRing || isBlade || isSuture ? '' : '<section class="buyer-checklist"><h3>' + (isSpanish ? 'Lista de verificación para compradores' : 'Buyer Checklist') + '</h3><p>' + checklist + '</p></section>') +
+    '<p data-product-field="description">' + escapeHtml(product.description || (isSpanish ? 'Contáctenos para obtener más información sobre el producto.' : 'Please contact us for more product information.')) + '</p>' + plastibellOverview) +
+    (isSuture || buyingNote ? '<a class="btn quote-link" href="#request-now">' +
+      (isSuture ? (isSpanish ? 'Cotizar esta sutura' : 'Request a Suture Quote') :
+        (isSpanish ? 'Solicitar ficha técnica y cotización' : 'Request Specifications and a Quote')) + '</a>' : '') +
+    (searchCopy || isSuture ? '' : '<section class="buyer-checklist"><h3>' + (isSpanish ? 'Lista de verificación para compradores' : 'Buyer Checklist') + '</h3><p>' + checklist + '</p></section>') +
     faqMarkup(faqs, 'buyer-faq', isSpanish) + links +
     '<section class="request-now" id="request-now"><h3>' + (isSpanish ? 'SOLICITAR INFORMACIÓN' : 'REQUEST NOW') + '</h3><p class="request-intro">' + (quoteTip || (isSpanish ? 'Envíenos su consulta y nuestro equipo se pondrá en contacto con usted.' : 'Send us your inquiry and our team will get back to you.')) + '</p>' +
     '<form id="product-inquiry-form"><input type="hidden" name="product_id" value="' + escapeHtml(id) + '">' +
@@ -698,6 +713,7 @@ async function productPage(env, source, catalog, isSpanish = false) {
     canonical,
     body,
     productId: id,
+    editorial: Boolean(searchCopy),
     isRing,
     isBlade,
     schema: {
@@ -709,6 +725,8 @@ async function productPage(env, source, catalog, isSpanish = false) {
           name, description: meta, url: canonical,
           inLanguage: isSpanish ? 'es' : 'en',
           primaryImageOfPage: image ? { '@type': 'ImageObject', contentUrl: image, caption: name } : undefined,
+          ...(searchCopy ? {dateModified: '2026-12-18', isPartOf: {'@id': siteOrigin + categoryPath(product.category_id)},
+            ...(!isBlade ? {abstract: searchCopy.intro || searchCopy.answer} : {})} : {}),
           ...(isRing ? {
             mainEntity: {
               '@type': 'MedicalDevice', '@id': canonical + '#device',
@@ -747,7 +765,7 @@ function catalogueCards(categories, catalog, es) {
     const count = items.length + (es ? (items.length === 1 ? ' PRODUCTO' : ' PRODUCTOS') : (items.length === 1 ? ' PRODUCT' : ' PRODUCTS'));
     return '<article class="category-card"><a class="category-select" href="' + escapeHtml(href) + '">' +
       '<div class="category-visual"><span class="category-number">' + String(index + 1).padStart(2, '0') + '</span>' +
-      (cover ? '<img loading="lazy" src="' + escapeHtml(cover.image_url) + '" alt="' + escapeHtml((es && cover.name_es) || cover.name) + '">' : '') +
+      (cover ? '<img loading="lazy" src="' + escapeHtml(cover.image_url) + '" alt="' + escapeHtml(matchingCopy(cover)?.[es ? 'es' : 'en'].title || (es && cover.name_es) || cover.name) + '">' : '') +
       '<span class="category-mark">' + escapeHtml(title.slice(0,3)) + '</span></div>' +
       '<div class="category-copy"><h3>' + escapeHtml(title) + '</h3><p>' + escapeHtml(description) + '</p>' +
       '<div class="category-meta"><span class="category-count">' + count + '</span><span class="category-action">' +
@@ -1117,6 +1135,20 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
         element(meta) { meta.setAttribute('content', escapeHtml(page.description)); }
       });
   }
+  if (page.isCategory || page.editorial) {
+    writer.on('head', { element(head) {
+      head.append('<style>.page-hero h1,.page-hero .breadcrumbs,.results-top h2,.detail-box h2,.product-card-body{overflow-wrap:anywhere}.results-top>div,.detail-box{min-width:0}@media(max-width:600px){.page-hero h1{font-size:clamp(20px,6.6vw,30px);line-height:1.22}.results-top h2{font-size:21px}.detail-box .buying-question{font-size:21px;line-height:1.3}}</style>', {html:true});
+    }});
+  }
+  if (page.isCategory && !page.isSurgicalCategory) {
+    const paths = { 'cat-injection': '/injection-pen-guide', 'cat-cleaning': '/silicone-enema-bag-guide',
+      'cat-circumcision': '/plastibell-circumcision-guide' };
+    const currentCategory = new URL(page.canonical).searchParams.get('category');
+    const path = paths[currentCategory];
+    if (path && guideLinks[path]) writer.on('#catalogue', { element(grid) {
+      grid.after(productLinks([], catalog, isSpanish, isSpanish ? 'Guía de producto' : 'Product guide', path), {html:true});
+    }});
+  }
   if (page.isSurgicalCategory) {
     writer.on('#catalogue', { element(grid) {
       const guides = ['/surgical-blades-guide', '/surgical-sutures-guide'].map(path =>
@@ -1125,6 +1157,17 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
       grid.before('<nav style="display:flex;flex-wrap:wrap;gap:12px;margin:0 0 24px" aria-label="' +
         (isSpanish ? 'Guías de compra' : 'Buying guides') + '">' + guides.join('') + '</nav>', { html: true });
     }});
+  }
+  if (page.editorial) {
+    writer.on('.page-hero .breadcrumbs', { element(el) {
+      const home = isSpanish ? '/es/' : '/';
+      el.setInnerContent('<a href="' + home + '">' + (isSpanish ? 'Inicio' : 'Home') + '</a> / <a href="' +
+        home + 'products">' + (isSpanish ? 'Productos' : 'Products') + '</a> / ' + escapeHtml(page.heading), {html:true});
+    }});
+    if (isSpanish) writer.on('.page-hero .eyebrow', { element(el) { el.setInnerContent('Información de producto INNOKANG'); } });
+  }
+  if (page.editorial && !page.isBlade && !page.isRing) {
+    writer.on('.page-hero p', { element(p) { p.setInnerContent(page.description); } });
   }
   if (page.isBlade) {
     writer.on('.page-hero p', { element(p) {
@@ -1167,6 +1210,7 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
       .on(isProductPage ? '#detail' : '#catalogue', {
         element(catalogue) {
           if(page.productId) catalogue.setAttribute('data-product-id',page.productId);
+          if(page.editorial && isSpanish) catalogue.setAttribute('data-translation-lang','es');
           catalogue.setInnerContent(page.body, { html: true });
           if(!isProductPage && page.faqMarkup) catalogue.after(page.faqMarkup, { html: true });
         }
