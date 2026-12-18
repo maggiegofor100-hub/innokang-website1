@@ -806,6 +806,11 @@ export const productCopy = {
 };
 
 export const guideLinks = {
+  "/surgical-sutures-guide": {
+    "ids": ["suture-pga-medico", "suture-pgla-medico", "suture-pds-pdo-medico", "suture-cc-medico", "suture-pc-medico", "suture-sk-medico", "suture-nl-medico", "suture-pm-medico", "suture-pb-medico"],
+    "en": "Compare nine surgical suture materials",
+    "es": "Comparar nueve materiales de sutura"
+  },
   "/silicone-enema-bag-guide": {
     "ids": ["dee35a05-8f11-414f-a7d1-89e2dc6dfb1d"],
     "en": "How to use a silicone enema bag",

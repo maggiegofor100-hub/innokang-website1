@@ -201,7 +201,7 @@ async function api(req,env,url){
 }
 
 const siteOrigin = 'https://www.innokang.com';
-const staticPages = ['/', '/products', '/about', '/contact', '/blog', '/injection-pen-guide', '/surgical-blades-guide', '/silicone-enema-bag-guide', '/plastibell-circumcision-guide'];
+const staticPages = ['/', '/products', '/about', '/contact', '/blog', '/injection-pen-guide', '/surgical-blades-guide', '/surgical-sutures-guide', '/silicone-enema-bag-guide', '/plastibell-circumcision-guide'];
 const injectionCategory = 'cat-injection';
 const categoryDescriptions = {
   [injectionCategory]: 'Compare DI and D2 injection pens, insulin syringes, pen needles and biopsy needles. Request model specifications, packaging details and a quotation.',
@@ -295,9 +295,13 @@ const spanishStaticSeo = {
     title: 'Guía de compra de plumas inyectoras | INNOKANG',
     description: 'Cómo comparar plumas inyectoras vacías, compatibilidad de cartuchos, ajustes de dosis, embalaje y documentación antes de solicitar una cotización.'
   },
+  '/surgical-sutures-guide': {
+    title: 'Tipos y materiales de suturas quirúrgicas | INNOKANG',
+    description: 'Compare nueve materiales de sutura por absorción y estructura. Revise el calibre, la longitud y la aguja antes de solicitar una cotización.'
+  },
   '/surgical-blades-guide': {
     title: 'Hojas de bisturí: tipos, tamaños y selección | INNOKANG',
-    description: 'Guía práctica sobre tipos, tamaños, materiales, embalaje y criterios de compra de hojas de bisturí para distribuidores médicos y compradores profesionales.'
+    description: 'Compare los perfiles y números de hojas de bisturí, compruebe el mango y solicite una cotización de hojas de acero inoxidable o al carbono.'
   },
   '/silicone-enema-bag-guide': {
     title: 'Cómo usar una bolsa de enema de silicona | INNOKANG',
@@ -350,14 +354,18 @@ async function sitemap(env) {
   const categoryIds = new Set(activeCategories.map(category => category.id));
   const catalog = allProducts.filter(product => isPublished(product) && categoryIds.has(product.category_id));
   const paths = [...staticPages];
-  const images = new Map([['/silicone-enema-bag-guide', siteOrigin + '/assets/silicone-enema-bag-kit.webp']]);
+  const images = new Map([
+    ['/surgical-sutures-guide', suturePost().image],
+    ['/surgical-blades-guide', siteOrigin + '/assets/scalpel-blade-profiles.webp'],
+    ['/silicone-enema-bag-guide', siteOrigin + '/assets/silicone-enema-bag-kit.webp']]);
   const lastModified = new Map([
     ['/', '2026-12-18'],
     ['/blog', '2026-12-18'],
     ['/silicone-enema-bag-guide', '2026-12-18'],
     ['/products', '2026-12-15'],
     ['/injection-pen-guide', '2026-12-15'],
-    ['/surgical-blades-guide', '2026-12-15'],
+    ['/surgical-blades-guide', '2026-12-18'],
+    ['/surgical-sutures-guide', '2026-12-18'],
     ['/plastibell-circumcision-guide', '2026-12-17']
   ]);
   const newestDate = (items) => items.map(item => item.updated_at).filter(value =>
@@ -369,7 +377,8 @@ async function sitemap(env) {
     const categoryUrl = categoryPath(category.id);
     paths.push(categoryUrl);
     const categoryDate = newestDate(listed);
-    lastModified.set(categoryUrl, Date.parse(categoryDate) > Date.parse('2026-12-15') ? categoryDate : '2026-12-15');
+    const revised = category.id === 'cat-surgical' ? '2026-12-18' : '2026-12-15';
+    lastModified.set(categoryUrl, Date.parse(categoryDate) > Date.parse(revised) ? categoryDate : revised);
   }
   for (const product of catalog) {
     const path = productPath(product);
@@ -377,7 +386,9 @@ async function sitemap(env) {
     const photo = imageUrl(product);
     if (photo) images.set(path, siteOrigin + photo);
     // The catalogue navigation and product template were revised on this date.
-    lastModified.set(path, Date.parse(product.updated_at) > Date.parse('2026-12-15') ? product.updated_at : '2026-12-15');
+    const revised = product.id === 'surgical-blades-medico' || guideLinks['/surgical-sutures-guide'].ids.includes(product.id)
+      ? '2026-12-18' : '2026-12-15';
+    lastModified.set(path, Date.parse(product.updated_at) > Date.parse(revised) ? product.updated_at : revised);
   }
   const uniquePaths = [...new Set(paths)];
   const xmlEntries = uniquePaths.flatMap(path => {
@@ -486,6 +497,7 @@ function categoryPage(categoryId, categories, catalog, isSpanish) {
       ? '<div class="empty">Actualmente no hay productos en esta categoría. Contáctenos para obtener más información.</div>'
       : '<div class="empty">No products are currently listed in this category. Please contact us for more information.</div>'),
     isCategory: true,
+    isSurgicalCategory: categoryId === 'cat-surgical',
     faqMarkup: faqMarkup(faqs, 'category-faq', isSpanish),
     subtitle: isSpanish
       ? selected.length + (selected.length === 1 ? ' producto' : ' productos') + ' en esta categoría'
@@ -605,6 +617,42 @@ async function productPage(env, source, catalog, isSpanish = false) {
     { question: 'What information should I include in a quotation request for ' + name + '?', answer: 'Provide the product name or reference, required specifications, estimated order quantity, packaging and labeling needs, destination country and any documentation requirements.' },
     { question: 'Can INNOKANG confirm regulatory documents for ' + name + '?', answer: 'Applicable documents and import requirements depend on the exact product and destination market. Request current model-specific documentation and verify local requirements before ordering.' }
   ];
+  const isBlade = Boolean(searchCopy && id === 'surgical-blades-medico');
+  const isSuture = guide === '/surgical-sutures-guide';
+  const quoteTip = isBlade
+    ? (isSpanish ? 'Indique número de hoja, referencia del mango, acero, cantidad por tamaño y país de destino.' : 'Send the blade number, handle reference, steel type, quantity per size and destination country.')
+    : isSuture
+      ? (isSpanish ? 'Indique material, calibre USP, longitud del hilo, tipo de aguja, cantidad y país de destino.' : 'Please specify the material, USP size, thread length, needle configuration, quantity and destination market.')
+      : '';
+  let bladeDetails = '';
+  if (isBlade) {
+    const numbers = '10, 11, 12, 12D, 13, 14, 15, 15C, 16, 17, 18, 19, 20, 21, 22, 23, 24, 24D, 25, 26, 27, 34, 36, 36D';
+    const specs = isSpanish ? [
+      ['Números de hoja', numbers],
+      ['Acero', 'Acero al carbono o inoxidable'],
+      ['Mangos', 'N.º 3 y n.º 4 según la hoja. Confirme la compatibilidad por referencia.'],
+      ['Envase', 'Sobre individual de aluminio. Esterilización por radiación gamma.']
+    ] : [
+      ['Blade numbers', numbers],
+      ['Material', 'Carbon steel or stainless steel'],
+      ['Scalpel handles', 'No. 3 and No. 4 depending on the blade. Confirm fit for each reference.'],
+      ['Packaging', 'Individual aluminum foil bags. Gamma sterilized.']
+    ];
+    bladeDetails = '<table class="blade-specs"><caption>' + (isSpanish ? 'Especificaciones de las hojas' : 'Surgical blade specifications') +
+      '</caption><tbody>' + specs.map(([k,v]) => '<tr><th scope="row">' + k + '</th><td>' + v + '</td></tr>').join('') +
+      '</tbody></table><a class="btn quote-link" href="#request-now">' +
+      (isSpanish ? 'Cotizar por número de hoja' : 'Request a Quote by Blade Number') + '</a>' +
+      '<p>' + quoteTip + '</p>';
+    faqs = isSpanish ? [
+      {question:'¿Qué números de hoja figuran en el catálogo?',answer:'Las referencias son ' + numbers + '. Incluya las letras de cada código y confirme la disponibilidad del acero solicitado.'},
+      {question:'¿Todas las hojas son compatibles con ambos mangos?',answer:'La compatibilidad depende de la referencia. Envíe el modelo de mango para solicitar la ficha correspondiente antes de hacer el pedido.'},
+      {question:'¿Cómo pido una cotización al por mayor?',answer:quoteTip + ' Utilice una línea por referencia y especifique las unidades por caja.'}
+    ] : [
+      {question:'Which blade numbers are available?',answer:'The catalogue lists ' + numbers + '. Include any letter suffix and confirm the steel option for each reference.'},
+      {question:'Will each blade fit both handle sizes?',answer:'Fit depends on the blade reference. Send your handle model and request the matching specification before ordering.'},
+      {question:'What should I include in a bulk order request?',answer:quoteTip + ' Use one line per reference and specify units per box.'}
+    ];
+  }
   const isRing = Boolean(searchCopy && id === '2ddfa0a2-72e1-4b2d-bc4d-ee026aa8ce13');
   if (isRing) {
     faqs = isSpanish ? [
@@ -628,28 +676,30 @@ async function productPage(env, source, catalog, isSpanish = false) {
   const body = '<div>' + (photo ? '<img fetchpriority="high" src="' + escapeHtml(photo) + '" alt="' + escapeHtml(name) + '">' : '') +
     '</div><div class="detail-box"><a class="pill" href="' + localizedPath(categoryPath(product.category_id), isSpanish) + '">' +
     escapeHtml(product.category || (isSpanish ? 'Productos médicos' : 'Medical Products')) + '</a><h2 data-product-field="name">' + escapeHtml(name) + '</h2>' +
-    (product.specifications ? '<p><b>' + (isSpanish ? 'Especificaciones:' : 'Specifications:') + '</b><br><span data-product-field="specifications">' + escapeHtml(product.specifications) + '</span></p>' : '') +
-    '<p data-product-field="description"' + (copy?.excludeDescription ? ' data-nosnippet' : '') + '>' + escapeHtml(product.description || (isSpanish ? 'Contáctenos para obtener más información sobre el producto.' : 'Please contact us for more product information.')) + '</p>' + plastibellOverview +
-    (isRing ? '' : '<section class="buyer-checklist"><h3>' + (isSpanish ? 'Lista de verificación para compradores' : 'Buyer Checklist') + '</h3><p>' + checklist + '</p></section>') +
+    (isBlade ? bladeDetails : (product.specifications ? '<p><b>' + (isSpanish ? 'Especificaciones:' : 'Specifications:') + '</b><br><span data-product-field="specifications">' + escapeHtml(product.specifications) + '</span></p>' : '') +
+    '<p data-product-field="description"' + (copy?.excludeDescription ? ' data-nosnippet' : '') + '>' + escapeHtml(product.description || (isSpanish ? 'Contáctenos para obtener más información sobre el producto.' : 'Please contact us for more product information.')) + '</p>' + plastibellOverview) +
+    (isSuture ? '<a class="btn quote-link" href="#request-now">' + (isSpanish ? 'Cotizar esta sutura' : 'Request a Suture Quote') + '</a>' : '') +
+    (isRing || isBlade || isSuture ? '' : '<section class="buyer-checklist"><h3>' + (isSpanish ? 'Lista de verificación para compradores' : 'Buyer Checklist') + '</h3><p>' + checklist + '</p></section>') +
     faqMarkup(faqs, 'buyer-faq', isSpanish) + links +
-    '<section class="request-now" id="request-now"><h3>' + (isSpanish ? 'SOLICITAR INFORMACIÓN' : 'REQUEST NOW') + '</h3><p class="request-intro">' + (isSpanish ? 'Envíenos su consulta y nuestro equipo se pondrá en contacto con usted.' : 'Send us your inquiry and our team will get back to you.') + '</p>' +
+    '<section class="request-now" id="request-now"><h3>' + (isSpanish ? 'SOLICITAR INFORMACIÓN' : 'REQUEST NOW') + '</h3><p class="request-intro">' + (quoteTip || (isSpanish ? 'Envíenos su consulta y nuestro equipo se pondrá en contacto con usted.' : 'Send us your inquiry and our team will get back to you.')) + '</p>' +
     '<form id="product-inquiry-form"><input type="hidden" name="product_id" value="' + escapeHtml(id) + '">' +
     '<div class="request-grid"><label>' + (isSpanish ? 'Nombre completo *' : 'Full Name *') + '<input name="full_name" autocomplete="name" maxlength="120" required placeholder="' + (isSpanish ? 'Su nombre completo' : 'Your full name') + '"></label>' +
     '<label>' + (isSpanish ? 'Correo electrónico *' : 'Email Address *') + '<input name="email" type="email" autocomplete="email" maxlength="254" required placeholder="name@company.com"></label>' +
     '<label>' + (isSpanish ? 'Teléfono / WhatsApp (opcional)' : 'Phone / WhatsApp (Optional)') + '<input name="phone" type="tel" autocomplete="tel" maxlength="60" placeholder="' + (isSpanish ? 'Código de país + número de teléfono (opcional)' : 'Country code + phone number (optional)') + '"></label>' +
-    '<label class="request-message">' + (isSpanish ? 'Detalles de la consulta *' : 'Inquiry Details *') + '<textarea name="message" maxlength="5000" required placeholder="' + (isSpanish ? 'Indique la cantidad, las especificaciones, el mercado de destino y cualquier pregunta.' : 'Please tell us the quantity, specifications, destination market and any questions.') + '"></textarea></label></div>' +
+    '<label class="request-message">' + (isSpanish ? 'Detalles de la consulta *' : 'Inquiry Details *') + '<textarea name="message" maxlength="5000" required placeholder="' + (quoteTip || (isSpanish ? 'Indique la cantidad, las especificaciones, el mercado de destino y cualquier pregunta.' : 'Please tell us the quantity, specifications, destination market and any questions.')) + '"></textarea></label></div>' +
     '<label class="request-trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>' +
     '<button class="request-submit" type="submit">' + (isSpanish ? 'ENVIAR CONSULTA' : 'SUBMIT INQUIRY') + '</button><p class="request-status" id="inquiry-status" role="status" aria-live="polite"></p></form></section></div>';
   return {
     title,
     image,
     imageAlt: name,
-    heading: name,
+    heading: isBlade && !isSpanish ? 'Surgical Blades' : name,
     description: meta,
     canonical,
     body,
     productId: id,
     isRing,
+    isBlade,
     schema: {
       '@context': 'https://schema.org',
       '@graph': [
@@ -735,6 +785,17 @@ const homeTopbarMarkup = "<div class=\"innokang-topbar\"><div class=\"innokang-t
 const whatsappFloatMarkup = "<a class=\"innokang-whatsapp-float\" href=\"https://wa.me/8618724771925?text=Hello%20INNOKANG%2C%20I%20would%20like%20to%20enquire%20about%20your%20medical%20products.\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"WhatsApp INNOKANG: +86 187 2477 1925\"><svg viewBox=\"0 0 24 24\" width=\"25\" height=\"25\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.768.966-.94 1.164-.173.198-.347.223-.644.075-.297-.149-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.496.099-.198.05-.372-.025-.521-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.273.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.095 3.2 5.076 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.999-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.002-5.45 4.437-9.884 9.893-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.002 5.45-4.437 9.884-9.891 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.89c0 2.096.547 4.142 1.588 5.946L.05 24l6.305-1.655a11.88 11.88 0 005.684 1.447h.005c6.554 0 11.89-5.335 11.893-11.89a11.82 11.82 0 00-3.473-8.414\"/></svg><span>WhatsApp: +86 187 2477 1925</span></a>";
 const globalContactStyles = ".innokang-topbar{width:100%;background:#18244f;color:#f4f7ff;font-size:12px;letter-spacing:.12px}\n.innokang-topbar-inner{width:min(1200px,92%);min-height:42px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:22px;flex-wrap:wrap;padding:0}\n.innokang-topbar-contacts,.innokang-topbar-social{display:flex;align-items:center}\n.innokang-topbar-contacts{gap:30px}\n.innokang-topbar-contacts a{display:inline-flex;align-items:center;gap:9px;color:#f4f7ff;text-decoration:none;white-space:nowrap;transition:color .18s ease}\n.innokang-topbar-contacts a:hover{color:#8fe0e4}\n.innokang-topbar-contacts svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}\n.innokang-topbar-social{gap:19px}\n.innokang-social-icon{display:inline-flex;align-items:center;justify-content:center;width:18px;height:22px;color:#f4f7ff;transition:color .18s ease,transform .18s ease}\n.innokang-social-icon:hover{color:#8fe0e4;transform:translateY(-1px)}\n.innokang-social-icon svg{display:block;width:17px;height:17px;fill:currentColor}\n.innokang-social-icon[title=\"Instagram\"] svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}\n.innokang-social-icon[title=\"Instagram\"] .instagram-dot{fill:currentColor;stroke:none}\n.cat-image-link{display:block;line-height:0;cursor:pointer}\n.cat-image-link:focus-visible{outline:3px solid #087e9b;outline-offset:3px}\n.innokang-whatsapp-float{position:fixed;right:22px;bottom:22px;z-index:2147483000;display:inline-flex;align-items:center;gap:9px;padding:13px 18px;max-width:calc(100vw - 28px);white-space:nowrap;border-radius:999px;background:#25D366;color:#fff!important;text-decoration:none!important;font:700 14px/1 Arial,Helvetica,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.22);transition:transform .18s ease,box-shadow .18s ease}\n.innokang-whatsapp-float:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(0,0,0,.25)}\n.innokang-whatsapp-float:focus-visible{outline:3px solid #12304a;outline-offset:3px}\n.innokang-whatsapp-float svg{display:block;flex:0 0 auto}\n@media(max-width:640px){.innokang-topbar-inner{justify-content:center;gap:9px;padding:8px 0}.innokang-topbar-contacts{gap:12px;flex-wrap:wrap;justify-content:center}.innokang-topbar-contacts a{font-size:11px}.innokang-topbar-contacts svg{width:13px;height:13px}.innokang-topbar-social{gap:16px}.innokang-social-icon{width:17px;height:20px}.innokang-social-icon svg{width:16px;height:16px}.innokang-whatsapp-float{right:12px;bottom:12px;padding:12px 13px;font-size:12px;gap:8px}}";
 
+function suturePost(es = false) {
+  return {
+    '@type': 'BlogPosting',
+    headline: es ? 'Tipos y materiales de suturas quirúrgicas' : 'Surgical Suture Types and Materials',
+    url: siteOrigin + (es ? '/es' : '') + '/surgical-sutures-guide',
+    description: es ? spanishStaticSeo['/surgical-sutures-guide'].description : 'Compare nine surgical suture materials by absorption and construction. Check thread size, length and needle options before requesting a distributor quote.',
+    datePublished: '2026-12-18',
+    image: siteOrigin + '/media/db-289cc149-443d-4ade-bb2e-7f7c1236b443'
+  };
+}
+
 function enemaPost(es = false) {
   return {
     '@type': 'BlogPosting',
@@ -759,6 +820,7 @@ function staticPageSchema(pathname) {
       publisher,
       inLanguage: 'en',
       blogPost: [
+        suturePost(),
         enemaPost(),
         {
           '@type': 'BlogPosting',
@@ -776,15 +838,16 @@ function staticPageSchema(pathname) {
         },
         {
           '@type': 'BlogPosting',
-          headline: 'Surgical Blades: Types, Sizes and How to Choose the Right Blade',
+          headline: 'Surgical Blade Sizes and Types',
           url: siteOrigin + '/surgical-blades-guide',
           datePublished: '2026-12-09',
-          image: siteOrigin + '/media/db-4dbd7a77-0673-4040-aa6f-254271f7650c'
+          dateModified: '2026-12-18', image: siteOrigin + '/assets/scalpel-blade-profiles.webp'
         }
       ]
     };
   }
   const articles = {
+    '/surgical-sutures-guide': suturePost(),
     '/silicone-enema-bag-guide': enemaPost(),
     '/injection-pen-guide': {
       headline: 'Injection Pens: Product Types, Key Features and Sourcing Considerations',
@@ -841,10 +904,10 @@ function spanishStaticPageSchema(pathname) {
       image: siteOrigin + '/assets/injection-pens.webp'
     },
     {
-      headline: 'Hojas de bisturí: tipos, tamaños y cómo elegir la hoja adecuada',
+      headline: 'Tamaños y tipos de hojas de bisturí',
       url: siteOrigin + '/es/surgical-blades-guide',
       datePublished: '2026-12-09',
-      image: siteOrigin + '/media/db-4dbd7a77-0673-4040-aa6f-254271f7650c'
+      dateModified: '2026-12-18', image: siteOrigin + '/assets/scalpel-blade-profiles.webp'
     }
   ];
   if (pathname === '/blog') {
@@ -857,10 +920,11 @@ function spanishStaticPageSchema(pathname) {
       description: spanishStaticSeo['/blog'].description,
       publisher,
       inLanguage: 'es',
-      blogPost: [enemaPost(true), ...posts]
+      blogPost: [suturePost(true), enemaPost(true), ...posts]
     };
   }
   const articles = {
+    '/surgical-sutures-guide': suturePost(true),
     '/silicone-enema-bag-guide': enemaPost(true),
     '/injection-pen-guide': {
       headline: posts[1].headline,
@@ -870,9 +934,9 @@ function spanishStaticPageSchema(pathname) {
     },
     '/surgical-blades-guide': {
       headline: posts[2].headline,
-      description: 'Guía práctica sobre tipos, tamaños, materiales, embalaje y criterios de compra de hojas de bisturí para distribuidores médicos y compradores profesionales.',
+      description: 'Compare los perfiles y números de hojas de bisturí, compruebe el mango y solicite una cotización de hojas de acero inoxidable o al carbono.',
       image: posts[2].image,
-      datePublished: posts[2].datePublished
+      datePublished: posts[2].datePublished, dateModified: posts[2].dateModified
     },
     '/plastibell-circumcision-guide': {
       headline: posts[0].headline,
@@ -957,6 +1021,14 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
       element(cta) {
         const guide = guideLinks[pathname];
         if (!guide) return;
+        // Each suture row already links to its product. Link to the full category here.
+        if (pathname === '/surgical-sutures-guide') {
+          const href = localizedPath(categoryPath('cat-surgical'), isSpanish);
+          cta.before('<section class="catalog-links"><h2>' + (isSpanish ? 'Catálogo quirúrgico' : 'Surgical catalogue') +
+            '</h2><a href="' + href + '">' + (isSpanish ? 'Ver todas las suturas y hojas de bisturí' : 'Browse surgical sutures and blades') +
+            '</a></section>', { html: true });
+          return;
+        }
         const isRingGuide = pathname === '/plastibell-circumcision-guide';
         const heading = isRingGuide
           ? (isSpanish ? 'Tamaños y cotización del anillo Plastibell' : 'Plastibell ring sizes and distributor quotes')
@@ -1031,6 +1103,20 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
         element(meta) { meta.setAttribute('content', escapeHtml(page.description)); }
       });
   }
+  if (page.isSurgicalCategory) {
+    writer.on('#catalogue', { element(grid) {
+      const guides = ['/surgical-blades-guide', '/surgical-sutures-guide'].map(path =>
+        '<a class="btn" style="white-space:normal;text-align:center" href="' + localizedPath(path, isSpanish) + '">' +
+        escapeHtml(guideLinks[path][isSpanish ? 'es' : 'en']) + '</a>');
+      grid.before('<nav style="display:flex;flex-wrap:wrap;gap:12px;margin:0 0 24px" aria-label="' +
+        (isSpanish ? 'Guías de compra' : 'Buying guides') + '">' + guides.join('') + '</nav>', { html: true });
+    }});
+  }
+  if (page.isBlade) {
+    writer.on('.page-hero p', { element(p) {
+      p.setInnerContent(isSpanish ? 'Compare números de hoja, tipos de acero y envases para su pedido.' : 'Compare scalpel blade numbers, steel options and packaging for your order.');
+    }});
+  }
   if (page.isRing) {
     writer.on('.page-hero p', { element(p) {
       p.setInnerContent(isSpanish ? 'Tamaños de 11 a 19 mm para pedidos de distribuidores.' : '11–19 mm catalogue range for distributors and importers.');
@@ -1038,12 +1124,22 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
       label.setInnerContent(isSpanish ? 'Dispositivo de circuncisión Plastibell' : 'Plastibell circumcision device');
     }});
   }
-  if (pathname === '/silicone-enema-bag-guide') {
+  if (['/silicone-enema-bag-guide', '/surgical-sutures-guide', '/surgical-blades-guide'].includes(pathname)) {
     writer.on(isSpanish ? 'main[lang="en"]' : 'main[lang="es"]', {
       element(main) { main.remove(); }
     });
   }
   if (isSpanish && (pathname === '/' || pathname === '/blog')) {
+    for (const [tag, heading, summary, alt] of [
+      ['sutures', 'Tipos y materiales de suturas quirúrgicas', 'Compare nueve materiales, desde PGA trenzado hasta nailon monofilamento, y prepare su solicitud de cotización.', 'Sutura de seda trenzada con aguja curva y envase individual'],
+      ['blades', 'Tamaños y tipos de hojas de bisturí', 'Compare números de hoja, perfiles, tipos de acero y envases antes de hacer un pedido al por mayor.', 'Perfiles de hojas de bisturí con filos curvos, puntiagudos y en forma de gancho']
+    ]) {
+      const selector = '[data-guide="' + tag + '"]';
+      for (const [part, value] of [['h3',heading],['p',summary],['.pill','Guía de compra'],['a.btn','Leer la guía']]) {
+        writer.on(selector + ' ' + part, { element(el) { el.setInnerContent(value); } });
+      }
+      writer.on(selector + ' img', { element(el) { el.setAttribute('alt',alt); } });
+    }
     const card = '[data-guide="enema"]';
     writer.on(card + ' h3', { element(el) { el.setInnerContent(enemaPost(true).headline); } })
       .on(card + ' p', { element(el) { el.setInnerContent('Identifique las piezas de la foto, aprenda a regular el flujo con la pinza y compruebe qué piezas puede reutilizar.'); } })
@@ -1118,7 +1214,7 @@ async function handleRequest(req, env) {
       }, 500);
     }
   }
-  if (req.method === 'HEAD' && ([...staticPages, '/product', '/product.html', '/products.html', '/about.html', '/contact.html', '/blog.html', '/injection-pen-guide.html', '/surgical-blades-guide.html', '/plastibell-circumcision-guide.html', '/silicone-enema-bag-guide.html', '/sitemap.xml', '/robots.txt'].includes(pathname) || pathname.startsWith('/product/'))) {
+  if (req.method === 'HEAD' && ([...staticPages, '/product', '/product.html', '/products.html', '/about.html', '/contact.html', '/blog.html', '/injection-pen-guide.html', '/surgical-blades-guide.html', '/surgical-sutures-guide.html', '/plastibell-circumcision-guide.html', '/silicone-enema-bag-guide.html', '/sitemap.xml', '/robots.txt'].includes(pathname) || pathname.startsWith('/product/'))) {
     const response = await handleRequest(new Request(req, { method: 'GET' }), env);
     await response.body?.cancel();
     return new Response(null, response);
@@ -1161,6 +1257,7 @@ async function handleRequest(req, env) {
     '/contact.html': '/contact',
     '/blog.html': '/blog',
     '/injection-pen-guide.html': '/injection-pen-guide',
+    '/surgical-sutures-guide.html': '/surgical-sutures-guide',
     '/surgical-blades-guide.html': '/surgical-blades-guide',
     '/silicone-enema-bag-guide.html': '/silicone-enema-bag-guide',
     '/plastibell-circumcision-guide.html': '/plastibell-circumcision-guide'
@@ -1210,14 +1307,16 @@ async function handleRequest(req, env) {
   const staticPageTitles = {
     '/silicone-enema-bag-guide': 'How to Use a Silicone Enema Bag | INNOKANG',
     '/blog': 'Medical Device Buying Guides | INNOKANG',
-    '/surgical-blades-guide': 'Surgical Blade Sizes, Numbers and Handle Fit | INNOKANG',
+    '/surgical-sutures-guide': 'Surgical Suture Types and Materials | INNOKANG',
+    '/surgical-blades-guide': 'Surgical Blade Sizes and Types | Scalpel Blade Chart',
     '/injection-pen-guide': 'Empty Injection Pen Buying Guide | INNOKANG',
     '/plastibell-circumcision-guide': 'Plastibell Circumcision Device Guide | INNOKANG'
   };
   const staticPageDescriptions = {
     '/silicone-enema-bag-guide': enemaPost().description,
-    '/blog': 'Read buying guides for surgical blades, empty injection pens and Plastibell rings. Compare specifications and prepare a sourcing enquiry.',
-    '/surgical-blades-guide': 'Compare surgical blade sizes and numbers, No. 3 and No. 4 handle fit, steel options and packaging details before requesting a quotation.',
+    '/blog': 'Compare surgical blade sizes, surgical suture materials, empty injection pens and other medical supplies. Read product guides for distributors.',
+    '/surgical-sutures-guide': suturePost().description,
+    '/surgical-blades-guide': 'Compare common scalpel blade profiles, check blade numbers and handle references, then request a quote for carbon steel or stainless steel surgical blades.',
     '/injection-pen-guide': 'Sourcing empty injection pens? Compare device formats, cartridge requirements, dose settings and documentation for DI and D2 model enquiries.',
     '/plastibell-circumcision-guide': 'Read a professional overview of the Plastibell circumcision device and follow the link to ring sizes, packaging enquiries and distributor quotations.'
   };
@@ -1257,7 +1356,7 @@ async function handleRequest(req, env) {
     page.canonical = canonicalUrl.toString();
     if (page.schema) page.schema = localizeSchema(page.schema);
     page.replaceStructuredData = page.replaceStructuredData ||
-      ['/blog', '/injection-pen-guide', '/surgical-blades-guide', '/silicone-enema-bag-guide', '/plastibell-circumcision-guide'].includes(pathname);
+      ['/blog', '/injection-pen-guide', '/surgical-blades-guide', '/surgical-sutures-guide', '/silicone-enema-bag-guide', '/plastibell-circumcision-guide'].includes(pathname);
   }
 
   if (guideLinks[pathname]) {
