@@ -4,16 +4,16 @@ export const productCopy = {
     "name": "Plastibell Circumcision Ring",
     "specifications": "11mm-19mm",
     "en": {
-      "title": "Plastibell Circumcision Ring, 11–19 mm",
-      "description": "Source Plastibell circumcision rings in the 11–19 mm range. Request the size chart, pack quantities and a distributor quote by diameter.",
-      "spec": "Disposable plastic ring · 11–19 mm",
-      "intro": "The Plastibell set uses a ring and a ligature. For mixed-size cartons, ask for a packing list that separates ring diameter, reference code and quantity. Check the included components against the current instructions for each reference."
+      "title": "Pediatric Circumcision Ring, 11–19 mm",
+      "description": "Compare pediatric circumcision ring sizes from 11 to 19 mm, including models 18A and 18B. Request pack quantities and a distributor quote by model.",
+      "spec": "Single-use ring with handle and ligature",
+      "intro": "The pediatric circumcision device consists of a ring with an attached handle and a separate suture string (ligature). The photos show the ring on its own and both components together."
     },
     "es": {
-      "title": "Anillo de circuncisión Plastibell, 11–19 mm",
-      "description": "Consulte los tamaños del anillo de circuncisión Plastibell de 11 a 19 mm. Solicite una cotización por diámetro y detalles de embalaje para su mercado.",
-      "spec": "Anillo de plástico desechable · 11–19 mm",
-      "intro": "El sistema Plastibell utiliza un anillo y una ligadura. Para cajas surtidas, pida una lista con el diámetro, la referencia y la cantidad de cada tamaño. Compruebe los componentes incluidos en las instrucciones vigentes."
+      "title": "Anillo de circuncisión pediátrico de 11 a 19 mm",
+      "description": "Consulte los tamaños del anillo de circuncisión pediátrico de 11 a 19 mm, incluidos 18A y 18B. Solicite unidades por caja y precios por modelo.",
+      "spec": "Anillo desechable con mango y ligadura",
+      "intro": "El dispositivo pediátrico incluye un anillo con mango y un hilo de sutura separado (ligadura). Las fotos muestran el anillo solo y junto con la ligadura."
     },
     "related": [],
     "revision": "2026-12-17T00:00:00.000Z"

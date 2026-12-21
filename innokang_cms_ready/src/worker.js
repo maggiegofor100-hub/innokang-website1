@@ -211,7 +211,7 @@ const categoryDescriptions = {
   'cat-surgical': 'Compare surgical blades, disposable scalpels and absorbable or non-absorbable sutures. Request blade sizes, suture materials and packaging details.',
   'cat-gastro': 'Compare endoscopic biopsy forceps, hemoclips, snares, stone baskets and PEG tubes by working length, tip design or French size.',
   'cat-cleaning': 'Source urine leg bags, ostomy pouches, silicone enema kits, Foley catheters and hemodialysis kits. Compare sizes and included accessories.',
-  'cat-circumcision': 'Review Plastibell ring diameters, hydrogel dressings, lubricant sachets, pipette tips, specimen cups and ultrasound gel packaging.',
+  'cat-circumcision': 'Review pediatric circumcision ring sizes, hydrogel dressings, lubricant sachets, pipette tips, specimen cups and ultrasound gel packaging.',
   'cba7cc56-7eb0-4dd9-8de3-f9184e7ad459': 'Explore medical accessories and healthcare consumables for professional buyers. Review catalogue options and request specifications for international supply.',
   'ebb3bf77-e2a5-40e1-9efc-10ecda88d353': 'Browse two-way and three-way stopcocks, Luer lock connectors and other medical accessories. Request specifications and export quotations.'
 };
@@ -268,7 +268,7 @@ const spanishCategoryDescriptions = {
   'cat-injection': 'Compare plumas DI y D2, jeringas de insulina, agujas de biopsia, bombas elastoméricas y equipos de infusión veterinaria por modelo.',
   'cat-surgical': 'Consulte hojas de bisturí y suturas quirúrgicas para distribuidores médicos. Revise números de hoja, compatibilidad de mangos, materiales y embalaje.',
   'cat-gastro': 'Compare pinzas de biopsia, hemoclips, asas de polipectomía, cestas de extracción y sondas PEG por longitud, forma y calibre.',
-  'cat-circumcision': 'Consulte anillos Plastibell, apósitos de hidrogel, sobres de lubricante, puntas de pipeta, recipientes de orina y gel de ultrasonido.',
+  'cat-circumcision': 'Consulte anillos de circuncisión pediátricos, apósitos de hidrogel, sobres de lubricante, puntas de pipeta, recipientes de orina y gel de ultrasonido.',
   'cat-cleaning': 'Compare bolsas de orina, bolsas de colostomía, kits de enema, sondas Foley, catéteres de hemodiálisis y resucitadores manuales.',
   'cba7cc56-7eb0-4dd9-8de3-f9184e7ad459': 'Explore accesorios médicos y consumibles sanitarios para compradores profesionales y distribuidores internacionales.',
   'ebb3bf77-e2a5-40e1-9efc-10ecda88d353': 'Compare llaves de dos y tres vías, conectores Luer Lock, tapones y extensiones sin aguja. Solicite planos y datos de embalaje.'
@@ -347,8 +347,7 @@ function localizeSchema(schema) {
 
 const ringImages = [
   '/assets/circumcision-ring-detail.webp',
-  '/assets/circumcision-ring-ligature.webp',
-  '/assets/circumcision-ring-packaging.webp'
+  '/assets/circumcision-ring-ligature.webp'
 ];
 const ringRevision = '2026-12-21';
 // A later cover change in the CMS takes precedence over this gallery cover.
@@ -461,8 +460,8 @@ function categoryFaqs(id, es) {
        '¿Cómo puedo comparar conectores y llaves de paso?', 'Indique el número de vías, los tipos de conexión y los requisitos de los tubos de extensión. Solicite un plano o una ficha para revisar cada referencia.']
     ],
     'cat-circumcision': [
-      ['How do I request a quotation for Plastibell rings?', 'List the ring sizes and quantity per size, packaging requirements and destination market. Ask for the current size chart and product documentation.',
-       '¿Cómo solicito una cotización de anillos Plastibell?', 'Detalle los tamaños, las cantidades por tamaño, el embalaje y el mercado de destino. Solicite la tabla de tamaños y la documentación vigente.']
+      ['How do I request a quotation for pediatric circumcision rings?', 'List the ring sizes and quantity per size, packaging requirements and destination market. Ask for the current size chart and product documentation.',
+       '¿Cómo solicito una cotización de anillos de circuncisión pediátricos?', 'Detalle los tamaños, las cantidades por tamaño, el embalaje y el mercado de destino. Solicite la tabla de tamaños y la documentación vigente.']
     ]
   };
   return (questions[id] || []).map(([q,a,p,r]) => es ? {question:p,answer:r} : {question:q,answer:a});
@@ -553,8 +552,8 @@ function matchingCopy(product) {
 }
 
 function ringGallery(es) {
-  const labels = es ? ['Detalle del anillo transparente', 'Anillo y ligadura', 'Ejemplo de empaque Circum-Free'] :
-    ['Clear ring detail', 'Ring and ligature', 'Circum-Free packaging example'];
+  const labels = es ? ['Anillo de circuncisión pediátrico con mango', 'Anillo y ligadura'] :
+    ['Clear pediatric circumcision ring with handle', 'Circumcision ring with separate ligature'];
   const zoom = es ? 'Ampliar imagen' : 'Enlarge image';
   return `<section class="ring-gallery">
     <a class="ring-main" href="${ringImages[0]}" target="_blank" rel="noopener" title="${zoom}">
@@ -566,7 +565,10 @@ function ringGallery(es) {
     <dialog aria-label="${zoom}"><button type="button" aria-label="${es?'Cerrar':'Close'}">×</button><img src="${ringImages[0]}" alt="${labels[0]}"></dialog>
   </section>`;
 }
-const ringStyles = `#detail>div:first-child:has(.ring-gallery){min-height:0}
+const ringStyles = `.product-overview table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.55;color:#12344a}
+.product-overview th,.product-overview td{text-align:left;border:1px solid #c1dee5;padding:9px;vertical-align:top}
+.product-overview th{background:#eaf6f8;width:42%}
+#detail>div:first-child:has(.ring-gallery){min-height:0}
 .ring-gallery{width:100%;min-width:0;text-align:center}.ring-main{cursor:zoom-in;display:block}
 .ring-gallery .ring-main img{width:100%;height:auto;aspect-ratio:1;object-fit:contain;background:white}
 .ring-views{display:flex;gap:12px;justify-content:center;margin-top:14px}
@@ -689,7 +691,10 @@ async function productPage(env, source, catalog, isSpanish = false) {
   ];
   const isBlade = Boolean(searchCopy && id === 'surgical-blades-medico');
   const isSuture = guide === '/surgical-sutures-guide';
-  const quoteTip = isBlade
+  const isRing = Boolean(searchCopy && id === '2ddfa0a2-72e1-4b2d-bc4d-ee026aa8ce13');
+  const quoteTip = isRing
+    ? (isSpanish ? 'Indique el modelo pediátrico, las unidades por modelo, el embalaje y el país de destino.' : 'List each pediatric ring model, quantity per model, packaging preference and destination country.')
+    : isBlade
     ? (isSpanish ? 'Indique número de hoja, referencia del mango, acero, cantidad por tamaño y país de destino.' : 'Send the blade number, handle reference, steel type, quantity per size and destination country.')
     : isSuture
       ? (isSpanish ? 'Indique material, calibre USP, longitud del hilo, tipo de aguja, cantidad y país de destino.' : 'Please specify the material, USP size, thread length, needle configuration, quantity and destination market.')
@@ -738,23 +743,25 @@ async function productPage(env, source, catalog, isSpanish = false) {
       {question:'What should I include in a bulk order request?',answer:quoteTip + ' Use one line per reference and specify units per box.'}
     ];
   }
-  const isRing = Boolean(searchCopy && id === '2ddfa0a2-72e1-4b2d-bc4d-ee026aa8ce13');
   if (isRing) {
     faqs = isSpanish ? [
-      { question: '¿Qué tamaños de anillo Plastibell figuran en el catálogo?', answer: 'El intervalo indicado es de 11 a 19 mm. Solicite la tabla vigente para identificar el código de pedido de cada diámetro disponible.' },
-      { question: '¿Qué información debo incluir en una consulta de anillos Plastibell?', answer: 'Indique los tamaños requeridos, la cantidad por tamaño, el embalaje, el etiquetado, el mercado de destino y los documentos necesarios para la importación.' },
-      { question: '¿Qué documentos debo solicitar antes de comprar?', answer: 'Solicite la ficha técnica, las instrucciones de uso, la información de etiquetado y los documentos aplicables al modelo y al mercado de destino.' }
+      {question:'¿Cómo se distinguen las referencias 18, 18A y 18B?',answer:'La ficha enumera tres referencias distintas sin detallar las diferencias de diseño. Indique el código completo y solicite el plano con las medidas antes de confirmar el pedido.'},
+      {question:'¿Cómo solicito varios tamaños en un pedido?',answer:'Indique las unidades por referencia en líneas separadas. Solicite confirmación del pedido mínimo por modelo y de la posibilidad de combinar tamaños en una caja.'},
+      {question:'¿Qué incluye el embalaje pediátrico?',answer:'La ficha identifica el anillo con mango y la ligadura. Confirme las unidades por caja, el etiquetado y la documentación para su país antes de comprar.'}
     ] : [
-      { question: 'Which Plastibell ring sizes are listed?', answer: 'The catalogue range is 11–19 mm. Ask for the current chart to match each available diameter to its order code before placing a bulk order.' },
-      { question: 'What should I include in a Plastibell ring enquiry?', answer: 'List the required sizes, quantity per size, packaging, labeling, destination market and any documents needed for import review.' },
-      { question: 'Which documents should I request before buying?', answer: 'Request the current product specification, instructions for use, labeling information and documents applicable to the exact model and destination market.' }
+      {question:'How do models 18, 18A and 18B differ?',answer:'The size chart lists three separate references but does not specify the design differences. Use the full code and request a dimensioned drawing before confirming an order.'},
+      {question:'Can I request several ring sizes in one quote?',answer:'Yes. List each model and quantity on a separate line. Ask about minimum quantities per model and whether sizes can be combined in one carton.'},
+      {question:'What comes with the pediatric ring?',answer:'The listed components are the ring with handle and a separate ligature. Confirm units per box, labeling and documentation for your destination market before ordering.'}
     ];
   }
-  const plastibellOverview = isRing
-    ? (isSpanish
-      ? '<section class="product-overview"><h3>Cotización para distribuidores</h3><p>Indique la cantidad de anillos por diámetro y el país de destino. Si aún no ha elegido las referencias, solicite la tabla de tamaños y las unidades por caja.</p><a class="btn" href="#request-now">Solicitar tabla y cotización</a></section>'
-      : '<section class="product-overview"><h3>Distributor quotation</h3><p>List the number of rings you need for each diameter and the destination country. If you are comparing references, ask for the current size chart and units per box.</p><a class="btn" href="#request-now">Request a size chart and quote</a></section>')
-    : '';
+  const ringOverview = isRing ? `<section class="product-overview">
+    <h3 id="ring-sizes">${isSpanish?'Tabla de tamaños pediátricos':'Pediatric circumcision ring size chart'}</h3>
+    <table aria-labelledby="ring-sizes">
+      <tr><th scope="row">${isSpanish?'Tamaños (mm)':'Sizes (mm)'}</th><td>11, 12, 13, 14, 15, 16, 17, 18, 19</td></tr>
+      <tr><th scope="row">${isSpanish?'Otros modelos':'Additional models'}</th><td>18A, 18B</td></tr>
+    </table>
+    <p>${isSpanish?'Para cotizar, indique 18, 18A o 18B tal como figura en su pedido. Conserve la letra de cada modelo.':'For a quote, specify 18, 18A or 18B exactly as ordered. Keep the letter suffix on each model.'}</p>
+    <a class="btn" href="#request-now">${isSpanish?'Cotizar por modelo':'Request a quote by ring size'}</a></section>` : '';
   const buyingNote = searchCopy?.question;
   if (buyingNote) faqs = [];
   const checklist = isSpanish
@@ -777,9 +784,9 @@ async function productPage(env, source, catalog, isSpanish = false) {
     escapeHtml(product.category || (isSpanish ? 'Productos médicos' : 'Medical Products')) + '</a>' +
     (buyingNote ? '<h2 class="buying-question">' + escapeHtml(buyingNote) + '</h2>' :
       (isBlade ? '<h2>' : '<h2 data-product-field="name">') + escapeHtml(isBlade ? (isSpanish ? 'Compare las hojas n.º 11 y 15' : 'Compare No. 11 and No. 15 blades') :
-        isRing ? (isSpanish ? 'Diámetros y componentes' : 'Ring diameters and components') : name) + '</h2>') +
+        isRing ? (isSpanish ? 'Componentes del anillo' : 'Ring and ligature') : name) + '</h2>') +
     (isBlade ? bladeDetails : (product.specifications ? '<p><b>' + (isSpanish ? 'Especificaciones:' : 'Specifications:') + '</b><br><span data-product-field="specifications">' + escapeHtml(product.specifications) + '</span></p>' : '') +
-    '<p data-product-field="description">' + escapeHtml(product.description || (isSpanish ? 'Contáctenos para obtener más información sobre el producto.' : 'Please contact us for more product information.')) + '</p>' + plastibellOverview) +
+    '<p data-product-field="description">' + escapeHtml(product.description || (isSpanish ? 'Contáctenos para obtener más información sobre el producto.' : 'Please contact us for more product information.')) + '</p>' + ringOverview) +
     (isSuture || buyingNote ? '<a class="btn quote-link" href="#request-now">' +
       (isSuture ? (isSpanish ? 'Cotizar esta sutura' : 'Request a Suture Quote') :
         (isSpanish ? 'Solicitar ficha técnica y cotización' : 'Request Specifications and a Quote')) + '</a>' : '') +
@@ -821,7 +828,7 @@ async function productPage(env, source, catalog, isSpanish = false) {
             mainEntity: {
               '@type': 'MedicalDevice', '@id': canonical + '#device',
               name, description: meta, image: showRingGallery ? ringImages.map(path => siteOrigin + path) : image, url: canonical,
-              alternateName: isSpanish ? 'Anillo Plastibell' : 'Plastibell circumcision device'
+              alternateName: isSpanish ? 'Dispositivo de circuncisión pediátrico' : 'Pediatric circumcision device'
             }
           } : { about: { '@type': 'Thing', name, description: meta, image } })
         },
@@ -1162,7 +1169,7 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
         }
         const isRingGuide = pathname === '/plastibell-circumcision-guide';
         const heading = isRingGuide
-          ? (isSpanish ? 'Tamaños y cotización del anillo Plastibell' : 'Plastibell ring sizes and distributor quotes')
+          ? (isSpanish ? 'Tamaños y cotización de anillos pediátricos' : 'Pediatric ring sizes and distributor quotes')
           : (isSpanish ? 'Productos de esta guía' : 'Products in this guide');
         const links = productLinks(guide.ids, catalog, isSpanish, heading);
         if (links) cta.before(links, { html: true });
@@ -1281,7 +1288,7 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
     writer.on('.page-hero p', { element(p) {
       p.setInnerContent(isSpanish ? 'Tamaños de 11 a 19 mm para pedidos de distribuidores.' : '11–19 mm catalogue range for distributors and importers.');
     }}).on('.page-hero .eyebrow', { element(label) {
-      label.setInnerContent(isSpanish ? 'Dispositivo de circuncisión Plastibell' : 'Plastibell circumcision device');
+      label.setInnerContent(isSpanish ? 'Dispositivo pediátrico' : 'Pediatric circumcision device');
     }});
   }
   if (['/silicone-enema-bag-guide', '/surgical-sutures-guide', '/surgical-blades-guide'].includes(pathname)) {
