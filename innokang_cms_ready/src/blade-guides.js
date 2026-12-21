@@ -1,17 +1,19 @@
 // Localized buying guides use the same page shell and canonical URL rules as the size chart.
-const profiles = '/assets/scalpel-blade-profiles.webp';
-const pack = '/assets/surgical-blades-pack.webp';
+const profiles = '/assets/scalpel-blades-handle-chart.webp';
+const pack = '/assets/surgical-blades-box.webp';
+const sample = '/assets/surgical-blade-supplier-sample.webp';
 const photo = '/media/db-4dbd7a77-0673-4040-aa6f-254271f7650c';
 const blade = '/product/surgical-blades-esmedico';
 const chart = '/surgical-blades-guide';
 export const revision = '2026-12-21';
 const guides = [
   {
-    path: '/scalpel-blades-10-vs-11-vs-15', image: profiles,
+    path: '/scalpel-blades-10-vs-11-vs-15', image: profiles, size: 760,
     en: {
       headline: 'No. 10 vs. 11 vs. 15 Scalpel Blades',
       description: 'Compare the broad curve of No. 10, the point of No. 11 and the short curve of No. 15. Check handle fit and suffixes before ordering.',
-      alt: 'Examples of pointed and curved scalpel blade profiles',
+      alt: 'Numbered scalpel blade profiles with No. 3 and No. 4 handles',
+      caption: 'Illustrative profiles. Confirm the exact blade and handle combination with the manufacturer.',
       body: `<p class="article-lead">A request for a “small curved blade for a No. 3 handle” still leaves room for a costly mix-up. Both No. 10 and No. 15 have curved edges. Ask for the blade number on the packet or the reference on the purchasing list before placing a repeat order.</p>
 <h2>Three profiles at a glance</h2>
 <table class="compare"><thead><tr><th scope="col">Blade</th><th scope="col">Edge profile</th><th scope="col">What to check</th></tr></thead><tbody>
@@ -28,7 +30,8 @@ const guides = [
     es: {
       headline: 'Hojas de bisturí n.º 10, 11 y 15',
       description: 'Compare la curva amplia de la n.º 10, la punta de la n.º 11 y el filo corto de la n.º 15. Revise el mango y los sufijos antes de comprar.',
-      alt: 'Ejemplos de hojas de bisturí curvas y en punta',
+      alt: 'Perfiles numerados de hojas de bisturí junto a los mangos n.º 3 y 4',
+      caption: 'Perfiles ilustrativos. Confirme con el fabricante la combinación exacta de hoja y mango.',
       body: `<p class="article-lead">Un pedido de «hojas pequeñas de filo curvo para mango n.º 3» puede dar lugar a confusiones. Tanto la n.º 10 como la n.º 15 tienen un filo curvo. Antes de repetir un pedido, pida el número del sobre o la referencia de la lista de compra.</p>
 <h2>Comparación de los tres perfiles</h2>
 <table class="compare"><thead><tr><th scope="col">Hoja</th><th scope="col">Perfil</th><th scope="col">Qué revisar</th></tr></thead><tbody>
@@ -44,17 +47,17 @@ const guides = [
     }
   },
   {
-    path: '/surgical-blade-packaging-sterilization', image: pack,
+    path: '/surgical-blade-packaging-sterilization', image: pack, size: 742,
     en: {
       headline: 'Surgical Blade Packaging and Sterilization',
       description: 'Check the foil pack, box label, lot records and sterilization details for a surgical blade order. Convert carton quantities to individual blades.',
-      alt: 'Scalpel blades, a foil packet and an example retail box',
+      alt: 'Blue and white surgical blade box marked 100 pcs',
+      caption: 'Example box. Confirm the pack count for each order code.',
       body: `<p class="article-lead">“Ten cartons” tells a freight forwarder how many pieces to collect. To tell a buyer how many blades will arrive, you need two more figures. Ask for boxes per carton and blades per box for each order code.</p>
 <h2>Read the packaging from the inside out</h2>
 <ol><li><strong>Individual packet.</strong> Request a readable photo of both sides. Match the blade number and suffix to the order. Ask where the lot code and expiry date appear.</li>
 <li><strong>Inner box.</strong> Verify the order code, material and piece count. Ask whether a single box contains one reference or an assortment.</li>
 <li><strong>Shipping carton.</strong> Get the box count, gross weight and dimensions for the freight quote. Request a packing list that identifies any mixed cartons.</li></ol>
-<figure class="pack"><img loading="lazy" src="/assets/surgical-blades-pack.webp" width="632" height="632" alt="Example box and foil packet beside two blades"><figcaption>Sample packaging. Confirm the count on the label for the reference you are ordering.</figcaption></figure>
 <aside class="article-note"><h2>Example calculation</h2><p>For an illustrative pack of 50 blades per box and 20 boxes per carton, 3 cartons contain 3 × 20 × 50 = 3,000 blades. Replace both pack counts with the supplier’s confirmed figures before accepting the quote.</p></aside>
 <h2>How to verify the sterilization statement</h2>
 <p>INNOKANG’s catalogue specifies individual aluminum foil packs and gamma sterilization. A foil pack by itself cannot establish the sterilization method. Ask for the current label and product specification for the exact order code. If your quality team requires a batch record, agree on the document and when it will be available before ordering.</p>
@@ -63,13 +66,13 @@ const guides = [
     es: {
       headline: 'Envasado y esterilización de hojas de bisturí',
       description: 'Revise el sobre, la etiqueta, el lote y la esterilización de las hojas de bisturí. Calcule las unidades por caja y por bulto.',
-      alt: 'Hojas de bisturí con sobre de aluminio y caja de ejemplo',
+      alt: 'Caja azul y blanca de hojas de bisturí con la indicación de 100 unidades',
+      caption: 'Ejemplo de caja. Confirme las unidades por envase para cada referencia.',
       body: `<p class="article-lead">«Diez bultos» indica al transportista cuántos paquetes debe retirar. Para saber cuántas hojas recibirá el comprador, faltan dos datos. Pida el número de cajas por bulto y de hojas por caja para cada referencia.</p>
 <h2>Del sobre al embalaje exterior</h2>
 <ol><li><strong>Sobre individual.</strong> Solicite fotos legibles de ambas caras. Compare el número de hoja y el sufijo con el pedido. Pregunte dónde aparecen el lote y la fecha de vencimiento.</li>
 <li><strong>Caja interior.</strong> Verifique la referencia, el material y las unidades. Confirme si todas las hojas son del mismo modelo o si la caja contiene un surtido.</li>
 <li><strong>Embalaje de transporte.</strong> Pida el número de cajas, el peso bruto y las medidas para cotizar el flete. Solicite una lista de empaque que identifique los bultos mixtos.</li></ol>
-<figure class="pack"><img loading="lazy" src="/assets/surgical-blades-pack.webp" width="632" height="632" alt="Ejemplo de caja y sobre de aluminio junto a dos hojas"><figcaption>Ejemplo de envase. Confirme la cantidad en la etiqueta de la referencia solicitada.</figcaption></figure>
 <aside class="article-note"><h2>Ejemplo de cálculo</h2><p>Si cada caja contiene 50 hojas y cada bulto lleva 20 cajas, 3 bultos suman 3 × 20 × 50 = 3.000 hojas. Sustituya estas cifras ilustrativas por las cantidades confirmadas antes de aceptar la oferta.</p></aside>
 <h2>Cómo verificar el método de esterilización</h2>
 <p>El catálogo de INNOKANG indica sobres individuales de aluminio y esterilización por radiación gamma. El sobre por sí solo no acredita el método. Pida la etiqueta vigente y la ficha técnica del código exacto. Si el equipo de calidad exige un registro del lote, acuerde el documento y la fecha de entrega antes de comprar.</p>
@@ -112,11 +115,12 @@ const guides = [
     }
   },
   {
-    path: '/how-to-choose-a-surgical-blade-supplier', image: pack,
+    path: '/how-to-choose-a-surgical-blade-supplier', image: sample, size: 666,
     en: {
       headline: 'How to Choose a Surgical Blade Supplier',
       description: 'Use a sample order, a quote comparison and a document checklist to evaluate surgical blade suppliers for wholesale and repeat orders.',
-      alt: 'Example of surgical blade packaging for a supplier review',
+      alt: 'Single surgical blade beside a green and white foil packet',
+      caption: 'Compare the sample and its packet with the specification in the supplier’s quote.',
       body: `<p class="article-lead">Two suppliers quote the same price per blade. One accepts a mixed order of No. 11 and No. 15, while the other applies a minimum to each reference. The difference can determine how much inventory a distributor has to carry.</p>
 <h2>1. Test the minimum order with your actual mix</h2>
 <p>Imagine you need 800 No. 11 blades and 200 No. 15 blades. A combined minimum of 1,000 pieces would cover the order if the supplier accepts that split. A minimum of 1,000 per reference would require 2,000 pieces. These figures illustrate the calculation. Ask each supplier for its terms, including any full-box rounding.</p>
@@ -134,7 +138,8 @@ const guides = [
     es: {
       headline: 'Cómo elegir un proveedor de hojas de bisturí',
       description: 'Evalúe proveedores de hojas de bisturí con un pedido de ejemplo. Compare mínimos, muestras, documentación y plazos de entrega.',
-      alt: 'Ejemplo de embalaje para evaluar a un proveedor de hojas de bisturí',
+      alt: 'Hoja de bisturí junto a un sobre individual verde y blanco',
+      caption: 'Compare la muestra y el sobre con la ficha técnica de la oferta del proveedor.',
       body: `<p class="article-lead">Dos proveedores ofrecen el mismo precio por hoja. Uno acepta combinar las n.º 11 y 15, mientras que el otro aplica un mínimo a cada referencia. Esa diferencia puede cambiar el inventario que debe financiar el distribuidor.</p>
 <h2>1. Calcule el mínimo con las cantidades que necesita</h2>
 <p>Suponga que necesita 800 hojas n.º 11 y 200 n.º 15. Un mínimo conjunto de 1.000 unidades cubriría el pedido si se acepta esa combinación. Un mínimo de 1.000 por referencia obligaría a comprar 2.000 unidades. Las cifras son ilustrativas. Consulte las condiciones de cada proveedor y si exige cajas completas.</p>
@@ -177,14 +182,16 @@ export function bladeReading(es, omit = '') {
 }
 export function bladeArticle(path, es) {
   const g = guides.find(item => item.path === path);
-  const {headline, description, body} = es ? g.es : g.en;
+  const {headline, description, body, alt, caption} = es ? g.es : g.en;
+  const figure = caption ? `<figure><a href="${g.image}"><img src="${g.image}" width="${g.size}" height="${g.size}" alt="${alt}" style="max-width:${g.image === profiles ? 620 : 420}px"></a><figcaption>${caption}</figcaption></figure>` : '';
+  const content = figure ? body.replace('</p>', '</p>' + figure) : body;
   const prefix = es ? '/es' : '';
   return `<section class="page-hero"><div class="wrap">
 <div class="breadcrumbs"><a href="${prefix}/">${es?'Inicio':'Home'}</a> / <a href="${prefix}/blog">Blog</a> / ${es?'Hojas de bisturí':'Scalpel blades'}</div>
 <div class="eyebrow">${es?'Guía para distribuidores':'Distributor buying guide'}</div>
 <h1>${headline}</h1><p>${description}</p></div></section>
 <article class="article-wrap"><div class="article-meta">INNOKANG &nbsp;·&nbsp; <time datetime="${revision}">${es?'21 de diciembre de 2026':'December 21, 2026'}</time></div>
-${es ? body.replaceAll('href="/product/', 'href="/es/product/') : body}
+${es ? content.replaceAll('href="/product/', 'href="/es/product/') : content}
 <section class="catalog-links"><h2>${es?'Referencias y especificaciones':'Blade numbers and specifications'}</h2>
 <ul><li><a href="${prefix + chart}">${es?'Tabla de tamaños y perfiles':'Surgical blade size chart'}</a></li>
 <li><a href="${prefix + blade}#blade-11">${es?'Hoja de bisturí n.º 11':'No. 11 scalpel blade'}</a> · <a href="${prefix + blade}#blade-15">${es?'Hoja de bisturí n.º 15':'No. 15 scalpel blade'}</a></li></ul></section>
