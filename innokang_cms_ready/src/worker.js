@@ -205,7 +205,120 @@ async function api(req,env,url){
 
 const siteOrigin = 'https://www.innokang.com';
 const articlePaths = [chartPath, penPath, ...guidePaths];
-const staticPages = [...articlePaths, '/', '/products', '/about', '/contact', '/blog', '/injection-pen-guide', '/surgical-blades-guide', '/surgical-sutures-guide', '/silicone-enema-bag-guide', '/plastibell-circumcision-guide'];
+const supplyPath = '/empty-injection-pen-supplier';
+const supplyLink = es => '<a href="' + localizedPath(supplyPath, es) + '">' +
+  (es ? 'Comparar DI y D2 y solicitar una cotización' : 'Compare DI and D2 empty pens and request a quote') + '</a>';
+
+function preparePenRequest() {
+  const box = document.querySelector('#pen-request');
+  if (!box) return;
+  const fields = Array.from(box.querySelectorAll('select,input'));
+  const wa = box.querySelector('[data-wa]');
+  const mail = box.querySelector('[data-mail]');
+  const start = wa.href.split('?')[0];
+  const email = mail.href.split('&body=')[0];
+  const intro = box.dataset.intro;
+  function update() {
+    const lines = fields.filter(f => f.value.trim()).map(f => f.dataset.label + ': ' + f.value.trim());
+    const message = encodeURIComponent([intro, ...lines, box.dataset.page].join('\n'));
+    wa.href = start + '?text=' + message;
+    const floating = document.querySelector('.innokang-whatsapp-float');
+    if (floating) floating.href = wa.href;
+    mail.href = email + '&body=' + message;
+  }
+  box.addEventListener('input', update);
+  box.addEventListener('change', update);
+  window.addEventListener('pageshow', update);
+  update();
+}
+const supplyCss = `
+.pen-page{color:#14344b;background:white;line-height:1.55;padding-bottom:64px}
+.pen-page *{box-sizing:border-box}
+.pen-page .pw{width:min(1100px,91%);margin:auto}
+.pen-page .pair{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center}
+.pen-top{background:linear-gradient(115deg,#ecf8fb,#f6fafa);padding:32px 0 46px}
+.pen-page nav{display:block;font-size:14px;margin-bottom:28px}
+.pen-page a{color:#00687a;text-decoration:underline;text-underline-offset:4px}
+.pen-page h1,.pen-page h2,.pen-page h3{color:#12304a;letter-spacing:-.025em;line-height:1.15;margin:12px 0}
+.pen-page h1{font-size:clamp(34px,4vw,54px)}
+.pen-page h2{font-size:clamp(26px,3vw,35px)}
+.pen-page h3{font-size:22px}
+.pen-page p{margin:10px 0 18px;font-size:16px}
+.pen-page img{display:block;width:100%;border-radius:16px;object-fit:contain;background:white}
+.pen-top img{max-height:360px}
+.pen-tag{font-size:13px;letter-spacing:.09em;text-transform:uppercase;font-weight:700;color:#00687a}
+.pen-page .action{display:inline-flex;align-items:center;padding:12px 20px;font-size:16px;line-height:1.4;background:#006e80;color:white;border-radius:8px;font-weight:700;text-decoration:none;text-align:center}
+.pen-page .action:hover{background:#12304a}
+.pen-page .choices{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:20px}
+.pen-page .models{align-items:stretch;margin:22px 0 36px}
+.pen-page article{padding:20px;border:1px solid #cddfe6;border-radius:16px;display:flex;flex-direction:column}
+.pen-page article img{height:218px;margin-bottom:10px}
+.pen-page article .choices{margin-top:auto}
+.pen-page #pen-request,.pen-page #models{scroll-margin-top:120px}
+.pen-page #pen-request{background:#11324b;color:white;border-radius:18px;padding:clamp(20px,4vw,44px);gap:36px;align-items:start}
+#pen-request h2,#pen-request p,#pen-request a{color:white}
+#pen-request label{display:block;font-size:15px;font-weight:600;margin-bottom:12px}
+#pen-request input,#pen-request select{display:block;font:inherit;font-size:16px;font-weight:400;width:100%;padding:11px;border:1px solid #b8d0d9;border-radius:7px;background:white;color:#14344b;margin-top:5px}
+#pen-request .action{background:#a5ede0;color:#12304a}
+#pen-request .action:hover{background:white}
+#pen-request small{display:block;margin-top:15px;overflow-wrap:anywhere}
+@media(max-width:760px){.pen-page .pair{grid-template-columns:minmax(0,1fr)}.pen-top img{max-height:230px}.pen-page article img{height:178px}.innokang-whatsapp-float span{display:none}.innokang-whatsapp-float{padding:10px}}
+`;
+function penSupplyPage(catalog, es) {
+  const t = (en, spanish) => es ? spanish : en;
+  const path = p => localizedPath(p, es);
+  const canonical = siteOrigin + path(supplyPath);
+  const hero = '/assets/injection-pen-lineup.webp';
+  const alt = t('Empty injection pens with color-coded ends', 'Plumas inyectoras vacías con extremos de distintos colores');
+  const title = t('Empty Injection Pen Supplier | DI & D2 | INNOKANG','Proveedor de plumas inyectoras vacías DI y D2 | INNOKANG');
+  const description = t('Compare DI and D2 empty disposable injection pens for pharmaceutical companies and distributors. Request specifications, samples, minimum quantities and bulk pricing.', 'Compare las plumas inyectoras vacías DI y D2 para laboratorios y distribuidores. Consulte fichas técnicas, muestras, pedidos mínimos y precios por volumen.');
+  const models = [
+    ['DI', 'injection-pen-di-disposable-01',
+      t('The DI has a dose window, a rotary selector and color-coded ends.', 'La DI tiene visor de dosis, selector giratorio y extremos de distintos colores.'),
+      t('Specify the display markings and adjustment increments you need. Ask for the drawing that shows how the cartridge connects to the pen.', 'Indique las marcas del visor y los incrementos que necesita. Solicite el plano de la conexión entre el cartucho y la pluma.')],
+    ['D2', 'bf07a8c6-0ce7-426b-8e43-e9590a96079d',
+      t('The D2 catalogue lists two markings, 60 IU and 80 IU.', 'El catálogo D2 indica dos referencias, 60 UI y 80 UI.'),
+      t('Identify the reference you want to review. Request the corresponding scale drawing and confirm the adjustment range and increments in writing.', 'Indique la referencia que desea evaluar. Solicite el plano de la escala y confirme por escrito el intervalo y los incrementos de ajuste.')]
+  ].map(([code,id,summary,detail])=>({code,summary,detail,p:catalog.find(p=>p.id===id)})).filter(m=>m.p);
+  const cards = models.map(({code,summary,detail,p})=>{
+    const href = escapeHtml(path(productPath(p)));
+    const photo = imageUrl(p);
+    const name = code + t(' disposable injection pen',' · Pluma inyectora desechable');
+    return `<article>${photo?'<img loading="lazy" src="'+escapeHtml(photo)+'" alt="'+name+'">':''}<h3>${name}</h3><p>${summary}</p><p>${detail}</p>
+      <div class="choices"><a href="${href}">${t('View','Ver')} ${code}</a><a href="${href}#request-now">${t('Request a quote for','Cotizar')} ${code} →</a></div></article>`;
+  }).join('');
+  const intro = t('Hello INNOKANG, please quote empty injection pens and confirm sample availability, MOQ, packaging and lead time.', 'Hola, INNOKANG. Solicito una cotización de plumas vacías. Confirmen la disponibilidad de muestras, el pedido mínimo, el embalaje y el plazo de entrega.');
+  const msg = encodeURIComponent(intro + '\n' + canonical);
+  const model = t('Model','Modelo');
+  const input = (label, hint) => `<label>${label}<input maxlength="100" data-label="${label}" placeholder="${hint}"></label>`;
+  const body = `<div class="pen-page"><div class="pen-top"><div class="pw">
+    <nav><a href="${path('/')}">${t('Home','Inicio')}</a> / <a href="${path(categoryPath(injectionCategory))}">${t('Injection &amp; Punctures','Inyección y punción')}</a></nav>
+    <div class="pair"><div><div class="pen-tag">INNOKANG · DI / D2</div>
+    <h1>${t('Empty injection pens for pharmaceutical companies and distributors','Plumas inyectoras vacías para laboratorios y distribuidores')}</h1>
+    <p><strong>${t('Empty devices only. No medication included.','Solo dispositivos vacíos. No incluyen medicamentos.')}</strong></p>
+    <div class="choices"><a class="action" href="#pen-request">${t('Request a bulk quote','Solicitar cotización')}</a><a href="#models">${t('Compare DI and D2','Comparar DI y D2')} ↓</a></div></div>
+    <img fetchpriority="high" src="${hero}" alt="${alt}"></div></div></div>
+    <div class="pw"><section id="models" style="padding-top:36px"><h2>${t('DI and D2 compared','Comparación de DI y D2')}</h2>
+    <p>${t('Both models are disposable. To check cartridge compatibility, provide the cartridge dimensions and a drawing of the interface. Capacity alone does not establish fit.', 'Ambos modelos son desechables. Para verificar la compatibilidad, facilite las dimensiones del cartucho y un plano de la conexión. La capacidad por sí sola no garantiza el ajuste.')}</p>
+    <div class="pair models">${cards}</div></section>
+    <section class="pair" id="pen-request" data-intro="${escapeHtml(intro)}" data-page="${canonical}"><div>
+    <h2>${t('Request samples or a bulk quote','Solicite muestras o una cotización por volumen')}</h2>
+    <p>${t('Choose a model or ask for both. Include your estimated order size and destination so we can quote the minimum order quantity (MOQ), price per pen and lead time for each model.', 'Elija una o ambas referencias. Indique la cantidad estimada y el destino para consultar el pedido mínimo, el precio unitario y el plazo de entrega por modelo.')}</p>
+    <p>${t('For samples, tell us how many you need. For bulk orders, specify units per box and which components should arrive assembled.', 'Para muestras, indique cuántas necesita. Para pedidos por volumen, detalle las unidades por caja y los componentes que necesita ensamblados.')}</p></div>
+    <div><label>${model}<select data-label="${model}"><option>${t('DI and D2','DI y D2')}</option>${models.map(m=>'<option>'+m.code+'</option>').join('')}</select></label>
+    ${input(t('Estimated quantity','Cantidad estimada'),t('e.g. 5,000 pens','Ej. 5000 plumas'))}
+    ${input(t('Destination country','País de destino'),t('Country','País'))}
+    ${input(t('Sample or packaging requirements','Muestras o embalaje'),t('Optional','Opcional'))}
+    <div class="choices"><a class="action" data-wa target="_blank" rel="noopener noreferrer" href="https://wa.me/8618724771925?text=${msg}">WhatsApp ↗</a>
+    <a data-mail href="mailto:maggiesongmeiyan@hotmail.com?subject=${encodeURIComponent(t('Empty injection pen enquiry','Consulta de plumas vacías'))}&amp;body=${msg}">${t('Email request','Enviar por correo')}</a></div>
+    <small>${t('Review the draft in your app before sending.','Revise el borrador en su aplicación antes de enviarlo.')}<br>maggiesongmeiyan@hotmail.com</small></div></section>
+    <div class="choices"><a href="${path('/injection-pen-guide')}">${t('Read the empty injection pen buying guide','Guía de compra de plumas vacías')} →</a></div></div></div>`;
+  return {canonical,title,description,image:siteOrigin+hero,imageAlt:alt,body,replaceStructuredData:true,
+    schema:{'@context':'https://schema.org','@type':'CollectionPage',url:canonical,name:title,description,inLanguage:es?'es':'en',
+      mainEntity:{'@type':'ItemList',itemListElement:models.map(({code,p},i)=>({'@type':'ListItem',position:i+1,name:code,url:siteOrigin+path(productPath(p))}))}}};
+}
+
+const staticPages = [supplyPath, ...articlePaths, '/', '/products', '/about', '/contact', '/blog', '/injection-pen-guide', '/surgical-blades-guide', '/surgical-sutures-guide', '/silicone-enema-bag-guide', '/plastibell-circumcision-guide'];
 const injectionCategory = 'cat-injection';
 const categoryDescriptions = {
   [injectionCategory]: 'Compare DI and D2 injection pens, insulin syringes, pen needles and biopsy needles. Find elastomeric pumps and veterinary IV sets by model.',
@@ -368,6 +481,7 @@ async function sitemap(env) {
   const paths = [...staticPages];
   const images = new Map([
     [chartPath, chartPost(siteOrigin, false).image],
+    [supplyPath, siteOrigin + '/assets/injection-pen-lineup.webp'],
     [penPath, penPost(siteOrigin, false).image],
     ...bladePosts(siteOrigin, false).map(post => [new URL(post.url).pathname, post.image]),
     ['/surgical-sutures-guide', suturePost().image],
@@ -377,6 +491,7 @@ async function sitemap(env) {
     ['/', penDate],
     ['/blog', penDate],
     [chartPath, chartDate],
+    [supplyPath, '2026-12-21'],
     [penPath, penDate],
     ...guidePaths.map(path => [path, bladeRevision]),
     ['/silicone-enema-bag-guide', '2026-12-18'],
@@ -614,7 +729,7 @@ function productLinks(ids, catalog, es, heading, guidePath = '') {
     links.push('<li><a href="' + escapeHtml(href) + '">' + escapeHtml(label) + '</a></li>');
   }
   if (guidePath === '/plastibell-circumcision-guide') links.push('<li>' + chartLink(es) + '</li>');
-  if (guidePath === '/injection-pen-guide') links.push('<li>' + penLink(es) + '</li>');
+  if (guidePath === '/injection-pen-guide') links.push('<li>' + supplyLink(es) + '</li><li>' + penLink(es) + '</li>');
   if (guidePath) {
     links.push('<li><a href="' + localizedPath(guidePath, es) + '">' + escapeHtml(guideLinks[guidePath][lang]) + '</a></li>');
   }
@@ -1258,6 +1373,9 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
       'cat-circumcision': '/plastibell-circumcision-guide' };
     const currentCategory = new URL(page.canonical).searchParams.get('category');
     const path = paths[currentCategory];
+    if (currentCategory === injectionCategory) writer.on('#catalogue', { element(grid) {
+      grid.before('<p style="margin:0 0 22px;font-weight:700;color:#00687a;text-decoration:underline">' + supplyLink(isSpanish) + '</p>', {html:true});
+    }});
     if (path && guideLinks[path]) writer.on('#catalogue', { element(grid) {
       grid.after(productLinks([], catalog, isSpanish, isSpanish ? 'Guía de producto' : 'Product guide', path), {html:true});
     }});
@@ -1319,11 +1437,18 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
   }
   if (pathname === '/injection-pen-guide') {
     writer.on('main .article-cta', { element(cta) {
-      cta.before('<p>' + (isSpanish ? 'Lectura relacionada · ' : 'Related reading · ') + penLink(isSpanish) + '</p>', {html:true});
+      cta.before('<p><strong>' + supplyLink(isSpanish) + '</strong></p><p>' + (isSpanish ? 'Lectura relacionada · ' : 'Related reading · ') + penLink(isSpanish) + '</p>', {html:true});
     } });
   }
   if (pathname === '/surgical-blades-guide') {
     writer.on('main .article-cta', { element(cta) { cta.before(bladeReading(isSpanish), {html:true}); } });
+  }
+  if (pathname === supplyPath) {
+    writer.on('head', { element(el) { el.append('<style>' + supplyCss + '</style>', {html:true}); } })
+      .on('main[lang="' + (isSpanish ? 'en' : 'es') + '"]', { element(el) { el.remove(); } })
+      .on('main[lang="' + (isSpanish ? 'es' : 'en') + '"]', { element(el) {
+        el.setInnerContent(page.body + '<script>(' + preparePenRequest.toString() + ')();</script>', {html:true});
+      }});
   }
   if (articlePaths.includes(pathname)) {
     if (pathname === chartPath) writer.on("head", {element(head) { head.append("<style>@media(max-width:600px){.innokang-whatsapp-float span{display:none}.innokang-whatsapp-float{padding:10px;right:6px;bottom:8px}.page-hero h1{font-size:28px;text-wrap:balance}}</style>", {html:true}); }}); 
@@ -1526,7 +1651,7 @@ async function handleRequest(req, env) {
     '/injection-pen-guide': 'Sourcing empty injection pens? Compare device formats, cartridge requirements, dose settings and documentation for DI and D2 model enquiries.',
     '/plastibell-circumcision-guide': 'Read a professional overview of the Plastibell circumcision device and follow the link to ring sizes, packaging enquiries and distributor quotations.'
   };
-  const page = categoryId ? categoryPage(categoryId, activeCategories, catalog, isSpanish) :
+  const page = pathname === supplyPath ? penSupplyPage(catalog, isSpanish) : categoryId ? categoryPage(categoryId, activeCategories, catalog, isSpanish) :
     isProductRoute ? (requestedProduct && await productPage(env, requestedProduct, catalog, isSpanish)) :
       {
         canonical: siteOrigin + pathname,
@@ -1586,7 +1711,7 @@ async function handleRequest(req, env) {
   assetHeaders.delete('if-modified-since');
   const assetUrl = new URL(req.url);
   if (isProductRoute) assetUrl.pathname = '/product.html';
-  else if (articlePaths.includes(pathname)) assetUrl.pathname = '/surgical-blades-guide.html';
+  else if (pathname === supplyPath || articlePaths.includes(pathname)) assetUrl.pathname = '/surgical-blades-guide.html';
   else if (pathname === '/') assetUrl.pathname = '/';
   else if (!pathname.includes('.')) assetUrl.pathname = pathname + '.html';
   else assetUrl.pathname = pathname;
