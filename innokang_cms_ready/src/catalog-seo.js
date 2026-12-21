@@ -5,13 +5,13 @@ export const productCopy = {
     "specifications": "11mm-19mm",
     "en": {
       "title": "Pediatric Circumcision Ring, 11–19 mm",
-      "description": "Compare pediatric circumcision ring sizes from 11 to 19 mm, including models 18A and 18B. Request pack quantities and a distributor quote by model.",
+      "description": "Compare nine pediatric circumcision ring sizes from 11 to 19 mm. Request pack quantities and a distributor quote by size.",
       "spec": "Single-use ring with handle and ligature",
       "intro": "The pediatric circumcision device consists of a ring with an attached handle and a separate suture string (ligature). The photos show the ring on its own and both components together."
     },
     "es": {
       "title": "Anillo de circuncisión pediátrico de 11 a 19 mm",
-      "description": "Consulte los tamaños del anillo de circuncisión pediátrico de 11 a 19 mm, incluidos 18A y 18B. Solicite unidades por caja y precios por modelo.",
+      "description": "Consulte los nueve tamaños del anillo de circuncisión pediátrico de 11 a 19 mm. Solicite unidades por caja y precios por tamaño.",
       "spec": "Anillo desechable con mango y ligadura",
       "intro": "El dispositivo pediátrico incluye un anillo con mango y un hilo de sutura separado (ligadura). Las fotos muestran el anillo solo y junto con la ligadura."
     },

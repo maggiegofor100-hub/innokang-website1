@@ -693,7 +693,7 @@ async function productPage(env, source, catalog, isSpanish = false) {
   const isSuture = guide === '/surgical-sutures-guide';
   const isRing = Boolean(searchCopy && id === '2ddfa0a2-72e1-4b2d-bc4d-ee026aa8ce13');
   const quoteTip = isRing
-    ? (isSpanish ? 'Indique el modelo pediátrico, las unidades por modelo, el embalaje y el país de destino.' : 'List each pediatric ring model, quantity per model, packaging preference and destination country.')
+    ? (isSpanish ? 'Indique el tamaño en mm, las unidades por tamaño, el embalaje y el país de destino.' : 'List each ring size in mm, quantity per size, packaging preference and destination country.')
     : isBlade
     ? (isSpanish ? 'Indique número de hoja, referencia del mango, acero, cantidad por tamaño y país de destino.' : 'Send the blade number, handle reference, steel type, quantity per size and destination country.')
     : isSuture
@@ -745,12 +745,12 @@ async function productPage(env, source, catalog, isSpanish = false) {
   }
   if (isRing) {
     faqs = isSpanish ? [
-      {question:'¿Cómo se distinguen las referencias 18, 18A y 18B?',answer:'La ficha enumera tres referencias distintas sin detallar las diferencias de diseño. Indique el código completo y solicite el plano con las medidas antes de confirmar el pedido.'},
-      {question:'¿Cómo solicito varios tamaños en un pedido?',answer:'Indique las unidades por referencia en líneas separadas. Solicite confirmación del pedido mínimo por modelo y de la posibilidad de combinar tamaños en una caja.'},
+      {question:'¿Qué tamaños tiene el anillo de circuncisión pediátrico?',answer:'Hay nueve tamaños, de 11 a 19 mm en intervalos de 1 mm.'},
+      {question:'¿Cómo solicito varios tamaños en un pedido?',answer:'Indique las unidades por tamaño en líneas separadas. Solicite confirmación del pedido mínimo por tamaño y de la posibilidad de combinar tamaños en una caja.'},
       {question:'¿Qué incluye el embalaje pediátrico?',answer:'La ficha identifica el anillo con mango y la ligadura. Confirme las unidades por caja, el etiquetado y la documentación para su país antes de comprar.'}
     ] : [
-      {question:'How do models 18, 18A and 18B differ?',answer:'The size chart lists three separate references but does not specify the design differences. Use the full code and request a dimensioned drawing before confirming an order.'},
-      {question:'Can I request several ring sizes in one quote?',answer:'Yes. List each model and quantity on a separate line. Ask about minimum quantities per model and whether sizes can be combined in one carton.'},
+      {question:'What pediatric circumcision ring sizes are available?',answer:'The pediatric range includes nine sizes from 11 mm to 19 mm in 1 mm increments.'},
+      {question:'Can I request several ring sizes in one quote?',answer:'Yes. List each size and quantity on a separate line. Ask about minimum quantities per size and whether sizes can be combined in one carton.'},
       {question:'What comes with the pediatric ring?',answer:'The listed components are the ring with handle and a separate ligature. Confirm units per box, labeling and documentation for your destination market before ordering.'}
     ];
   }
@@ -758,10 +758,8 @@ async function productPage(env, source, catalog, isSpanish = false) {
     <h3 id="ring-sizes">${isSpanish?'Tabla de tamaños pediátricos':'Pediatric circumcision ring size chart'}</h3>
     <table aria-labelledby="ring-sizes">
       <tr><th scope="row">${isSpanish?'Tamaños (mm)':'Sizes (mm)'}</th><td>11, 12, 13, 14, 15, 16, 17, 18, 19</td></tr>
-      <tr><th scope="row">${isSpanish?'Otros modelos':'Additional models'}</th><td>18A, 18B</td></tr>
     </table>
-    <p>${isSpanish?'Para cotizar, indique 18, 18A o 18B tal como figura en su pedido. Conserve la letra de cada modelo.':'For a quote, specify 18, 18A or 18B exactly as ordered. Keep the letter suffix on each model.'}</p>
-    <a class="btn" href="#request-now">${isSpanish?'Cotizar por modelo':'Request a quote by ring size'}</a></section>` : '';
+    <a class="btn" href="#request-now">${isSpanish?'Cotizar por tamaño':'Request a quote by ring size'}</a></section>` : '';
   const buyingNote = searchCopy?.question;
   if (buyingNote) faqs = [];
   const checklist = isSpanish
