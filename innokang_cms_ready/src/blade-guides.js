@@ -1,0 +1,195 @@
+// Localized buying guides use the same page shell and canonical URL rules as the size chart.
+const profiles = '/assets/scalpel-blade-profiles.webp';
+const pack = '/assets/surgical-blades-pack.webp';
+const photo = '/media/db-4dbd7a77-0673-4040-aa6f-254271f7650c';
+const blade = '/product/surgical-blades-esmedico';
+const chart = '/surgical-blades-guide';
+export const revision = '2026-12-21';
+const guides = [
+  {
+    path: '/scalpel-blades-10-vs-11-vs-15', image: profiles,
+    en: {
+      headline: 'No. 10 vs. 11 vs. 15 Scalpel Blades',
+      description: 'Compare the broad curve of No. 10, the point of No. 11 and the short curve of No. 15. Check handle fit and suffixes before ordering.',
+      alt: 'Examples of pointed and curved scalpel blade profiles',
+      body: `<p class="article-lead">A request for a “small curved blade for a No. 3 handle” still leaves room for a costly mix-up. Both No. 10 and No. 15 have curved edges. Ask for the blade number on the packet or the reference on the purchasing list before placing a repeat order.</p>
+<h2>Three profiles at a glance</h2>
+<table class="compare"><thead><tr><th scope="col">Blade</th><th scope="col">Edge profile</th><th scope="col">What to check</th></tr></thead><tbody>
+<tr><th scope="row">No. 10</th><td>Broad curve</td><td>Match the full outline to the approved drawing. A curved edge alone could also describe No. 15.</td></tr>
+<tr><th scope="row"><a href="/product/surgical-blades-esmedico#blade-11">No. 11</a></th><td>Elongated triangle with a pointed tip</td><td>Look for the long straight cutting edge in the drawing. Keep the blade number separate from the handle number.</td></tr>
+<tr><th scope="row"><a href="/product/surgical-blades-esmedico#blade-15">No. 15</a></th><td>Short curved edge</td><td>Check the final character on the packet. No. 15C has its own catalogue entry.</td></tr>
+</tbody></table>
+<h2>Does a No. 3 handle settle the question?</h2>
+<p>These three profiles commonly share the No. 3 fitting. The fitting identifies the connection to the handle, while the blade number identifies the shape. Give the supplier the handle brand and model and request written confirmation for the exact combination. For a dimensional check, ask for a drawing with units and tolerances.</p>
+<h2>How to read a mixed order</h2>
+<p>Suppose your customer requests 20 boxes of No. 11 and 10 boxes of No. 15. Ask how many individual blades each box contains before confirming the total. If the request says “15/15C”, ask which reference is approved or whether the buyer needs separate quantities for both.</p>
+<aside class="article-note"><h2>Sample order line</h2><p>No. 15 replacement blades, stainless steel, individual foil packs, [quantity] blades. Please confirm the fit with [handle model] and supply a drawing for approval. Quote No. 15C separately if requested.</p></aside>`
+    },
+    es: {
+      headline: 'Hojas de bisturí n.º 10, 11 y 15',
+      description: 'Compare la curva amplia de la n.º 10, la punta de la n.º 11 y el filo corto de la n.º 15. Revise el mango y los sufijos antes de comprar.',
+      alt: 'Ejemplos de hojas de bisturí curvas y en punta',
+      body: `<p class="article-lead">Un pedido de «hojas pequeñas de filo curvo para mango n.º 3» puede dar lugar a confusiones. Tanto la n.º 10 como la n.º 15 tienen un filo curvo. Antes de repetir un pedido, pida el número del sobre o la referencia de la lista de compra.</p>
+<h2>Comparación de los tres perfiles</h2>
+<table class="compare"><thead><tr><th scope="col">Hoja</th><th scope="col">Perfil</th><th scope="col">Qué revisar</th></tr></thead><tbody>
+<tr><th scope="row">N.º 10</th><td>Curva amplia</td><td>Compare todo el contorno con el plano aprobado. La n.º 15 también tiene filo curvo.</td></tr>
+<tr><th scope="row"><a href="/product/surgical-blades-esmedico#blade-11">N.º 11</a></th><td>Triángulo alargado con punta fina</td><td>Busque el filo recto y largo en el plano. Distinga el número de hoja del número de mango.</td></tr>
+<tr><th scope="row"><a href="/product/surgical-blades-esmedico#blade-15">N.º 15</a></th><td>Filo curvo corto</td><td>Compruebe el último carácter del envase. La n.º 15C tiene su propia referencia.</td></tr>
+</tbody></table>
+<h2>¿Basta con indicar el mango n.º 3?</h2>
+<p>Los tres perfiles suelen compartir el acoplamiento n.º 3. El acoplamiento identifica la unión con el mango y el número de hoja identifica la forma. Indique la marca y el modelo del mango y solicite confirmación por escrito para esa combinación. Para comprobar las medidas, pida un plano con unidades y tolerancias.</p>
+<h2>Cómo interpretar un pedido mixto</h2>
+<p>Si el cliente solicita 20 cajas de la n.º 11 y 10 de la n.º 15, compruebe las unidades de cada caja antes de calcular el total. Si figura «15/15C», pregunte cuál está aprobada o si necesita cantidades distintas de ambas.</p>
+<aside class="article-note"><h2>Ejemplo de pedido</h2><p>Hojas de repuesto n.º 15, acero inoxidable, sobres individuales de aluminio, [cantidad] hojas. Confirmen la compatibilidad con [modelo de mango] y adjunten el plano para aprobación. Coticen la n.º 15C por separado si se solicita.</p></aside>`
+    }
+  },
+  {
+    path: '/surgical-blade-packaging-sterilization', image: pack,
+    en: {
+      headline: 'Surgical Blade Packaging and Sterilization',
+      description: 'Check the foil pack, box label, lot records and sterilization details for a surgical blade order. Convert carton quantities to individual blades.',
+      alt: 'Scalpel blades, a foil packet and an example retail box',
+      body: `<p class="article-lead">“Ten cartons” tells a freight forwarder how many pieces to collect. To tell a buyer how many blades will arrive, you need two more figures. Ask for boxes per carton and blades per box for each order code.</p>
+<h2>Read the packaging from the inside out</h2>
+<ol><li><strong>Individual packet.</strong> Request a readable photo of both sides. Match the blade number and suffix to the order. Ask where the lot code and expiry date appear.</li>
+<li><strong>Inner box.</strong> Verify the order code, material and piece count. Ask whether a single box contains one reference or an assortment.</li>
+<li><strong>Shipping carton.</strong> Get the box count, gross weight and dimensions for the freight quote. Request a packing list that identifies any mixed cartons.</li></ol>
+<figure class="pack"><img loading="lazy" src="/assets/surgical-blades-pack.webp" width="632" height="632" alt="Example box and foil packet beside two blades"><figcaption>Sample packaging. Confirm the count on the label for the reference you are ordering.</figcaption></figure>
+<aside class="article-note"><h2>Example calculation</h2><p>For an illustrative pack of 50 blades per box and 20 boxes per carton, 3 cartons contain 3 × 20 × 50 = 3,000 blades. Replace both pack counts with the supplier’s confirmed figures before accepting the quote.</p></aside>
+<h2>How to verify the sterilization statement</h2>
+<p>INNOKANG’s catalogue specifies individual aluminum foil packs and gamma sterilization. A foil pack by itself cannot establish the sterilization method. Ask for the current label and product specification for the exact order code. If your quality team requires a batch record, agree on the document and when it will be available before ordering.</p>
+<h2>Before shipment</h2><p>Agree on the remaining shelf life at arrival and the storage conditions shown on the label. Ask for a lot breakdown if the shipment contains several batches. Resolve discrepancies between the order, label and batch documents with the supplier before release.</p>`
+    },
+    es: {
+      headline: 'Envasado y esterilización de hojas de bisturí',
+      description: 'Revise el sobre, la etiqueta, el lote y la esterilización de las hojas de bisturí. Calcule las unidades por caja y por bulto.',
+      alt: 'Hojas de bisturí con sobre de aluminio y caja de ejemplo',
+      body: `<p class="article-lead">«Diez bultos» indica al transportista cuántos paquetes debe retirar. Para saber cuántas hojas recibirá el comprador, faltan dos datos. Pida el número de cajas por bulto y de hojas por caja para cada referencia.</p>
+<h2>Del sobre al embalaje exterior</h2>
+<ol><li><strong>Sobre individual.</strong> Solicite fotos legibles de ambas caras. Compare el número de hoja y el sufijo con el pedido. Pregunte dónde aparecen el lote y la fecha de vencimiento.</li>
+<li><strong>Caja interior.</strong> Verifique la referencia, el material y las unidades. Confirme si todas las hojas son del mismo modelo o si la caja contiene un surtido.</li>
+<li><strong>Embalaje de transporte.</strong> Pida el número de cajas, el peso bruto y las medidas para cotizar el flete. Solicite una lista de empaque que identifique los bultos mixtos.</li></ol>
+<figure class="pack"><img loading="lazy" src="/assets/surgical-blades-pack.webp" width="632" height="632" alt="Ejemplo de caja y sobre de aluminio junto a dos hojas"><figcaption>Ejemplo de envase. Confirme la cantidad en la etiqueta de la referencia solicitada.</figcaption></figure>
+<aside class="article-note"><h2>Ejemplo de cálculo</h2><p>Si cada caja contiene 50 hojas y cada bulto lleva 20 cajas, 3 bultos suman 3 × 20 × 50 = 3.000 hojas. Sustituya estas cifras ilustrativas por las cantidades confirmadas antes de aceptar la oferta.</p></aside>
+<h2>Cómo verificar el método de esterilización</h2>
+<p>El catálogo de INNOKANG indica sobres individuales de aluminio y esterilización por radiación gamma. El sobre por sí solo no acredita el método. Pida la etiqueta vigente y la ficha técnica del código exacto. Si el equipo de calidad exige un registro del lote, acuerde el documento y la fecha de entrega antes de comprar.</p>
+<h2>Antes del envío</h2><p>Acuerde la vida útil restante a la llegada y compruebe las condiciones de almacenamiento de la etiqueta. Si hay varios lotes, pida un desglose. Resuelva con el proveedor cualquier diferencia entre el pedido, la etiqueta y los documentos antes del despacho.</p>`
+    }
+  },
+  {
+    path: '/carbon-vs-stainless-steel-surgical-blades', image: photo,
+    en: {
+      headline: 'Carbon Steel vs. Stainless Steel Surgical Blades',
+      description: 'Compare material specifications and quotes for carbon and stainless steel scalpel blades. See which details to hold constant when comparing prices.',
+      alt: 'Surgical blade beside its labeled foil packet',
+      body: `<p class="article-lead">A No. 11 blade can appear twice on a price list, once in carbon steel and once in stainless steel. Start with the material specified on the customer’s approved product sheet. If the sheet allows either option, ask for two prices for the same quantity.</p>
+<h2>What changes with the steel?</h2>
+<p>Stainless steel generally resists corrosion better than carbon steel because of its chromium content. The exact grade and surface finish still matter. For background on alloy composition, see the <a href="https://worldstainless.org/about-stainless/properties/stainless-steel-standards/">worldstainless overview of steel grades</a>.</p>
+<table class="compare"><thead><tr><th scope="col">Material</th><th scope="col">Question for the supplier</th></tr></thead><tbody>
+<tr><th scope="row">Carbon steel</th><td>Which grade and surface treatment are specified? Can you send the handling and storage information for the sealed pack?</td></tr>
+<tr><th scope="row">Stainless steel</th><td>Which grade is used for this blade number? Does its order code differ from the carbon steel version?</td></tr></tbody></table>
+<h2>Can the material tell me which blade is sharper?</h2>
+<p>The steel name alone cannot settle that question. If edge performance is part of your tender, request the test method, acceptance criteria and sample results for each reference. Compare results obtained by the same method.</p>
+<h2>Ask for comparable prices</h2>
+<p>Keep the profile, handle fitting, pack count, sterilization specification, currency and delivery terms the same. Divide each line total by the number of individual blades and list freight separately. A lower price per box may simply reflect a smaller pack.</p>
+<aside class="article-note"><h2>Two-line quote request</h2><p>Line A — No. 11, carbon steel, [quantity] blades.<br>Line B — No. 11, stainless steel, same quantity and pack.<br>Please confirm available grades, order codes, minimum quantities and dispatch dates for both options.</p></aside>`
+    },
+    es: {
+      headline: 'Hojas de bisturí de acero al carbono o inoxidable',
+      description: 'Compare las fichas y cotizaciones de hojas de acero al carbono e inoxidable. Identifique qué datos mantener iguales para comparar precios.',
+      alt: 'Hoja de bisturí junto a su sobre de aluminio etiquetado',
+      body: `<p class="article-lead">Una hoja n.º 11 puede figurar dos veces en la lista de precios, en acero al carbono y en acero inoxidable. Revise primero el material indicado en la ficha aprobada por su cliente. Si acepta ambos, solicite dos precios para la misma cantidad.</p>
+<h2>¿Qué cambia con el acero?</h2>
+<p>En general, el acero inoxidable resiste mejor la corrosión que el acero al carbono gracias a su contenido de cromo. También influyen el grado y el acabado superficial. Consulte la <a href="https://worldstainless.org/about-stainless/properties/stainless-steel-standards/">guía de worldstainless sobre los grados del acero</a>.</p>
+<table class="compare"><thead><tr><th scope="col">Material</th><th scope="col">Pregunta para el proveedor</th></tr></thead><tbody>
+<tr><th scope="row">Acero al carbono</th><td>¿Qué grado y tratamiento superficial se especifican? ¿Puede enviar las condiciones de manipulación y almacenamiento del envase cerrado?</td></tr>
+<tr><th scope="row">Acero inoxidable</th><td>¿Qué grado se utiliza para este número de hoja? ¿Cambia el código respecto a la versión de acero al carbono?</td></tr></tbody></table>
+<h2>¿El material indica qué hoja tiene mejor filo?</h2>
+<p>El nombre del acero por sí solo no permite saberlo. Si el rendimiento del filo forma parte de la licitación, solicite el método de ensayo, los criterios de aceptación y los resultados de cada referencia. Compare resultados obtenidos con el mismo método.</p>
+<h2>Cómo pedir precios comparables</h2>
+<p>Mantenga iguales el perfil, el acoplamiento, las unidades por caja, la esterilización, la moneda y las condiciones de entrega. Divida el total de cada partida por el número de hojas y desglose el flete. Una caja más económica puede contener menos unidades.</p>
+<aside class="article-note"><h2>Solicitud en dos partidas</h2><p>A — N.º 11, acero al carbono, [cantidad] hojas.<br>B — N.º 11, acero inoxidable, misma cantidad y envase.<br>Confirmen los grados disponibles, códigos, cantidades mínimas y fechas de despacho de ambas opciones.</p></aside>`
+    }
+  },
+  {
+    path: '/how-to-choose-a-surgical-blade-supplier', image: pack,
+    en: {
+      headline: 'How to Choose a Surgical Blade Supplier',
+      description: 'Use a sample order, a quote comparison and a document checklist to evaluate surgical blade suppliers for wholesale and repeat orders.',
+      alt: 'Example of surgical blade packaging for a supplier review',
+      body: `<p class="article-lead">Two suppliers quote the same price per blade. One accepts a mixed order of No. 11 and No. 15, while the other applies a minimum to each reference. The difference can determine how much inventory a distributor has to carry.</p>
+<h2>1. Test the minimum order with your actual mix</h2>
+<p>Imagine you need 800 No. 11 blades and 200 No. 15 blades. A combined minimum of 1,000 pieces would cover the order if the supplier accepts that split. A minimum of 1,000 per reference would require 2,000 pieces. These figures illustrate the calculation. Ask each supplier for its terms, including any full-box rounding.</p>
+<h2>2. Match the sample to the offer</h2>
+<p>Record the sample’s order code, steel type, handle fitting and pack label alongside the quotation. Ask who manufactures the blade and who issues the invoice. Have your quality team check the current product sheet and the documents required for your destination market. If the label and quotation use different codes, request a written cross-reference.</p>
+<h2>3. Compare the delivery commitment</h2>
+<table class="compare"><thead><tr><th scope="col">Quote item</th><th scope="col">Follow-up question</th></tr></thead><tbody>
+<tr><th scope="row">Lead time</th><td>When does the clock start? Does the quoted time end at dispatch or arrival?</td></tr>
+<tr><th scope="row">Delivered cost</th><td>Which freight charges, duties and local fees are included in the price to the named destination?</td></tr>
+<tr><th scope="row">Repeat orders</th><td>Will you notify us before changing the manufacturing site, material, code or pack count?</td></tr>
+</tbody></table>
+<h2>4. Keep an approval record</h2>
+<p>Save the accepted sample code, dated quote, agreed label and inspection criteria together. Record who will handle a complaint and which lot details they need. Use the same record when the next shipment arrives or when another supplier proposes a substitute.</p>`
+    },
+    es: {
+      headline: 'Cómo elegir un proveedor de hojas de bisturí',
+      description: 'Evalúe proveedores de hojas de bisturí con un pedido de ejemplo. Compare mínimos, muestras, documentación y plazos de entrega.',
+      alt: 'Ejemplo de embalaje para evaluar a un proveedor de hojas de bisturí',
+      body: `<p class="article-lead">Dos proveedores ofrecen el mismo precio por hoja. Uno acepta combinar las n.º 11 y 15, mientras que el otro aplica un mínimo a cada referencia. Esa diferencia puede cambiar el inventario que debe financiar el distribuidor.</p>
+<h2>1. Calcule el mínimo con las cantidades que necesita</h2>
+<p>Suponga que necesita 800 hojas n.º 11 y 200 n.º 15. Un mínimo conjunto de 1.000 unidades cubriría el pedido si se acepta esa combinación. Un mínimo de 1.000 por referencia obligaría a comprar 2.000 unidades. Las cifras son ilustrativas. Consulte las condiciones de cada proveedor y si exige cajas completas.</p>
+<h2>2. Compare la muestra con la oferta</h2>
+<p>Anote el código de la muestra, el acero, el acoplamiento del mango y la etiqueta junto a la cotización. Pregunte quién fabrica la hoja y quién emite la factura. Pida al equipo de calidad que revise la ficha vigente y los documentos exigidos en destino. Si los códigos de la etiqueta y la oferta difieren, solicite una equivalencia por escrito.</p>
+<h2>3. Compare las condiciones de entrega</h2>
+<table class="compare"><thead><tr><th scope="col">Concepto</th><th scope="col">Pregunta de seguimiento</th></tr></thead><tbody>
+<tr><th scope="row">Plazo</th><td>¿Desde cuándo se cuenta? ¿Termina con el despacho o con la llegada?</td></tr>
+<tr><th scope="row">Costo en destino</th><td>¿Qué fletes, aranceles y gastos locales incluye el precio hasta el lugar acordado?</td></tr>
+<tr><th scope="row">Reposición</th><td>¿Avisarán antes de cambiar la planta, el material, el código o las unidades por caja?</td></tr>
+</tbody></table>
+<h2>4. Conserve un registro de aprobación</h2>
+<p>Archive juntos el código de la muestra aceptada, la cotización fechada, la etiqueta y los criterios de inspección acordados. Anote quién atenderá los reclamos y qué datos del lote necesita. Consulte el registro al recibir otro envío o al evaluar un sustituto.</p>`
+    }
+  }
+];
+
+export const guidePaths = guides.map(g => g.path);
+export function bladePosts(origin, es) {
+  return guides.map(g => {
+    const {headline, description} = es ? g.es : g.en;
+    return {'@type':'BlogPosting', headline, description, datePublished:revision,
+      url:origin + (es ? '/es' : '') + g.path, image:origin + g.image};
+  });
+}
+export function bladeCards(es) {
+  return guides.map(g => {
+    const {headline, description, alt} = es ? g.es : g.en;
+    const url = (es ? '/es' : '') + g.path;
+    return `<article class="card blog-post-card" data-blog-published="true" data-published-date="${revision}">
+<a href="${url}"><img class="blog-card-image" src="${g.image}" alt="${alt}" style="object-fit:contain;background:white"></a>
+<div class="card-body"><span class="pill">${es?'Guía de compra':'Buying Guide'}</span><time class="blog-date" datetime="${revision}">${revision}</time>
+<h3>${headline}</h3><p>${description}</p><a class="btn" href="${url}">${es?'Leer la guía':'Read the Guide'}</a></div></article>`;
+  }).join('');
+}
+export function bladeReading(es, omit = '') {
+  const prefix = es ? '/es' : '';
+  return `<section class="blade-reading"><h2>${es?'Guías para comprar hojas de bisturí':'Surgical blade buying guides'}</h2><ul>` +
+    guides.filter(g => g.path !== omit).map(g => `<li><a href="${prefix + g.path}">${(es ? g.es : g.en).headline}</a></li>`).join('') + '</ul></section>';
+}
+export function bladeArticle(path, es) {
+  const g = guides.find(item => item.path === path);
+  const {headline, description, body} = es ? g.es : g.en;
+  const prefix = es ? '/es' : '';
+  return `<section class="page-hero"><div class="wrap">
+<div class="breadcrumbs"><a href="${prefix}/">${es?'Inicio':'Home'}</a> / <a href="${prefix}/blog">Blog</a> / ${es?'Hojas de bisturí':'Scalpel blades'}</div>
+<div class="eyebrow">${es?'Guía para distribuidores':'Distributor buying guide'}</div>
+<h1>${headline}</h1><p>${description}</p></div></section>
+<article class="article-wrap"><div class="article-meta">INNOKANG &nbsp;·&nbsp; <time datetime="${revision}">${es?'21 de diciembre de 2026':'December 21, 2026'}</time></div>
+${es ? body.replaceAll('href="/product/', 'href="/es/product/') : body}
+<section class="catalog-links"><h2>${es?'Referencias y especificaciones':'Blade numbers and specifications'}</h2>
+<ul><li><a href="${prefix + chart}">${es?'Tabla de tamaños y perfiles':'Surgical blade size chart'}</a></li>
+<li><a href="${prefix + blade}#blade-11">${es?'Hoja de bisturí n.º 11':'No. 11 scalpel blade'}</a> · <a href="${prefix + blade}#blade-15">${es?'Hoja de bisturí n.º 15':'No. 15 scalpel blade'}</a></li></ul></section>
+<div class="article-cta"><h2>${es?'¿Necesita una cotización para su pedido?':'Need a quote for a mixed order?'}</h2>
+<p>${es?'Indique la cantidad de cada referencia, el acero y el país de destino.':'Include the number of blades per reference, steel preference and destination country.'}</p>
+<a class="btn" href="${prefix + blade}#request-now">${es?'Cotizar hojas de bisturí':'Request a surgical blade quote'}</a></div>
+${bladeReading(es, path)}<p><a href="${prefix}/blog">← ${es?'Volver al blog':'Back to Blog'}</a></p></article>`;
+}

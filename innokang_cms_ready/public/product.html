@@ -3,6 +3,27 @@
 .buyer-checklist h3{margin:0 0 8px;color:#12304a;font-size:16px}
 .buyer-checklist p{margin:0;color:#456275;font-size:13px;line-height:1.75}
 .buyer-faq{margin-top:22px}.buyer-faq h3{font-size:18px;margin:0 0 12px}.buyer-faq details{padding:12px 0;border-top:1px solid #e2ebef}.buyer-faq summary{cursor:pointer;color:#12304a;font-weight:700;font-size:14px}.buyer-faq details p{margin:8px 0 0;color:#456275;font-size:13px;line-height:1.75}
+.blade-choice{margin:12px 0;padding:16px;border:1px solid #cee3e8;border-radius:10px;background:#f5fbfc;scroll-margin-top:165px}
+.blade-choice:target{outline:2px solid #087e9b;outline-offset:2px}
+.blade-choice h3{margin:0;color:#12304a;font-size:20px}
+.blade-choice p,.blade-fit{font-size:15px;line-height:1.5;margin:6px 0 14px}
+.blade-choice .btn{font-size:14px;padding:12px 16px}
+.blade-chart,.blade-reading a{color:#066881;text-decoration:underline;text-underline-offset:3px}
+#detail[data-product-id="surgical-blades-medico"]>div:first-child{display:block;min-height:0}
+#detail[data-product-id="surgical-blades-medico"]>div:first-child>img{height:auto;aspect-ratio:1;object-fit:contain}
+.blade-gallery figure{margin:20px 0;background:white;border-radius:12px;padding:15px}
+.blade-gallery figure img{max-width:340px;height:auto;margin:auto}
+.blade-caption,.blade-gallery figcaption{font-size:14px;line-height:1.5;color:#435d70;text-align:center}
+.blade-reading h2{font-size:19px;color:#12304a}
+.blade-reading ul{padding-inline-start:20px;line-height:1.6}
+.blade-reading li{margin-bottom:12px}
+@media(max-width:900px){
+ #detail[data-product-id="surgical-blades-medico"]>div:first-child{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center}
+ .blade-gallery{display:contents}.blade-gallery figure{margin:0;padding:5px}.blade-gallery figcaption,.blade-caption{font-size:12px;margin:0}.blade-caption{grid-row:2;grid-column:1}
+ .blade-gallery figure{display:contents}.blade-gallery figure a{grid-row:1;grid-column:2}.blade-gallery figcaption{grid-row:2;grid-column:2}
+ .blade-reading{grid-column:1/-1}.blade-reading h2{font-size:16px;margin:5px 0}
+ .blade-reading ul{font-size:14px;margin:0}.blade-reading li{margin:3px 0}
+}
 .blade-specs{width:100%;border-collapse:collapse;font-size:15px;line-height:1.55;color:#29465a;margin:18px 0}
 .blade-specs caption{font-weight:700;text-align:left;padding:10px 0;color:#12304a}
 .blade-specs th,.blade-specs td{padding:12px 10px;text-align:left;border-bottom:1px solid #dbe8ed;vertical-align:top}
@@ -19,7 +40,7 @@
 .request-grid input:focus,.request-grid textarea:focus{outline:2px solid #0b839d33;border-color:#07819a}
 .request-grid textarea{min-height:118px;resize:vertical}
 .request-message{grid-column:1/-1}
-.request-trap{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+.request-trap{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 .request-submit{margin-top:15px;padding:13px 22px;border:0;border-radius:7px;background:#087f9c;color:#fff;font-weight:700;cursor:pointer}
 .request-submit:disabled{opacity:.6;cursor:wait}
 .request-status{min-height:20px;margin:10px 0 0;color:#27634b;font-size:13px}
@@ -45,12 +66,25 @@
 (function(){
  const form=document.getElementById('product-inquiry-form');
  if(!form)return;
+ const numbers=form.querySelector('#blade-numbers');
+ if(numbers){
+  document.querySelectorAll('[data-quote-blade]').forEach(link=>{
+   link.addEventListener('click',()=>{
+    numbers.value=link.dataset.quoteBlade;
+    numbers.focus({preventScroll:true});
+   });
+  });
+ }
  form.addEventListener('submit',async function(event){
   event.preventDefault();
   const button=form.querySelector('button[type="submit"]');
   const status=document.getElementById('inquiry-status');
   const data=new FormData(form);
   const payload=Object.fromEntries(data.entries());
+  if(numbers && numbers.value.trim()){
+   const label=document.documentElement.lang==='es'?'Hojas de bisturí':'Scalpel blades';
+   payload.message=label+' — '+numbers.value.trim()+'\n'+payload.message;
+  }
   button.disabled=true;status.textContent='Sending your inquiry…';status.style.color='#456275';
   try{
    const response=await fetch('/api/inquiries',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});

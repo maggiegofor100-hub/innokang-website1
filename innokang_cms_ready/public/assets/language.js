@@ -236,6 +236,102 @@ function addPicker(){
 
 if(localized){
  const phrases={
+ "Example from the range. Ask for a photo of the exact blade number.":["صورة توضيحية من المجموعة. اطلب صورة لرقم الشفرة المطلوب.","Ảnh minh họa dòng sản phẩm. Hãy yêu cầu ảnh đúng số lưỡi dao bạn cần.","Halimbawa mula sa serye. Humingi ng larawan ng mismong numero ng talim."],
+ "Surgical Blades | No. 11 and 15 Scalpel Blades": [
+  "شفرات جراحية | شفرتا المشرط رقم 11 و15",
+  "Lưỡi dao mổ | Số 11 và 15",
+  "Mga talim ng bisturi | Blg. 11 at 15"
+ ],
+ "Hojas de bisturí": [
+  "شفرات جراحية",
+  "Lưỡi dao mổ",
+  "Mga talim ng bisturi"
+ ],
+ "Compare No. 11 and No. 15 blades": [
+  "مقارنة بين الشفرتين رقم 11 و15",
+  "So sánh lưỡi số 11 và số 15",
+  "Ihambing ang talim blg. 11 at 15"
+ ],
+ "Elongated triangular profile with a pointed tip.": [
+  "شكل مثلث ممدود ذو طرف مدبب.",
+  "Hình tam giác thuôn dài, đầu nhọn.",
+  "Pahabang tatsulok na may matulis na dulo."
+ ],
+ "Short curved edge. No. 15C is a separate reference.": [
+  "حافة قصيرة منحنية. للشفرة 15C رمز طلب مستقل.",
+  "Lưỡi cắt cong ngắn. Số 15C có mã riêng.",
+  "Maikli at kurbado ang talim. Iba ang kodigo ng 15C."
+ ],
+ "Both profiles commonly use a No. 3 fitting. Confirm your handle model against the specification for each blade before ordering.": [
+  "غالبًا ما يناسب الشكلان مقبض رقم 3. تحقّق من توافق طراز المقبض مع مواصفات كل شفرة قبل الطلب.",
+  "Cả hai thường dùng ngàm số 3. Hãy đối chiếu mẫu cán với thông số của từng lưỡi trước khi đặt hàng.",
+  "Karaniwang para sa hawakang blg. 3 ang dalawa. Bago umorder, tiyaking tugma ang hawakan sa bawat talim."
+ ],
+ "View the surgical blade size chart": [
+  "عرض جدول مقاسات الشفرات الجراحية",
+  "Xem bảng kích cỡ lưỡi dao mổ",
+  "Tingnan ang mga sukat ng talim ng bisturi"
+ ],
+ "Packaging example. Confirm the box count for each blade number.": [
+  "مثال على التغليف. تحقّق من عدد الشفرات في كل علبة لكل رقم.",
+  "Bao bì minh họa. Xác nhận số lưỡi mỗi hộp theo từng mã.",
+  "Halimbawa ng pakete. Kumpirmahin ang dami kada kahon para sa bawat numero."
+ ],
+ "Ask for blades per box, boxes per carton, minimum order quantity (MOQ) per reference and dispatch lead time for your destination.": [
+  "استفسر عن عدد الشفرات في العلبة وعدد العلب في الكرتون والحد الأدنى للطلب لكل صنف ومدة التجهيز للشحن.",
+  "Hỏi số lưỡi mỗi hộp, số hộp mỗi thùng, số lượng đặt tối thiểu theo mã và thời gian chuẩn bị hàng.",
+  "Itanong ang dami ng talim bawat kahon, mga kahon bawat karton, minimum na order bawat modelo at oras bago ipadala."
+ ],
+ "Surgical blade buying guides": [
+  "أدلة شراء الشفرات الجراحية",
+  "Hướng dẫn mua lưỡi dao mổ",
+  "Mga gabay sa pagbili ng talim ng bisturi"
+ ],
+ "No. 10 vs. 11 vs. 15 Scalpel Blades": [
+  "مقارنة شفرات المشرط رقم 10 و11 و15",
+  "So sánh lưỡi dao mổ số 10, 11 và 15",
+  "Paghahambing ng mga talim blg. 10, 11 at 15"
+ ],
+ "Surgical Blade Packaging and Sterilization": [
+  "تغليف الشفرات الجراحية وتعقيمها",
+  "Đóng gói và tiệt khuẩn lưỡi dao mổ",
+  "Pag-iimpake at isterilisasyon ng talim ng bisturi"
+ ],
+ "Carbon Steel vs. Stainless Steel Surgical Blades": [
+  "مقارنة شفرات الفولاذ الكربوني والفولاذ المقاوم للصدأ",
+  "So sánh lưỡi dao mổ bằng thép cacbon và thép không gỉ",
+  "Mga talim na carbon steel at stainless steel"
+ ],
+ "How to Choose a Surgical Blade Supplier": [
+  "كيفية اختيار مورّد الشفرات الجراحية",
+  "Cách chọn nhà cung cấp lưỡi dao mổ",
+  "Paano pumili ng supplier ng talim ng bisturi"
+ ],
+ "Surgical Blade Size Chart and Profiles": [
+  "جدول مقاسات الشفرات الجراحية وأشكالها",
+  "Bảng kích thước và kiểu lưỡi dao mổ",
+  "Mga sukat at hugis ng talim ng bisturi"
+ ],
+ "No. 11 Scalpel Blade": [
+  "شفرة مشرط رقم 11",
+  "Lưỡi dao mổ số 11",
+  "Talim ng bisturi blg. 11"
+ ],
+ "Request a Quote for No. 11": [
+  "اطلب عرض سعر للشفرة رقم 11",
+  "Yêu cầu báo giá lưỡi số 11",
+  "Humingi ng presyo para sa blg. 11"
+ ],
+ "No. 15 Scalpel Blade": [
+  "شفرة مشرط رقم 15",
+  "Lưỡi dao mổ số 15",
+  "Talim ng bisturi blg. 15"
+ ],
+ "Request a Quote for No. 15": [
+  "اطلب عرض سعر للشفرة رقم 15",
+  "Yêu cầu báo giá lưỡi số 15",
+  "Humingi ng presyo para sa blg. 15"
+ ],
  "INNOKANG | Surgical Blades, Sutures & Medical Devices": [
   "INNOKANG · شفرات جراحية وخيوط وأجهزة طبية",
   "INNOKANG · Lưỡi dao mổ, chỉ phẫu thuật và thiết bị y tế",

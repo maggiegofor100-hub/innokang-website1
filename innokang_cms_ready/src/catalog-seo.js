@@ -91,14 +91,14 @@ export const productCopy = {
     "name": "SURGICAL BLADES",
     "specifications": "Fitment No. 3 and No. 4 handles. Blade numbers shown in the catalogue: 10, 11, 12, 12D, 13, 14, 15, 15C, 16, 17, 18, 19, 20, 21, 22, 23, 24, 24D, 25, 26, 27, 34, 36 and 36D. Individually packed in aluminum foil bags. Gamma-ray sterilized. Material: carbon steel or stainless steel.",
     "en": {
-      "title": "Surgical Blades for No. 3 and No. 4 Handles",
-      "description": "Compare surgical blade sizes and numbers, carbon and stainless steel options, handle fit and foil packaging. Request a quotation by blade number.",
+      "title": "Surgical Blades | No. 11 and 15 Scalpel Blades",
+      "description": "Compare No. 11 and No. 15 scalpel blades, handle fit, carbon steel and stainless steel. Request a bulk quote by blade number, quantity and destination.",
       "spec": "Carbon or stainless steel · No. 3 and No. 4 handles",
       "intro": "Surgical blade numbers distinguish blade profiles. Use the exact number and suffix to compare materials and handle fit."
     },
     "es": {
-      "title": "Hojas de bisturí para mangos n.º 3 y 4",
-      "description": "Compare tamaños y números de hojas de bisturí, tipos de acero, mangos compatibles y envases individuales. Solicite una cotización por referencia.",
+      "title": "Hojas de bisturí | N.º 11 y 15",
+      "description": "Compare las hojas de bisturí n.º 11 y 15, los mangos y los tipos de acero. Solicite una cotización por número de hoja, cantidad y destino.",
       "spec": "Acero al carbono o inoxidable · Mangos n.º 3 y 4",
       "intro": "Los números de hoja identifican distintos perfiles. Indique el número completo y su sufijo para comparar materiales y compatibilidad con el mango."
     },
