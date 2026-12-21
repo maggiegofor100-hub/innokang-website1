@@ -128,7 +128,2193 @@ Object.assign(D.es, { SYRINGE: "Jeringas", NEEDLES: "Agujas", Subcategories: "Su
 Object.assign(D.zh,{"SURGICAL BLADES":"手术刀片","DISPOSABLE SCALPELS":"一次性手术刀","SURGICAL SUTURES":"外科缝合线","SYRINGES":"注射器","NEEDLES":"针头"});
 Object.assign(D.es,{"SURGICAL BLADES":"Hojas de bisturí","DISPOSABLE SCALPELS":"Bisturíes desechables","SURGICAL SUTURES":"Suturas quirúrgicas","SYRINGES":"Jeringas","NEEDLES":"Agujas"});
 
-let lang=(window.location.pathname==='/es'||window.location.pathname.startsWith('/es/'))?'es':'en';
+const languages = {en:'English',es:'Español',ar:'العربية',vi:'Tiếng Việt',fil:'Filipino'};
+const extra = ['ar','vi','fil'];
+const requested = new URLSearchParams(location.search).get('lang');
+const lang = /^\/es(?:\/|$)/.test(location.pathname) ? 'es' : extra.includes(requested) ? requested : 'en';
+const localized = extra.includes(lang);
+const rtl = lang === 'ar';
+document.documentElement.lang = lang;
+document.documentElement.dir = rtl ? 'rtl' : 'ltr';
+const style = document.createElement('style');
+style.textContent = `
+.site-header .language-picker{position:relative;flex-shrink:0;display:inline-flex;margin-inline-start:auto;margin-inline-end:0;z-index:105}
+.site-header .language-current{display:flex;align-items:center;justify-content:center;gap:4px;direction:ltr}
+.site-header .language-options{min-width:158px;max-height:min(55vh,320px);overflow:auto;overscroll-behavior:contain;direction:ltr;right:0;left:auto}
+.site-header .language-options button{display:flex;align-items:center;justify-content:space-between;gap:10px;font:14px/1.35 Arial,sans-serif;white-space:nowrap;padding:10px 12px;text-transform:none;letter-spacing:normal}
+.site-header .language-options button[aria-current=true]{background:#eef7f8;font-weight:700;color:#076681}
+.site-header .language-options button[aria-current=true]::after{content:"✓";color:#087e9b}
+.site-header .language-picker button:focus-visible{outline:2px solid #087e9b;outline-offset:-2px}
+html[dir=rtl] .language-options{left:0;right:auto}
+html[dir=rtl] :is(.brand,.footbrand,.innokang-topbar-contacts,.innokang-whatsapp-float,[href^="mailto:"],[href^="tel:"],input[type=email],input[type=tel],time){direction:ltr;unicode-bidi:isolate}
+html[dir=rtl] :is(.eyebrow,.kicker,.pill,.catbody,.products-dropdown-heading,.product-menu-card strong,.category-count,.category-meta){letter-spacing:normal}
+html[dir=rtl] :is(.hero h1,.section-head h2,.about h2,.page-hero h1,.catbody h3){line-height:1.34}
+html[dir=rtl] :is(.product-menu-card,.catbody,.product-card-body,.detail-box,.request-now,.footlinks,.home-blog-body,.category-copy,.blade-specs th,.blade-specs td){text-align:start}
+html[dir=rtl] .checks span:before{margin-left:9px;margin-right:0}
+html[dir=rtl] .catalog-links{border-left:none;border-right:3px solid #087e9b}
+html[dir=rtl] .catalog-links ul{padding:0 18px 0 0}
+html[dir=rtl] .hero-content{direction:ltr}
+html[dir=rtl] .hero-content>*{direction:rtl;text-align:right}
+html[dir=rtl] .hero .eyebrow{max-width:min(540px,52%)}
+html[dir=rtl] .hero .hero-actions{max-width:min(540px,52%)}
+html[dir=rtl] .hero .hero-actions a{text-align:center}
+html[dir=rtl] .hero .hero-actions .secondary{margin:0}
+html[dir=rtl] .hero h1{font-size:clamp(32px,3.85vw,54px)}
+html[dir=rtl] .navbtn{margin-left:0}
+html[dir=rtl] .blade-specs td{unicode-bidi:plaintext}
+html[lang=fil] .hero h1{font-size:clamp(32px,3.5vw,53px);line-height:1.15}
+html[lang=vi] .hero h1{line-height:1.16}
+html:is([lang=ar],[lang=vi],[lang=fil]) :is(.btn,.product-menu-card,.category-copy,.category-meta,.catbody,.detail-box,.request-submit,.footgrid>div){overflow-wrap:anywhere;white-space:normal;min-width:0}
+html:is([lang=ar],[lang=vi],[lang=fil]) .category-meta{flex-wrap:wrap}
+@media(min-width:701px){html[dir=rtl] .products-dropdown{left:auto;right:50%;transform:translateX(42%)}}
+@media(max-width:1024px){html[dir=rtl] .hero-content>*{margin-left:auto;margin-right:0}html[dir=rtl] .hero .eyebrow,html[dir=rtl] .hero .hero-actions{max-width:560px;margin-left:auto}}
+@media(max-width:1024px){.site-header .site-nav{flex-wrap:wrap;gap:10px 14px;height:auto;min-height:68px;padding:10px 0}.site-header .site-links{order:3;flex:0 0 100%;display:flex;overflow-x:auto;gap:18px;white-space:nowrap;align-items:center;padding:3px 0;font-size:14px}.site-header .site-links>a{flex-shrink:0}.site-header .nav-cta{margin:0;font-size:13px;padding:10px 12px}.site-header .products-dropdown{position:fixed;left:4%;right:4%;transform:none;width:92%;max-height:55vh;overflow:auto;margin-top:10px;top:auto;white-space:normal}}
+@media(max-width:540px){
+html:is([lang=ar],[lang=vi],[lang=fil]) .innokang-whatsapp-float span{display:none}
+html:is([lang=ar],[lang=vi],[lang=fil]) .innokang-whatsapp-float{padding:12px}
+html[dir=rtl] .innokang-whatsapp-float{right:auto;left:12px}
+html:is([lang=ar],[lang=vi],[lang=fil]) .hero-actions{padding-inline-end:44px}
+.site-header .site-nav{column-gap:6px}.site-header .site-nav .brand{font-size:clamp(15px,4.7vw,22px);letter-spacing:1px}.site-header .language-current{font-size:12px;gap:1px;padding:9px 6px}.site-header .nav-cta{font-size:12px;max-width:32%;white-space:normal;line-height:1.2;text-align:center;padding:9px 7px}.site-header .site-links{font-size:13px;gap:15px}.site-header .language-options{min-width:144px}.site-header .language-options button{padding:10px 8px}.site-header .language-current span{margin:0 2px}}
+`;
+document.head.appendChild(style);
+function languagePath(target){
+ const url=new URL(location.href);
+ const path=url.pathname.replace(/^\/es(?=\/|$)/,'')||'/';
+ url.pathname=target==='es'?'/es'+path:path;
+ if(extra.includes(target))url.searchParams.set('lang',target);
+ else url.searchParams.delete('lang');
+ return url.pathname+url.search+url.hash;
+}
+function addPicker(){
+ const nav=document.querySelector('header nav');
+ if(!nav||document.getElementById('innokang-language'))return;
+ const wrap=document.createElement('div');
+ wrap.id='innokang-language';
+ wrap.className='language-picker';
+ wrap.dataset.noTranslate='';
+ wrap.innerHTML='<button type="button" class="language-current" aria-label="Select language" aria-controls="innokang-options" aria-expanded="false">🌐 <span>'+lang.toUpperCase()+'</span>⌄</button><div id="innokang-options" class="language-options" hidden></div>';
+ const b=wrap.firstElementChild,opts=wrap.lastElementChild;
+ const choices=Object.entries(languages).map(([code,name])=>{
+  const button=document.createElement('button');
+  button.type='button';
+  button.dataset.lang=code;
+  button.lang=code;
+  button.dir=code==='ar'?'rtl':'ltr';
+  button.textContent=name;
+  if(lang===code)button.setAttribute('aria-current','true');
+  button.addEventListener('click',()=>{
+   toggle(false);
+   if(code!==lang)location.assign(languagePath(code));
+   else b.focus();
+  });
+  opts.appendChild(button);
+  return button;
+ });
+ nav.insertAdjacentElement('afterend',wrap);
+ function toggle(open){
+  opts.hidden=!open;
+  b.setAttribute('aria-expanded',String(open));
+  if(open){
+   opts.style.transform='';
+   const box=opts.getBoundingClientRect();
+   const shift=Math.max(8-box.left,Math.min(0,innerWidth-8-box.right));
+   if(shift)opts.style.transform='translateX('+shift+'px)';
+  }
+ }
+ b.addEventListener('click',()=>toggle(opts.hidden));
+ wrap.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){toggle(false);b.focus();return}
+  if(!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;
+  e.preventDefault();
+  if(opts.hidden)toggle(true);
+  const i=choices.indexOf(document.activeElement),n=choices.length;
+  choices[e.key==='End'?n-1:e.key==='Home'?0:e.key==='ArrowDown'?(i+1)%n:i<1?n-1:i-1].focus();
+ });
+ document.addEventListener('click',e=>{if(!wrap.contains(e.target))toggle(false)});
+ wrap.addEventListener('focusout',e=>{if(e.relatedTarget&&!wrap.contains(e.relatedTarget))toggle(false)});
+}
+
+if(localized){
+ const phrases={
+ "INNOKANG | Surgical Blades, Sutures & Medical Devices": [
+  "INNOKANG · شفرات جراحية وخيوط وأجهزة طبية",
+  "INNOKANG · Lưỡi dao mổ, chỉ phẫu thuật và thiết bị y tế",
+  "INNOKANG · Mga talim ng bisturi, sinulid sa operasyon at kagamitang medikal"
+ ],
+ "Home": [
+  "الرئيسية",
+  "Trang chủ",
+  "Home"
+ ],
+ "Products": [
+  "المنتجات",
+  "Sản phẩm",
+  "Mga produkto"
+ ],
+ "PRODUCT PORTFOLIO": [
+  "دليل المنتجات",
+  "Danh mục sản phẩm",
+  "Katalogo ng produkto"
+ ],
+ "VIEW ALL PRODUCTS →": [
+  "عرض كل المنتجات ←",
+  "Xem tất cả sản phẩm →",
+  "Tingnan ang lahat →"
+ ],
+ "INJECTION & PUNCTURES": [
+  "مستلزمات الحقن والوخز",
+  "Dụng cụ tiêm và chọc kim",
+  "Mga gamit sa iniksyon at pagbutas"
+ ],
+ "Explore injection & punctures and related healthcare supplies from INNOKANG.": [
+  "تعرّف على أقلام الحقن والمحاقن والإبر من INNOKANG.",
+  "Khám phá bút tiêm, bơm tiêm và kim của INNOKANG.",
+  "Tingnan ang mga injection pen, hiringgilya at karayom ng INNOKANG."
+ ],
+ "SURGICAL BLADE & SUTURES": [
+  "الشفرات والخيوط الجراحية",
+  "Lưỡi dao mổ và chỉ phẫu thuật",
+  "Mga talim ng bisturi at sinulid sa operasyon"
+ ],
+ "Explore surgical blade & sutures and related healthcare supplies from INNOKANG.": [
+  "تصفّح الشفرات والمشارط والخيوط الجراحية من INNOKANG.",
+  "Xem lưỡi dao mổ, dao mổ và chỉ phẫu thuật của INNOKANG.",
+  "Tingnan ang mga talim, bisturi at sinulid sa operasyon ng INNOKANG."
+ ],
+ "GASTROENTEROLOGY SERIES": [
+  "مستلزمات الجهاز الهضمي",
+  "Dụng cụ tiêu hóa và nội soi",
+  "Mga gamit sa gastroenterolohiya"
+ ],
+ "Explore gastroenterology series and related healthcare supplies from INNOKANG.": [
+  "اكتشف مستلزمات التنظير والجهاز الهضمي من INNOKANG.",
+  "Xem dụng cụ tiêu hóa và nội soi của INNOKANG.",
+  "Tuklasin ang mga gamit ng INNOKANG para sa endoscopy at gastroenterolohiya."
+ ],
+ "MEDICAL BAG&CATHETERS": [
+  "الأكياس والقساطر الطبية",
+  "Túi y tế và ống thông",
+  "Mga medikal na bag at catheter"
+ ],
+ "Explore medical bag&catheters and related healthcare supplies from INNOKANG.": [
+  "تصفّح الأكياس الطبية والقساطر بمقاسات مختلفة.",
+  "Xem các loại túi y tế và ống thông theo kích cỡ.",
+  "Tingnan ang mga sukat ng medikal na bag at catheter."
+ ],
+ "MEDICAL ACCESSORIES": [
+  "الملحقات الطبية",
+  "Phụ kiện y tế",
+  "Mga aksesoryang medikal"
+ ],
+ "Explore medical accessories and related healthcare supplies from INNOKANG.": [
+  "تعرّف على الوصلات والمحابس والملحقات الطبية من INNOKANG.",
+  "Xem đầu nối, khóa van và phụ kiện y tế của INNOKANG.",
+  "Tingnan ang mga konektor, balbula at iba pang aksesorya ng INNOKANG."
+ ],
+ "OTHERS": [
+  "منتجات أخرى",
+  "Sản phẩm khác",
+  "Iba pang produkto"
+ ],
+ "Explore others and related healthcare supplies from INNOKANG.": [
+  "تصفّح المزيد من المستلزمات الطبية من INNOKANG.",
+  "Khám phá thêm vật tư y tế của INNOKANG.",
+  "Tingnan ang iba pang suplay na medikal ng INNOKANG."
+ ],
+ "About Us": [
+  "من نحن",
+  "Giới thiệu",
+  "Tungkol sa amin"
+ ],
+ "Blog": [
+  "المدونة",
+  "Bài viết",
+  "Blog"
+ ],
+ "Contact": [
+  "تواصل معنا",
+  "Liên hệ",
+  "Kontak"
+ ],
+ "Get a Quote": [
+  "اطلب عرض سعر",
+  "Nhận báo giá",
+  "Humingi ng presyo"
+ ],
+ "Medical Products · Global Supply": [
+  "منتجات طبية · توريد عالمي",
+  "Sản phẩm y tế · Cung ứng toàn cầu",
+  "Mga produktong medikal · Pandaigdigang suplay"
+ ],
+ "Reliable Medical Supplies for Better Healthcare": [
+  "مستلزمات طبية موثوقة لرعاية صحية أفضل",
+  "Vật tư y tế đáng tin cậy cho dịch vụ chăm sóc tốt hơn",
+  "Maaasahang kagamitang medikal para sa mas mahusay na pangangalaga"
+ ],
+ "INNOKANG supports healthcare distributors and professional buyers with medical products and surgical supplies.": [
+  "توفّر INNOKANG المنتجات الطبية والمستلزمات الجراحية للموزّعين وفرق المشتريات في قطاع الرعاية الصحية.",
+  "INNOKANG cung cấp thiết bị y tế và vật tư phẫu thuật cho các nhà phân phối và đơn vị thu mua chuyên ngành.",
+  "Nagbibigay ang INNOKANG ng mga produktong medikal at gamit sa operasyon sa mga distributor at propesyonal na mamimili."
+ ],
+ "Explore Products": [
+  "تصفّح المنتجات",
+  "Xem sản phẩm",
+  "Tingnan ang mga produkto"
+ ],
+ "Contact Our Team": [
+  "تواصل مع فريقنا",
+  "Liên hệ với chúng tôi",
+  "Kausapin ang aming team"
+ ],
+ "Our Products": [
+  "منتجاتنا",
+  "Sản phẩm của chúng tôi",
+  "Aming mga produkto"
+ ],
+ "Explore Our Product Categories": [
+  "تصفّح فئات المنتجات",
+  "Khám phá các nhóm sản phẩm",
+  "Pumili ng kategorya ng produkto"
+ ],
+ "Browse our medical product portfolio by category. Contact us for specifications, availability and quotations.": [
+  "تصفّح المنتجات الطبية حسب الفئة. تواصل معنا لمعرفة المواصفات والتوافر والأسعار.",
+  "Tìm sản phẩm y tế theo nhóm. Liên hệ với chúng tôi để biết thông số kỹ thuật, tình trạng hàng và giá.",
+  "Tingnan ang mga produkto ayon sa kategorya. Makipag-ugnayan para sa mga detalye, presyo at pagkakaroon ng stock."
+ ],
+ "Explore injection & punctures from INNOKANG.": [
+  "أقلام الحقن والمحاقن والإبر.",
+  "Bút tiêm, bơm tiêm và các loại kim.",
+  "Mga injection pen, hiringgilya at karayom."
+ ],
+ "VIEW CATEGORY →": [
+  "عرض الفئة ←",
+  "Xem danh mục →",
+  "Tingnan ang kategorya →"
+ ],
+ "Explore surgical blade & sutures from INNOKANG.": [
+  "شفرات ومشارط وخيوط جراحية بمقاسات متنوعة.",
+  "Lưỡi dao mổ, dao mổ và chỉ phẫu thuật nhiều kích cỡ.",
+  "Iba’t ibang sukat ng talim, bisturi at sinulid sa operasyon."
+ ],
+ "Explore gastroenterology series from INNOKANG.": [
+  "أدوات التنظير وأنابيب فغر المعدة.",
+  "Dụng cụ nội soi và ống mở thông dạ dày.",
+  "Mga gamit sa endoscopy at mga gastrostomy tube."
+ ],
+ "Explore medical bag&catheters from INNOKANG.": [
+  "أكياس تجميع البول والقساطر والأكياس الطبية الأخرى.",
+  "Túi đựng nước tiểu, ống thông và các loại túi y tế khác.",
+  "Mga bag para sa ihi, catheter at iba pang medikal na bag."
+ ],
+ "Explore medical accessories from INNOKANG.": [
+  "محابس طبية ووصلات لوير وملحقات خطوط التسريب.",
+  "Khóa van, đầu nối Luer và phụ kiện dây truyền dịch.",
+  "Mga balbula, konektor na Luer at aksesorya para sa IV."
+ ],
+ "Explore others from INNOKANG.": [
+  "حلقات بلاستيبيل والضمادات والمواد الهلامية الطبية.",
+  "Vòng Plastibell, băng vết thương và gel y tế.",
+  "Mga singsing na Plastibell, pantakip sa sugat at gel na medikal."
+ ],
+ "About INNOKANG": [
+  "عن INNOKANG",
+  "Về INNOKANG",
+  "Tungkol sa INNOKANG"
+ ],
+ "Your Partner for Medical Product Sourcing": [
+  "شريكك في توريد المنتجات الطبية",
+  "Đối tác tìm nguồn cung ứng sản phẩm y tế",
+  "Katuwang mo sa paghahanap ng suplay na medikal"
+ ],
+ "We aim to make medical product sourcing clear and efficient for distributors, importers and professional buyers. Share your requirements with our team to discuss suitable products and cooperation opportunities.": [
+  "نساعد الموزّعين والمستوردين وفرق المشتريات على اختيار المنتجات الطبية وطلبها بسهولة. أرسل لنا احتياجاتك لنناقش الخيارات المناسبة وفرص التعاون.",
+  "Chúng tôi giúp nhà phân phối, nhà nhập khẩu và đội ngũ thu mua tìm nguồn hàng y tế dễ dàng hơn. Hãy chia sẻ nhu cầu để cùng lựa chọn sản phẩm và thảo luận cơ hội hợp tác.",
+  "Tinutulungan namin ang mga distributor, importer at mamimili na makahanap ng angkop na produktong medikal. Ibahagi ang mga kailangan ninyo para mapag-usapan natin ang mga pagpipilian at paraan ng pagtutulungan."
+ ],
+ "Product sourcing": [
+  "توفير المنتجات",
+  "Tìm nguồn hàng",
+  "Paghahanap ng produkto"
+ ],
+ "Bulk order inquiries": [
+  "استفسارات طلبات الجملة",
+  "Yêu cầu mua số lượng lớn",
+  "Mga tanong sa maramihang order"
+ ],
+ "Export communication": [
+  "تنسيق الصادرات",
+  "Hỗ trợ xuất khẩu",
+  "Koordinasyon sa pag-export"
+ ],
+ "Talk to Our Team": [
+  "تحدّث مع فريقنا",
+  "Trao đổi với chúng tôi",
+  "Makipag-usap sa amin"
+ ],
+ "Insights & Updates": [
+  "مقالات ومستجدات",
+  "Kiến thức và tin tức",
+  "Mga gabay at balita"
+ ],
+ "From Our Blog": [
+  "أحدث مقالاتنا",
+  "Bài viết mới nhất",
+  "Mga bagong artikulo"
+ ],
+ "Product knowledge and company updates will be published here.": [
+  "تعرّف على منتجاتنا وآخر أخبار الشركة.",
+  "Tìm hiểu về sản phẩm và tin tức công ty.",
+  "Alamin ang tungkol sa mga produkto at balita ng kumpanya."
+ ],
+ "Buying Guide": [
+  "دليل الشراء",
+  "Hướng dẫn mua hàng",
+  "Gabay sa pagbili"
+ ],
+ "Surgical Suture Types and Materials": [
+  "أنواع الخيوط الجراحية ومواد تصنيعها",
+  "Các loại chỉ phẫu thuật và vật liệu",
+  "Mga uri at materyal ng sinulid sa operasyon"
+ ],
+ "Compare nine materials, from braided PGA to monofilament nylon, and prepare a request for a suture quote.": [
+  "قارن بين تسع مواد، من خيوط PGA المجدولة إلى النايلون أحادي الشعيرة، وجهّز طلب عرض السعر.",
+  "So sánh chín vật liệu, từ chỉ PGA đa sợi bện đến chỉ nylon đơn sợi, để chuẩn bị yêu cầu báo giá.",
+  "Ihambing ang siyam na materyal, mula sa tinirintas na PGA hanggang sa monofilament na nylon, at ihanda ang kahilingan sa presyo."
+ ],
+ "Read the Guide": [
+  "اقرأ الدليل",
+  "Đọc hướng dẫn",
+  "Basahin ang gabay"
+ ],
+ "Product Guide": [
+  "دليل المنتج",
+  "Hướng dẫn sản phẩm",
+  "Gabay sa produkto"
+ ],
+ "How to Use a Silicone Enema Bag": [
+  "كيفية استخدام كيس الحقنة الشرجية المصنوع من السيليكون",
+  "Cách sử dụng túi thụt tháo bằng silicone",
+  "Paano gamitin ang silicone na enema bag"
+ ],
+ "Identify the parts in the photo, learn how the clamp controls flow and check which pieces you can reuse.": [
+  "تعرّف على الأجزاء في الصورة ودور المشبك في ضبط التدفق والأجزاء التي يمكن إعادة استخدامها.",
+  "Nhận biết các bộ phận trong ảnh, cách kẹp điều chỉnh dòng chảy và những bộ phận có thể tái sử dụng.",
+  "Kilalanin ang mga bahagi sa larawan, kung paano kinokontrol ng clamp ang daloy at kung alin ang maaaring gamitin muli."
+ ],
+ "Clinical Product Guide": [
+  "دليل سريري للمنتج",
+  "Hướng dẫn sản phẩm lâm sàng",
+  "Klinikal na gabay sa produkto"
+ ],
+ "How Is a Plastibell Circumcision Device Used?": [
+  "كيف يستخدم المختصون جهاز بلاستيبيل للختان؟",
+  "Nhân viên y tế sử dụng dụng cụ cắt bao quy đầu Plastibell như thế nào?",
+  "Paano ginagamit ng propesyonal na pangkalusugan ang Plastibell sa pagtutuli?"
+ ],
+ "A professional overview of patient assessment, clinician-led use, aftercare, safety and product selection.": [
+  "نظرة مهنية على تقييم المريض والاستخدام بإشراف الطبيب والرعاية اللاحقة والسلامة واختيار المنتج.",
+  "Tổng quan chuyên môn về đánh giá người bệnh, sử dụng bởi nhân viên y tế, chăm sóc sau thủ thuật, an toàn và lựa chọn sản phẩm.",
+  "Pangkalahatang gabay sa pagsusuri ng pasyente, paggamit ng propesyonal, pangangalaga pagkatapos ng pamamaraan, kaligtasan at pagpili ng produkto."
+ ],
+ "View All Blogs →": [
+  "جميع المقالات ←",
+  "Xem tất cả bài viết →",
+  "Lahat ng artikulo →"
+ ],
+ "Looking for a Reliable Medical Product Partner?": [
+  "هل تبحث عن شريك موثوق لتوريد المنتجات الطبية؟",
+  "Bạn cần đối tác cung ứng sản phẩm y tế đáng tin cậy?",
+  "Naghahanap ba kayo ng maaasahang tagapagtustos ng produktong medikal?"
+ ],
+ "Send us your product list or sourcing requirements. Our team will get back to you.": [
+  "أرسل قائمة المنتجات المطلوبة أو تفاصيل احتياجاتك وسيتواصل معك فريقنا.",
+  "Gửi danh sách sản phẩm hoặc yêu cầu thu mua. Chúng tôi sẽ liên hệ lại với bạn.",
+  "Ipadala ang listahan ng produkto o mga kailangan ninyo. Makikipag-ugnayan kami sa inyo."
+ ],
+ "Send an Inquiry": [
+  "أرسل استفسارًا",
+  "Gửi yêu cầu",
+  "Magpadala ng tanong"
+ ],
+ "Contact Us": [
+  "اتصل بنا",
+  "Liên hệ với chúng tôi",
+  "Makipag-ugnayan sa amin"
+ ],
+ "Tell Us What You Need": [
+  "أخبرنا باحتياجاتك",
+  "Bạn cần gì?",
+  "Ano ang kailangan ninyo?"
+ ],
+ "Contact INNOKANG for product details, specifications and business inquiries.": [
+  "تواصل مع INNOKANG للاستفسارات التجارية وتفاصيل المنتجات والمواصفات.",
+  "Liên hệ INNOKANG để hỏi về sản phẩm, thông số kỹ thuật và hợp tác kinh doanh.",
+  "Makipag-ugnayan sa INNOKANG para sa mga detalye, espesipikasyon at tanong tungkol sa negosyo."
+ ],
+ "Email": [
+  "البريد الإلكتروني",
+  "Email",
+  "Email"
+ ],
+ "Telephone": [
+  "الهاتف",
+  "Điện thoại",
+  "Telepono"
+ ],
+ "Medical products and sourcing solutions for global healthcare buyers.": [
+  "منتجات طبية وخدمات توريد للمشترين في قطاع الرعاية الصحية حول العالم.",
+  "Sản phẩm y tế và dịch vụ tìm nguồn cung cho các đơn vị thu mua trên toàn cầu.",
+  "Mga produktong medikal at serbisyo sa paghahanap ng suplay para sa mga mamimili sa buong mundo."
+ ],
+ "Quick Links": [
+  "روابط سريعة",
+  "Liên kết nhanh",
+  "Mga link"
+ ],
+ "WhatsApp: +86 187 2477 1925": [
+  "واتساب: ‎+86 187 2477 1925",
+  "WhatsApp: +86 187 2477 1925",
+  "WhatsApp: +86 187 2477 1925"
+ ],
+ "Tel: +86 187 2477 1925": [
+  "الهاتف: ‎+86 187 2477 1925",
+  "Điện thoại: +86 187 2477 1925",
+  "Telepono: +86 187 2477 1925"
+ ],
+ "© 2026 INNOKANG. All rights reserved.": [
+  "© 2026 INNOKANG. جميع الحقوق محفوظة.",
+  "© 2026 INNOKANG. Bảo lưu mọi quyền.",
+  "© 2026 INNOKANG. Nakalaan ang lahat ng karapatan."
+ ],
+ "Click outside the image or press Esc to close": [
+  "انقر خارج الصورة أو اضغط Esc للإغلاق",
+  "Nhấp ra ngoài ảnh hoặc nhấn Esc để đóng",
+  "Pindutin ang Esc o mag-click sa labas ng larawan upang isara"
+ ],
+ "Select language": [
+  "اختر اللغة",
+  "Chọn ngôn ngữ",
+  "Pumili ng wika"
+ ],
+ "Main navigation": [
+  "التنقل الرئيسي",
+  "Điều hướng chính",
+  "Pangunahing menu"
+ ],
+ "Product categories": [
+  "فئات المنتجات",
+  "Danh mục sản phẩm",
+  "Mga kategorya ng produkto"
+ ],
+ "Show product categories": [
+  "عرض فئات المنتجات",
+  "Hiện danh mục sản phẩm",
+  "Ipakita ang mga kategorya"
+ ],
+ "Close enlarged image": [
+  "إغلاق الصورة المكبرة",
+  "Đóng ảnh phóng to",
+  "Isara ang pinalaking larawan"
+ ],
+ "Enlarged product image": [
+  "صورة مكبرة للمنتج",
+  "Ảnh sản phẩm phóng to",
+  "Pinalaking larawan ng produkto"
+ ],
+ "Medical professionals preparing surgical instruments": [
+  "فريق طبي يجهّز الأدوات الجراحية",
+  "Nhân viên y tế chuẩn bị dụng cụ phẫu thuật",
+  "Mga kawani ng ospital na naghahanda ng instrumento sa operasyon"
+ ],
+ "Surgeon wearing a surgical mask in an operating room with a scalpel, suture and syringe": [
+  "جرّاح يرتدي كمامة في غرفة العمليات مع مشرط وخيط جراحي ومحقنة",
+  "Bác sĩ đeo khẩu trang trong phòng mổ cùng dao mổ, chỉ khâu và bơm tiêm",
+  "Siruhano na nakamaskara sa silid-operasyon na may bisturi, sinulid at hiringgilya"
+ ],
+ "Braided silk surgical suture with a curved needle and individual pack": [
+  "خيط جراحي حريري مجدول مع إبرة منحنية وعبوة فردية",
+  "Chỉ phẫu thuật lụa bện kèm kim cong và bao bì riêng",
+  "Tinirintas na sinulid na sutla na may kurbadong karayom at sariling pakete"
+ ],
+ "Blue silicone enema bag with coiled tubing, clamp, connector, tips, hook and storage pouch": [
+  "كيس حقنة شرجية أزرق من السيليكون مع أنبوب ومشبك ووصلة وفوهات وخطاف وحقيبة",
+  "Túi thụt tháo silicone màu xanh có ống, kẹp, đầu nối, vòi, móc và túi đựng",
+  "Asul na enema bag na may tubo, clamp, konektor, mga dulo, kawit at lalagyan"
+ ],
+ "INNOKANG social media": [
+  "حسابات INNOKANG على مواقع التواصل",
+  "Mạng xã hội của INNOKANG",
+  "INNOKANG sa social media"
+ ],
+ "About INNOKANG | Qingdao Medical Products Supplier in China": [
+  "عن INNOKANG · مورّد منتجات طبية من تشينغداو، الصين",
+  "Giới thiệu INNOKANG · Nhà cung cấp thiết bị y tế tại Thanh Đảo",
+  "Tungkol sa INNOKANG · Tagapagtustos ng kagamitang medikal sa Qingdao"
+ ],
+ "ABOUT INNOKANG · QINGDAO, CHINA": [
+  "عن INNOKANG · تشينغداو، الصين",
+  "Về INNOKANG · Thanh Đảo, Trung Quốc",
+  "Tungkol sa INNOKANG · Qingdao, China"
+ ],
+ "Your Trusted Partner in Medical Products": [
+  "شريكك الموثوق في المنتجات الطبية",
+  "Đối tác đáng tin cậy về sản phẩm y tế",
+  "Katuwang na maaasahan sa mga produktong medikal"
+ ],
+ "Connecting medical products from China with global healthcare markets.": [
+  "نربط المنتجات الطبية من الصين بأسواق الرعاية الصحية حول العالم.",
+  "Kết nối sản phẩm y tế Trung Quốc với thị trường toàn cầu.",
+  "Inihahatid namin ang mga produktong medikal mula sa China sa pandaigdigang merkado."
+ ],
+ "Who We Are": [
+  "من نحن",
+  "Chúng tôi là ai",
+  "Sino kami"
+ ],
+ "A Medical Products Supplier Based in Qingdao, China": [
+  "مورّد منتجات طبية في تشينغداو، الصين",
+  "Nhà cung cấp sản phẩm y tế tại Thanh Đảo, Trung Quốc",
+  "Tagapagtustos ng produktong medikal sa Qingdao, China"
+ ],
+ "Based in Qingdao, China, INNOKANG is a professional medical products supplier dedicated to providing a wide range of medical devices, surgical instruments, and healthcare consumables to customers worldwide.": [
+  "تتخذ INNOKANG من تشينغداو في الصين مقرًا لها، وتورّد الأجهزة الطبية والأدوات الجراحية والمستهلكات الصحية للعملاء حول العالم.",
+  "Có trụ sở tại Thanh Đảo, Trung Quốc, INNOKANG cung cấp nhiều dòng thiết bị y tế, dụng cụ phẫu thuật và vật tư tiêu hao cho khách hàng toàn cầu.",
+  "Mula sa Qingdao, China, nagsusuplay ang INNOKANG ng mga aparatong medikal, instrumento sa operasyon at iba pang suplay sa buong mundo."
+ ],
+ "With a strong focus on the international medical products market, we specialize in supplying products across several key categories, including Surgical Blades & Sutures, Injection & Puncture Products, Gastroenterology Series, Circumcision Devices, Medical Bags & Catheters, and other medical accessories.": [
+  "نورد للأسواق الدولية الشفرات والخيوط الجراحية ومستلزمات الحقن والوخز وأدوات الجهاز الهضمي وأجهزة الختان والأكياس والقساطر والملحقات الطبية.",
+  "Các nhóm hàng xuất khẩu chính gồm lưỡi dao mổ, chỉ khâu, dụng cụ tiêm chọc, dụng cụ tiêu hóa, dụng cụ cắt bao quy đầu, túi y tế, ống thông và phụ kiện.",
+  "Kabilang sa aming mga produkto ang talim ng bisturi, sinulid, gamit sa iniksyon, gastroenterolohiya at pagtutuli, mga bag, catheter at aksesoryang medikal."
+ ],
+ "We understand that every healthcare market has its own requirements. That is why we focus on understanding our customers' needs and providing suitable product solutions, reliable communication, and efficient international trade services.": [
+  "لكل سوق متطلبات مختلفة. ندرس احتياجات عملائنا ونقترح المنتجات المناسبة مع متابعة واضحة لإجراءات التجارة الدولية.",
+  "Mỗi thị trường có yêu cầu riêng. Chúng tôi tìm hiểu nhu cầu khách hàng, đề xuất sản phẩm phù hợp và hỗ trợ giao dịch quốc tế.",
+  "May sariling pangangailangan ang bawat merkado. Nakikinig kami sa mga mamimili, nagmumungkahi ng angkop na produkto at tumutulong sa pag-aangkat."
+ ],
+ "Whether you are a medical distributor, importer, wholesaler, or healthcare procurement company, we aim to make your sourcing process easier and more efficient.": [
+  "نساعد الموزعين والمستوردين وتجار الجملة وشركات المشتريات الطبية على تبسيط إجراءات التوريد.",
+  "Chúng tôi giúp nhà phân phối, nhà nhập khẩu, nhà bán buôn và đơn vị thu mua y tế tìm nguồn hàng thuận tiện hơn.",
+  "Pinadadali namin ang paghahanap ng suplay para sa mga distributor, importer, mamamakyaw at mga kompanya ng pagbiling medikal."
+ ],
+ "What We Do": [
+  "خدماتنا",
+  "Hoạt động của chúng tôi",
+  "Ang ginagawa namin"
+ ],
+ "Medical Product Categories We Focus On": [
+  "فئات المنتجات الطبية الرئيسية",
+  "Các nhóm sản phẩm y tế chính",
+  "Pangunahing kategorya ng produkto"
+ ],
+ "Product sourcing support for international medical distributors, importers and professional buyers.": [
+  "دعم الموزعين والمستوردين وفرق المشتريات الدولية في اختيار المنتجات الطبية.",
+  "Hỗ trợ tìm nguồn hàng cho nhà phân phối, nhà nhập khẩu và đơn vị thu mua quốc tế.",
+  "Tulong sa paghahanap ng produkto para sa mga distributor, importer at mamimili sa buong mundo."
+ ],
+ "Circumcision Devices": [
+  "أجهزة الختان",
+  "Dụng cụ cắt bao quy đầu",
+  "Mga gamit sa pagtutuli"
+ ],
+ "Circumcision devices and associated medical products.": [
+  "أجهزة الختان والمستلزمات الطبية ذات الصلة.",
+  "Dụng cụ cắt bao quy đầu và vật tư liên quan.",
+  "Mga aparato at suplay na medikal para sa pagtutuli."
+ ],
+ "Additional medical products to support a broad range of sourcing requirements.": [
+  "مستلزمات طبية إضافية لتلبية مختلف احتياجات الشراء.",
+  "Các sản phẩm y tế khác phù hợp với nhiều nhu cầu thu mua.",
+  "Iba pang kagamitang medikal para sa sari-saring pangangailangan."
+ ],
+ "Our Commitment": [
+  "التزامنا",
+  "Cam kết của chúng tôi",
+  "Aming pangako"
+ ],
+ "Built on Professionalism, Integrity and Partnership": [
+  "المهنية والنزاهة والشراكة",
+  "Chuyên nghiệp, chính trực và hợp tác",
+  "Propesyonalismo, katapatan at pakikipagtulungan"
+ ],
+ "We believe medical products are more than commodities — they are connected to healthcare, safety, and people's lives.": [
+  "ندرك أن المنتجات الطبية ترتبط مباشرة بالرعاية الصحية وسلامة الناس وحياتهم.",
+  "Chúng tôi hiểu rằng sản phẩm y tế gắn liền với sức khỏe, sự an toàn và tính mạng con người.",
+  "Mahalaga sa kalusugan, kaligtasan at buhay ng mga tao ang mga produktong medikal."
+ ],
+ "Our Mission": [
+  "رسالتنا",
+  "Sứ mệnh",
+  "Aming misyon"
+ ],
+ "To connect quality medical products from China with global healthcare markets, making medical sourcing more accessible, efficient, and reliable.": [
+  "نسهّل الحصول على منتجات طبية عالية الجودة من الصين للأسواق العالمية ونعمل على موثوقية التوريد وكفاءته.",
+  "Đưa sản phẩm y tế chất lượng từ Trung Quốc tới thị trường toàn cầu, giúp việc thu mua thuận tiện, hiệu quả và đáng tin cậy.",
+  "Ilapit ang de-kalidad na produktong medikal mula sa China sa mga mamimili sa buong mundo at gawing mas madali at maaasahan ang pagbili."
+ ],
+ "Our Vision": [
+  "رؤيتنا",
+  "Tầm nhìn",
+  "Aming pananaw"
+ ],
+ "To become a trusted international partner in the medical products industry and contribute to better healthcare worldwide.": [
+  "نطمح أن نكون شريكًا دوليًا موثوقًا للمنتجات الطبية وأن نساهم في تحسين الرعاية الصحية عالميًا.",
+  "Trở thành đối tác quốc tế đáng tin cậy trong ngành sản phẩm y tế và góp phần nâng cao chất lượng chăm sóc sức khỏe toàn cầu.",
+  "Maging mapagkakatiwalaang katuwang sa mga produktong medikal at makatulong sa pagpapabuti ng pangangalagang pangkalusugan sa buong mundo."
+ ],
+ "Our Promise": [
+  "وعدنا",
+  "Lời hứa",
+  "Ang aming pangako"
+ ],
+ "To build long-term partnerships through professional service, honest communication, and a customer-oriented approach.": [
+  "نبني شراكات طويلة الأمد بالخدمة المهنية والتواصل الصادق والاهتمام باحتياجات العميل.",
+  "Xây dựng quan hệ lâu dài bằng dịch vụ chuyên nghiệp, trao đổi trung thực và chú trọng nhu cầu khách hàng.",
+  "Bumuo ng pangmatagalang ugnayan sa pamamagitan ng propesyonal na serbisyo, katapatan at pag-unawa sa mamimili."
+ ],
+ "Let's Build a Reliable Medical Products Partnership": [
+  "لنبنِ شراكة موثوقة لتوريد المنتجات الطبية",
+  "Cùng hợp tác cung ứng sản phẩm y tế",
+  "Magtulungan tayo sa pagkuha ng mga produktong medikal"
+ ],
+ "Tell us about your product needs and target market. Our team looks forward to hearing from you.": [
+  "أخبرنا بالمنتجات المطلوبة والسوق المستهدفة. يسعدنا التواصل معك.",
+  "Cho chúng tôi biết sản phẩm bạn cần và thị trường mục tiêu. Chúng tôi mong nhận được tin từ bạn.",
+  "Ibahagi sa amin ang mga kailangan ninyong produkto at ang target na merkado."
+ ],
+ "Qingdao, China": [
+  "تشينغداو، الصين",
+  "Thanh Đảo, Trung Quốc",
+  "Qingdao, China"
+ ],
+ "Information": [
+  "معلومات",
+  "Thông tin",
+  "Impormasyon"
+ ],
+ "Medical Device Buying Guides | INNOKANG": [
+  "أدلة شراء الأجهزة الطبية · INNOKANG | INNOKANG",
+  "Hướng dẫn mua thiết bị y tế · INNOKANG | INNOKANG",
+  "Gabay sa pagbili ng kagamitang medikal · INNOKANG | INNOKANG"
+ ],
+ "Medical Product Insights": [
+  "مقالات عن المنتجات الطبية",
+  "Kiến thức về sản phẩm y tế",
+  "Kaalaman tungkol sa mga produktong medikal"
+ ],
+ "Helpful information for distributors, importers and professional medical product buyers.": [
+  "معلومات للموزعين والمستوردين ومسؤولي مشتريات المنتجات الطبية.",
+  "Thông tin cho nhà phân phối, nhà nhập khẩu và đơn vị thu mua y tế.",
+  "Impormasyon para sa mga distributor, importer at mamimili ng produktong medikal."
+ ],
+ "Buyer Resources": [
+  "موارد للمشترين",
+  "Tài liệu cho người mua",
+  "Mga sanggunian para sa mamimili"
+ ],
+ "Product Knowledge & Updates": [
+  "معلومات المنتجات وآخر المستجدات",
+  "Kiến thức và tin tức sản phẩm",
+  "Mga impormasyon at balita sa produkto"
+ ],
+ "Explore practical topics to prepare your product inquiries and sourcing discussions.": [
+  "مواضيع عملية لمساعدتك على إعداد طلبات الشراء ومناقشة التوريد.",
+  "Các chủ đề thực tế giúp bạn chuẩn bị yêu cầu và trao đổi với nhà cung cấp.",
+  "Mga praktikal na paksa para sa pagtatanong at pakikipag-usap sa mga supplier."
+ ],
+ "Injection Pens: Product Types, Key Features and Sourcing Considerations": [
+  "أقلام الحقن وأنواعها ومواصفاتها واعتبارات الشراء",
+  "Bút tiêm, phân loại, đặc điểm và lưu ý khi mua",
+  "Mga uri, katangian at dapat isaalang-alang sa pagbili ng injection pen"
+ ],
+ "A practical overview of injection pen types, device features, compatibility, packaging and documentation for medical product buyers.": [
+  "دليل للمشترين حول أنواع الأقلام وخصائصها وتوافقها وتغليفها ووثائقها.",
+  "Tổng quan về loại bút tiêm, tính năng, khả năng tương thích, bao bì và hồ sơ sản phẩm.",
+  "Gabay sa mga uri ng pen, katangian, pagkakatugma, pakete at dokumento."
+ ],
+ "Surgical Blade Sizes and Types": [
+  "مقاسات الشفرات الجراحية وأنواعها",
+  "Kích cỡ và loại lưỡi dao mổ",
+  "Mga sukat at uri ng talim ng bisturi"
+ ],
+ "Compare scalpel blade numbers, profiles, steel options and packaging before placing a bulk order.": [
+  "قارن أرقام الشفرات وأشكالها وأنواع الفولاذ والتغليف قبل طلب الجملة.",
+  "So sánh số hiệu, hình dạng, loại thép và bao bì lưỡi dao trước khi mua số lượng lớn.",
+  "Ihambing ang mga numero, hugis, uri ng bakal at pakete ng talim bago umorder nang maramihan."
+ ],
+ "Buyer Guide": [
+  "دليل المشتري",
+  "Hướng dẫn cho người mua",
+  "Gabay ng mamimili"
+ ],
+ "How to Prepare a Medical Product Inquiry": [
+  "كيفية إعداد استفسار عن منتج طبي",
+  "Cách chuẩn bị yêu cầu báo giá sản phẩm y tế",
+  "Paano magtanong tungkol sa produktong medikal"
+ ],
+ "Include the product name, intended application, preferred specifications, estimated quantity, packaging requirements and destination market when requesting a quotation.": [
+  "عند طلب عرض سعر، اذكر اسم المنتج والاستخدام والمواصفات والكمية والتغليف والسوق المستهدفة.",
+  "Khi yêu cầu báo giá, hãy nêu tên sản phẩm, mục đích, thông số, số lượng, quy cách đóng gói và thị trường.",
+  "Isama sa kahilingan ang pangalan ng produkto, gamit, detalye, dami, pakete at target na merkado."
+ ],
+ "Discuss Your Requirements": [
+  "ناقش احتياجاتك معنا",
+  "Trao đổi nhu cầu",
+  "Talakayin ang inyong pangangailangan"
+ ],
+ "Product Knowledge": [
+  "معلومات المنتجات",
+  "Kiến thức sản phẩm",
+  "Kaalaman sa produkto"
+ ],
+ "What to Check in Product Specifications": [
+  "ما الذي يجب مراجعته في مواصفات المنتج؟",
+  "Cần kiểm tra gì trong thông số sản phẩm?",
+  "Ano ang dapat suriin sa mga detalye ng produkto?"
+ ],
+ "Review materials, dimensions, model options, packaging information and applicable documentation with your supplier before confirming an order.": [
+  "راجع مع المورّد المواد والأبعاد والنماذج والتغليف والوثائق قبل تأكيد الطلب.",
+  "Kiểm tra vật liệu, kích thước, mẫu mã, bao bì và hồ sơ với nhà cung cấp trước khi xác nhận đơn.",
+  "Suriin ang materyal, sukat, modelo, pakete at mga dokumento kasama ang supplier bago kumpirmahin ang order."
+ ],
+ "Sourcing Tips": [
+  "نصائح للتوريد",
+  "Mẹo tìm nguồn hàng",
+  "Mga payo sa pagbili"
+ ],
+ "Building a Clear Sourcing Checklist": [
+  "إعداد قائمة واضحة لمتطلبات الشراء",
+  "Lập danh sách yêu cầu thu mua",
+  "Paggawa ng malinaw na listahan ng mga kailangan"
+ ],
+ "A clear product list and specification checklist can help buyers and suppliers communicate efficiently during the sourcing process.": [
+  "تسهّل قائمة المنتجات والمواصفات الواضحة التواصل بين المشتري والمورّد.",
+  "Danh sách sản phẩm và thông số rõ ràng giúp trao đổi với nhà cung cấp hiệu quả hơn.",
+  "Mas madali ang talakayan ng mamimili at supplier kapag malinaw ang listahan ng produkto at detalye."
+ ],
+ "Contact INNOKANG": [
+  "تواصل مع INNOKANG",
+  "Liên hệ INNOKANG",
+  "Makipag-ugnayan sa INNOKANG"
+ ],
+ "Contact INNOKANG | Medical Product Inquiry": [
+  "تواصل مع INNOKANG · استفسارات المنتجات الطبية",
+  "Liên hệ INNOKANG · Yêu cầu sản phẩm y tế",
+  "Makipag-ugnayan sa INNOKANG · Mga tanong sa produkto"
+ ],
+ "Contact our team for product details, specifications, quotations and business inquiries.": [
+  "تواصل معنا لمعرفة تفاصيل المنتجات ومواصفاتها وأسعارها ومناقشة التعاون.",
+  "Liên hệ để nhận thông tin sản phẩm, thông số, báo giá và trao đổi hợp tác.",
+  "Makipag-ugnayan para sa mga detalye, presyo at mga tanong tungkol sa negosyo."
+ ],
+ "Get in Touch": [
+  "تواصل معنا",
+  "Liên lạc",
+  "Makipag-ugnayan"
+ ],
+ "We Welcome Your Inquiry": [
+  "نرحب باستفساراتك",
+  "Chúng tôi sẵn lòng hỗ trợ",
+  "Malugod naming tinatanggap ang inyong mga tanong"
+ ],
+ "Send us your product requirements and preferred specifications.": [
+  "أرسل متطلباتك والمواصفات المفضلة.",
+  "Gửi yêu cầu và thông số sản phẩm bạn cần.",
+  "Ipadala ang mga produkto at detalyeng kailangan ninyo."
+ ],
+ "Send a Product Inquiry": [
+  "أرسل استفسارًا عن منتج",
+  "Gửi yêu cầu sản phẩm",
+  "Magtanong tungkol sa produkto"
+ ],
+ "Use the buttons below to contact us directly. Include the product name and quantity in your message.": [
+  "استخدم الأزرار أدناه للتواصل المباشر وأدرج اسم المنتج والكمية في رسالتك.",
+  "Liên hệ trực tiếp qua các nút bên dưới. Vui lòng ghi tên sản phẩm và số lượng trong tin nhắn.",
+  "Gamitin ang mga pindutan sa ibaba. Isama ang pangalan ng produkto at dami sa mensahe."
+ ],
+ "Inquire via WhatsApp": [
+  "استفسر عبر واتساب",
+  "Hỏi qua WhatsApp",
+  "Magtanong sa WhatsApp"
+ ],
+ "INNOKANG Product Information": [
+  "معلومات منتجات INNOKANG",
+  "Thông tin sản phẩm INNOKANG",
+  "Impormasyon sa produkto ng INNOKANG"
+ ],
+ "Specifications:": [
+  "المواصفات",
+  "Thông số kỹ thuật",
+  "Mga detalye"
+ ],
+ "Request Specifications and a Quote": [
+  "اطلب المواصفات وعرض سعر",
+  "Yêu cầu thông số và báo giá",
+  "Humingi ng detalye at presyo"
+ ],
+ "Related resources": [
+  "منتجات وأدلة ذات صلة",
+  "Sản phẩm và tài liệu liên quan",
+  "Kaugnay na produkto at gabay"
+ ],
+ "REQUEST NOW": [
+  "أرسل طلبك",
+  "Gửi yêu cầu",
+  "Magpadala ng kahilingan"
+ ],
+ "Send us your inquiry and our team will get back to you.": [
+  "أرسل استفسارك وسيرد عليك فريقنا.",
+  "Gửi yêu cầu để chúng tôi liên hệ lại.",
+  "Ipadala ang inyong tanong at sasagot ang aming team."
+ ],
+ "Full Name *": [
+  "الاسم الكامل *",
+  "Họ và tên *",
+  "Buong pangalan *"
+ ],
+ "Your full name": [
+  "اسمك الكامل",
+  "Nhập họ tên",
+  "Ilagay ang buong pangalan"
+ ],
+ "Email Address *": [
+  "البريد الإلكتروني *",
+  "Địa chỉ email *",
+  "Email *"
+ ],
+ "Phone / WhatsApp (Optional)": [
+  "الهاتف أو واتساب (اختياري)",
+  "Điện thoại / WhatsApp (không bắt buộc)",
+  "Telepono / WhatsApp (opsyonal)"
+ ],
+ "Country code + phone number (optional)": [
+  "رمز الدولة ورقم الهاتف (اختياري)",
+  "Mã quốc gia và số điện thoại (không bắt buộc)",
+  "Country code at telepono (opsyonal)"
+ ],
+ "Inquiry Details *": [
+  "تفاصيل الاستفسار *",
+  "Nội dung yêu cầu *",
+  "Detalye ng tanong *"
+ ],
+ "Please tell us the quantity, specifications, destination market and any questions.": [
+  "اذكر الكمية والمواصفات والسوق المستهدفة وأي أسئلة لديك.",
+  "Vui lòng cho biết số lượng, thông số, thị trường và câu hỏi của bạn.",
+  "Ilagay ang dami, mga detalye, target na merkado at mga tanong."
+ ],
+ "Website": [
+  "الموقع الإلكتروني",
+  "Trang web",
+  "Website"
+ ],
+ "SUBMIT INQUIRY": [
+  "إرسال الاستفسار",
+  "Gửi yêu cầu",
+  "Ipadala ang tanong"
+ ],
+ "Interested in This Product?": [
+  "هل يهمك هذا المنتج؟",
+  "Bạn quan tâm đến sản phẩm này?",
+  "Interesado ba kayo sa produktong ito?"
+ ],
+ "Contact our team for product specifications and quotations.": [
+  "تواصل معنا لطلب المواصفات والأسعار.",
+  "Liên hệ để nhận thông số và báo giá.",
+  "Makipag-ugnayan para sa mga detalye at presyo."
+ ],
+ "Request Information": [
+  "طلب معلومات",
+  "Yêu cầu thông tin",
+  "Humingi ng impormasyon"
+ ],
+ "Company": [
+  "الشركة",
+  "Công ty",
+  "Kumpanya"
+ ],
+ "Request a Suture Quote": [
+  "اطلب عرض سعر للخيوط",
+  "Yêu cầu báo giá chỉ khâu",
+  "Humingi ng presyo ng sinulid"
+ ],
+ "Compare nine surgical suture materials": [
+  "قارن تسع مواد للخيوط الجراحية",
+  "So sánh chín vật liệu chỉ phẫu thuật",
+  "Ihambing ang siyam na materyal ng sinulid"
+ ],
+ "Please specify the material, USP size, thread length, needle configuration, quantity and destination market.": [
+  "اذكر المادة ومقاس USP وطول الخيط والإبرة والكمية والسوق المستهدفة.",
+  "Ghi vật liệu, cỡ USP, chiều dài chỉ, loại kim, số lượng và thị trường.",
+  "Ilagay ang materyal, sukat na USP, haba, uri ng karayom, dami at merkado."
+ ],
+ "Injection pen buying guide": [
+  "دليل شراء أقلام الحقن",
+  "Hướng dẫn mua bút tiêm",
+  "Gabay sa pagbili ng injection pen"
+ ],
+ "Plastibell circumcision device": [
+  "جهاز الختان بلاستيبيل",
+  "Dụng cụ cắt bao quy đầu Plastibell",
+  "Plastibell para sa pagtutuli"
+ ],
+ "Request a size chart and quote": [
+  "اطلب جدول المقاسات والأسعار",
+  "Yêu cầu bảng kích cỡ và báo giá",
+  "Humingi ng mga sukat at presyo"
+ ],
+ "Frequently Asked Questions": [
+  "الأسئلة الشائعة",
+  "Câu hỏi thường gặp",
+  "Mga madalas itanong"
+ ],
+ "Plastibell device guide": [
+  "دليل جهاز بلاستيبيل",
+  "Hướng dẫn về Plastibell",
+  "Gabay sa Plastibell"
+ ],
+ "Surgical Blades": [
+  "الشفرات الجراحية",
+  "Lưỡi dao mổ",
+  "Mga talim ng bisturi"
+ ],
+ "Compare scalpel blade numbers, steel options and packaging for your order.": [
+  "قارن أرقام الشفرات وأنواع الفولاذ والتغليف قبل الطلب.",
+  "So sánh số hiệu lưỡi dao, loại thép và quy cách đóng gói.",
+  "Ihambing ang numero ng talim, bakal at pakete para sa inyong order."
+ ],
+ "Blade materials and handle fit": [
+  "مواد الشفرات وتوافق المقابض",
+  "Vật liệu và cán dao tương thích",
+  "Materyal ng talim at angkop na hawakan"
+ ],
+ "Surgical blade specifications": [
+  "مواصفات الشفرات الجراحية",
+  "Thông số lưỡi dao mổ",
+  "Detalye ng talim ng bisturi"
+ ],
+ "Blade numbers": [
+  "أرقام الشفرات",
+  "Số hiệu lưỡi dao",
+  "Mga numero ng talim"
+ ],
+ "Material": [
+  "المادة",
+  "Vật liệu",
+  "Materyal"
+ ],
+ "Carbon steel or stainless steel": [
+  "فولاذ كربوني أو مقاوم للصدأ",
+  "Thép carbon hoặc thép không gỉ",
+  "Carbon steel o stainless steel"
+ ],
+ "Scalpel handles": [
+  "مقابض المشارط",
+  "Cán dao mổ",
+  "Mga hawakan ng bisturi"
+ ],
+ "No. 3 and No. 4 depending on the blade. Confirm fit for each reference.": [
+  "المقبض رقم 3 أو 4 حسب الشفرة. تحقق من توافق كل طراز.",
+  "Cán số 3 hoặc 4 tùy lưỡi. Xác nhận độ tương thích cho từng mã.",
+  "Blg. 3 o 4 depende sa talim. Suriin ang tugma sa bawat modelo."
+ ],
+ "Packaging": [
+  "التغليف",
+  "Đóng gói",
+  "Pakete"
+ ],
+ "Individual aluminum foil bags. Gamma sterilized.": [
+  "أكياس فردية من رقائق الألومنيوم. تعقيم بأشعة غاما.",
+  "Túi nhôm riêng từng chiếc. Tiệt trùng bằng tia gamma.",
+  "Isa-isa sa aluminum foil. Isterilisado gamit ang gamma radiation."
+ ],
+ "Request a Quote by Blade Number": [
+  "اطلب عرض سعر حسب رقم الشفرة",
+  "Báo giá theo số hiệu lưỡi dao",
+  "Humingi ng presyo ayon sa numero ng talim"
+ ],
+ "Send the blade number, handle reference, steel type, quantity per size and destination country.": [
+  "أرسل رقم الشفرة وطراز المقبض ونوع الفولاذ والكمية لكل مقاس وبلد الوجهة.",
+  "Gửi số hiệu lưỡi, mã cán dao, loại thép, số lượng từng cỡ và nước nhận hàng.",
+  "Ibigay ang numero ng talim, hawakan, uri ng bakal, dami bawat sukat at bansang padadalhan."
+ ],
+ "Medical Device & Surgical Supply Catalogue | INNOKANG": [
+  "دليل المنتجات الطبية والجراحية · INNOKANG | INNOKANG",
+  "Danh mục vật tư y tế và phẫu thuật · INNOKANG | INNOKANG",
+  "Katalogo ng gamit sa medisina at operasyon · INNOKANG | INNOKANG"
+ ],
+ "INNOKANG Product Portfolio": [
+  "دليل منتجات INNOKANG",
+  "Danh mục sản phẩm INNOKANG",
+  "Mga produkto ng INNOKANG"
+ ],
+ "Medical Products & Surgical Supplies": [
+  "المنتجات الطبية والمستلزمات الجراحية",
+  "Sản phẩm y tế và vật tư phẫu thuật",
+  "Mga produktong medikal at gamit sa operasyon"
+ ],
+ "Explore our product range by category. Select a category to view available products, details and specifications.": [
+  "اختر فئة لاستعراض المنتجات وتفاصيلها ومواصفاتها.",
+  "Chọn một danh mục để xem sản phẩm, thông tin chi tiết và thông số kỹ thuật.",
+  "Pumili ng kategorya para makita ang mga produkto at detalye."
+ ],
+ "Product Catalogue": [
+  "دليل المنتجات",
+  "Danh mục sản phẩm",
+  "Katalogo ng produkto"
+ ],
+ "Explore Our Categories": [
+  "تصفّح الفئات",
+  "Khám phá các danh mục",
+  "Mga kategorya"
+ ],
+ "Six focused product categories for healthcare professionals and global distributors.": [
+  "ست فئات للمختصين في الرعاية الصحية والموزعين حول العالم.",
+  "Sáu nhóm sản phẩm cho nhân viên y tế và nhà phân phối toàn cầu.",
+  "Anim na kategorya para sa mga propesyonal at distributor sa buong mundo."
+ ],
+ "Compare DI and D2 injection pens, insulin syringes, pen needles and biopsy needles. Find elastomeric pumps and veterinary IV sets by model.": [
+  "قارن بين أقلام DI وD2 ومحاقن الأنسولين وإبر الخزعة والمضخات المرنة وأطقم التسريب البيطرية.",
+  "So sánh bút DI và D2, bơm tiêm insulin, kim sinh thiết, bơm đàn hồi và bộ truyền dịch thú y.",
+  "Ihambing ang mga DI at D2 pen, hiringgilya ng insulin, karayom sa biopsy, bomba at IV set para sa hayop."
+ ],
+ "VIEW PRODUCTS →": [
+  "عرض المنتجات ←",
+  "Xem sản phẩm →",
+  "Tingnan ang mga produkto →"
+ ],
+ "Compare surgical blades, disposable scalpels and absorbable or non-absorbable sutures. Request blade sizes, suture materials and packaging details.": [
+  "قارن الشفرات والمشارط أحادية الاستخدام والخيوط القابلة للامتصاص وغير القابلة له. اطلب المقاسات والمواد وتفاصيل التغليف.",
+  "So sánh lưỡi dao, dao mổ dùng một lần, chỉ tự tiêu và không tiêu theo cỡ, vật liệu và quy cách đóng gói.",
+  "Ihambing ang mga talim, bisturing minsanang gamit at mga sinulid na natutunaw o hindi. Alamin ang sukat, materyal at pakete."
+ ],
+ "Compare endoscopic biopsy forceps, hemoclips, snares, stone baskets and PEG tubes by working length, tip design or French size.": [
+  "قارن ملاقط الخزعة والمشابك والعُرى وسلال استخراج الحصى وأنابيب PEG حسب الطول والشكل والمقاس.",
+  "So sánh kìm sinh thiết, kẹp cầm máu, thòng lọng, rọ lấy sỏi và ống PEG theo chiều dài, hình dáng và cỡ.",
+  "Ihambing ang forceps, clip, snare, basket sa pagkuha ng bato at mga PEG tube ayon sa haba, hugis at sukat."
+ ],
+ "Source urine leg bags, ostomy pouches, silicone enema kits, Foley catheters and hemodialysis kits. Compare sizes and included accessories.": [
+  "قارن مقاسات أكياس البول والفغرات وأطقم الحقن الشرجية وقساطر فولي وأطقم غسيل الكلى وملحقاتها.",
+  "So sánh túi nước tiểu, túi hậu môn nhân tạo, bộ thụt tháo, ống thông Foley và bộ lọc máu theo cỡ và phụ kiện.",
+  "Tingnan ang sukat at aksesorya ng mga bag para sa ihi at ostomy, enema kit, Foley catheter at hemodialysis kit."
+ ],
+ "Browse two-way and three-way stopcocks, Luer lock connectors and other medical accessories. Request specifications and export quotations.": [
+  "قارن المحابس الثنائية والثلاثية ووصلات لوير والملحقات الطبية واطلب مواصفات التصدير والأسعار.",
+  "So sánh khóa hai và ba ngả, đầu nối Luer Lock và các phụ kiện y tế. Liên hệ để nhận thông số và báo giá.",
+  "Ihambing ang mga two-way at three-way na balbula, Luer Lock at mga aksesoryang medikal. Humingi ng detalye at presyo."
+ ],
+ "Review Plastibell ring diameters, hydrogel dressings, lubricant sachets, pipette tips, specimen cups and ultrasound gel packaging.": [
+  "تصفّح مقاسات حلقات بلاستيبيل والضمادات والمزلّقات ورؤوس الماصات وأكواب العينات وجل الموجات فوق الصوتية.",
+  "Xem vòng Plastibell, băng hydrogel, gel bôi trơn, đầu típ pipet, cốc đựng mẫu và gel siêu âm.",
+  "Tingnan ang mga singsing na Plastibell, hydrogel dressing, lubricant, pipette tip, lalagyan ng sample at ultrasound gel."
+ ],
+ "Can't Find the Product You Need?": [
+  "لم تجد المنتج المطلوب؟",
+  "Bạn chưa tìm thấy sản phẩm cần mua?",
+  "Hindi makita ang produktong kailangan?"
+ ],
+ "Send us your product list or sourcing requirements.": [
+  "أرسل قائمة المنتجات أو متطلبات الشراء.",
+  "Gửi danh sách sản phẩm hoặc yêu cầu thu mua của bạn.",
+  "Ipadala ang inyong listahan ng produkto o pangangailangan."
+ ],
+ "All Products": [
+  "جميع المنتجات",
+  "Tất cả sản phẩm",
+  "Lahat ng produkto"
+ ],
+ "Browse categories on the homepage": [
+  "تصفّح الفئات في الصفحة الرئيسية",
+  "Xem danh mục trên trang chủ",
+  "Tingnan ang mga kategorya sa home page"
+ ],
+ "← ALL CATEGORIES": [
+  "→ جميع الفئات",
+  "← Tất cả danh mục",
+  "← Lahat ng kategorya"
+ ],
+ "Looking for a specific medical product? Contact the INNOKANG team for product specifications, availability and quotations.": [
+  "تبحث عن منتج محدد؟ تواصل مع INNOKANG للمواصفات والتوافر والأسعار.",
+  "Bạn cần sản phẩm cụ thể? Liên hệ INNOKANG để biết thông số, tình trạng hàng và giá.",
+  "May hinahanap na produkto? Makipag-ugnayan sa INNOKANG para sa mga detalye, stock at presyo."
+ ],
+ "Sending your inquiry…": [
+  "جارٍ إرسال استفسارك…",
+  "Đang gửi yêu cầu…",
+  "Ipinapadala ang tanong…"
+ ],
+ "Thank you! Your inquiry has been submitted successfully.": [
+  "شكرًا لك، تم إرسال استفسارك بنجاح.",
+  "Cảm ơn bạn! Đã gửi yêu cầu thành công.",
+  "Salamat! Naipadala na ang inyong tanong."
+ ],
+ "Unable to submit. Please try again.": [
+  "تعذّر الإرسال. حاول مجددًا.",
+  "Không thể gửi. Vui lòng thử lại.",
+  "Hindi maipadala. Subukang muli."
+ ],
+ "Surgical blade sizes and buying guide": [
+  "دليل شراء الشفرات ومقاساتها",
+  "Hướng dẫn chọn mua và kích cỡ lưỡi dao mổ",
+  "Gabay sa pagbili at sukat ng talim ng bisturi"
+ ],
+ "Injection & Punctures": [
+  "مستلزمات الحقن والوخز",
+  "Dụng cụ tiêm và chọc kim",
+  "Mga gamit sa iniksyon at pagbutas"
+ ],
+ "Surgical Blade & Sutures": [
+  "الشفرات والخيوط الجراحية",
+  "Lưỡi dao mổ và chỉ phẫu thuật",
+  "Mga talim ng bisturi at sinulid sa operasyon"
+ ],
+ "Gastroenterology Series": [
+  "مستلزمات الجهاز الهضمي",
+  "Dụng cụ tiêu hóa và nội soi",
+  "Mga gamit sa gastroenterolohiya"
+ ],
+ "Medical Bag&Catheters": [
+  "الأكياس والقساطر الطبية",
+  "Túi y tế và ống thông",
+  "Mga medikal na bag at catheter"
+ ],
+ "Medical Accessories": [
+  "الملحقات الطبية",
+  "Phụ kiện y tế",
+  "Mga aksesoryang medikal"
+ ],
+ "Surgical Blades & Sutures": [
+  "الشفرات والخيوط الجراحية",
+  "Lưỡi dao mổ và chỉ phẫu thuật",
+  "Mga talim ng bisturi at sinulid sa operasyon"
+ ],
+ "Surgical blades, disposable scalpels, and a range of surgical sutures for professional medical supply channels.": [
+  "تصفّح الشفرات والمشارط والخيوط الجراحية من INNOKANG.",
+  "Xem lưỡi dao mổ, dao mổ và chỉ phẫu thuật của INNOKANG.",
+  "Tingnan ang mga talim, bisturi at sinulid sa operasyon ng INNOKANG."
+ ],
+ "Injection & Puncture Products": [
+  "مستلزمات الحقن والوخز",
+  "Dụng cụ tiêm và chọc kim",
+  "Mga gamit sa iniksyon at pagbutas"
+ ],
+ "Injection pens, syringes, needles, and related medical accessories.": [
+  "تعرّف على أقلام الحقن والمحاقن والإبر من INNOKANG.",
+  "Khám phá bút tiêm, bơm tiêm và kim của INNOKANG.",
+  "Tingnan ang mga injection pen, hiringgilya at karayom ng INNOKANG."
+ ],
+ "Endoscopic and gastrointestinal devices, accessories, and procedure-related products.": [
+  "اكتشف مستلزمات التنظير والجهاز الهضمي من INNOKANG.",
+  "Xem dụng cụ tiêu hóa và nội soi của INNOKANG.",
+  "Tuklasin ang mga gamit ng INNOKANG para sa endoscopy at gastroenterolohiya."
+ ],
+ "Medical Bags & Catheters": [
+  "الأكياس والقساطر الطبية",
+  "Túi y tế và ống thông",
+  "Mga medikal na bag at catheter"
+ ],
+ "Medical bags, catheters, and related healthcare consumables.": [
+  "أكياس تجميع البول والقساطر والأكياس الطبية الأخرى.",
+  "Túi đựng nước tiểu, ống thông và các loại túi y tế khác.",
+  "Mga bag para sa ihi, catheter at iba pang medikal na bag."
+ ],
+ "How to use a silicone enema bag": [
+  "كيفية استخدام كيس الحقنة الشرجية المصنوع من السيليكون",
+  "Cách sử dụng túi thụt tháo bằng silicone",
+  "Paano gamitin ang silicone na enema bag"
+ ],
+ "Product guide": [
+  "دليل المنتج",
+  "Hướng dẫn sản phẩm",
+  "Gabay sa produkto"
+ ],
+ "Other Medical Products | INNOKANG": [
+  "منتجات أخرى | INNOKANG",
+  "Sản phẩm khác | INNOKANG",
+  "Iba pang produkto | INNOKANG"
+ ],
+ "Medical Bags & Catheters | INNOKANG": [
+  "الأكياس والقساطر الطبية | INNOKANG",
+  "Túi y tế và ống thông | INNOKANG",
+  "Mga medikal na bag at catheter | INNOKANG"
+ ],
+ "Gastroenterology & Endoscopy Devices | INNOKANG": [
+  "مستلزمات الجهاز الهضمي | INNOKANG",
+  "Dụng cụ tiêu hóa và nội soi | INNOKANG",
+  "Mga gamit sa gastroenterolohiya | INNOKANG"
+ ],
+ "Injection Pens, Syringes & Needles | INNOKANG": [
+  "مستلزمات الحقن والوخز | INNOKANG",
+  "Dụng cụ tiêm và chọc kim | INNOKANG",
+  "Mga gamit sa iniksyon at pagbutas | INNOKANG"
+ ],
+ "Surgical Blades & Sutures | INNOKANG": [
+  "الشفرات والخيوط الجراحية | INNOKANG",
+  "Lưỡi dao mổ và chỉ phẫu thuật | INNOKANG",
+  "Mga talim ng bisturi at sinulid sa operasyon | INNOKANG"
+ ],
+ "Medical Accessories | INNOKANG": [
+  "الملحقات الطبية | INNOKANG",
+  "Phụ kiện y tế | INNOKANG",
+  "Mga aksesoryang medikal | INNOKANG"
+ ],
+ "View all products in INJECTION & PUNCTURES": [
+  "عرض جميع منتجات مستلزمات الحقن والوخز",
+  "Xem tất cả sản phẩm thuộc Dụng cụ tiêm và chọc kim",
+  "Tingnan lahat sa Mga gamit sa iniksyon at pagbutas"
+ ],
+ "View all products in SURGICAL BLADE & SUTURES": [
+  "عرض جميع منتجات الشفرات والخيوط الجراحية",
+  "Xem tất cả sản phẩm thuộc Lưỡi dao mổ và chỉ phẫu thuật",
+  "Tingnan lahat sa Mga talim ng bisturi at sinulid sa operasyon"
+ ],
+ "View all products in GASTROENTEROLOGY SERIES": [
+  "عرض جميع منتجات مستلزمات الجهاز الهضمي",
+  "Xem tất cả sản phẩm thuộc Dụng cụ tiêu hóa và nội soi",
+  "Tingnan lahat sa Mga gamit sa gastroenterolohiya"
+ ],
+ "View all products in MEDICAL BAG&CATHETERS": [
+  "عرض جميع منتجات الأكياس والقساطر الطبية",
+  "Xem tất cả sản phẩm thuộc Túi y tế và ống thông",
+  "Tingnan lahat sa Mga medikal na bag at catheter"
+ ],
+ "View all products in MEDICAL ACCESSORIES": [
+  "عرض جميع منتجات الملحقات الطبية",
+  "Xem tất cả sản phẩm thuộc Phụ kiện y tế",
+  "Tingnan lahat sa Mga aksesoryang medikal"
+ ],
+ "View all products in OTHERS": [
+  "عرض جميع منتجات منتجات أخرى",
+  "Xem tất cả sản phẩm thuộc Sản phẩm khác",
+  "Tingnan lahat sa Iba pang produkto"
+ ],
+ "Plastibell Circumcision Ring, 11–19 mm": [
+  "حلقة ختان بلاستيبيل، 11–19 مم",
+  "Vòng cắt bao quy đầu Plastibell 11–19 mm",
+  "Singsing na Plastibell sa pagtutuli, 11–19 mm"
+ ],
+ "Plastibell Circumcision Ring": [
+  "حلقة ختان بلاستيبيل، 11–19 مم",
+  "Vòng cắt bao quy đầu Plastibell 11–19 mm",
+  "Singsing na Plastibell sa pagtutuli, 11–19 mm"
+ ],
+ "Disposable plastic ring · 11–19 mm": [
+  "حلقة بلاستيكية أحادية الاستخدام · 11–19 مم",
+  "Vòng nhựa dùng một lần · 11–19 mm",
+  "Plastik na singsing na minsanang gamit · 11–19 mm"
+ ],
+ "Three-Way Stopcock with Optional Extension Tube": [
+  "محبس ثلاثي مع أنبوب تمديد اختياري",
+  "Khóa ba ngả có tùy chọn dây nối",
+  "Three-way stopcock na may opsyonal na tubo"
+ ],
+ "three way stopcock": [
+  "محبس ثلاثي مع أنبوب تمديد اختياري",
+  "Khóa ba ngả có tùy chọn dây nối",
+  "Three-way stopcock na may opsyonal na tubo"
+ ],
+ "Three ports · Optional extension tubing": [
+  "ثلاث فتحات · أنبوب تمديد اختياري",
+  "Ba cổng · Dây nối tùy chọn",
+  "Tatlong port · Opsyonal na karugtong na tubo"
+ ],
+ "Reusable Silicone Enema Bag Kit": [
+  "طقم حقنة شرجية بكيس سيليكون قابل لإعادة الاستخدام",
+  "Bộ túi thụt tháo silicone tái sử dụng",
+  "Reusable na silicone enema bag kit"
+ ],
+ "SILICONE ENEMA BAG KIT": [
+  "طقم حقنة شرجية بكيس سيليكون قابل لإعادة الاستخدام",
+  "Bộ túi thụt tháo silicone tái sử dụng",
+  "Reusable na silicone enema bag kit"
+ ],
+ "Reusable silicone bag · Tubing and nozzle kit": [
+  "كيس سيليكون قابل لإعادة الاستخدام · أنبوب وفوهات",
+  "Túi silicone tái sử dụng · Bộ ống và vòi",
+  "Magagamit muli na silicone bag · Tubo at mga dulo"
+ ],
+ "Endoscopic Injection Needles, 160–230 cm Sheaths": [
+  "إبر حقن بالمنظار بغمد 160–230 سم",
+  "Kim tiêm nội soi có vỏ 160–230 cm",
+  "Mga karayom sa endoscopy, kaluban na 160–230 cm"
+ ],
+ "Endoscopic Injection Needle": [
+  "إبر حقن بالمنظار بغمد 160–230 سم",
+  "Kim tiêm nội soi có vỏ 160–230 cm",
+  "Mga karayom sa endoscopy, kaluban na 160–230 cm"
+ ],
+ "5 mm needle option · 160–230 cm sheaths": [
+  "خيار إبرة 5 مم · أغمدة 160–230 سم",
+  "Tùy chọn kim 5 mm · Vỏ 160–230 cm",
+  "Opsyong 5 mm na karayom · Kaluban na 160–230 cm"
+ ],
+ "Surgical Blades for No. 3 and No. 4 Handles": [
+  "شفرات جراحية للمقبضين رقم 3 و4",
+  "Lưỡi dao mổ cho cán số 3 và 4",
+  "Mga talim ng bisturi para sa hawakang blg. 3 at 4"
+ ],
+ "Carbon or stainless steel · No. 3 and No. 4 handles": [
+  "فولاذ كربوني أو مقاوم للصدأ · مقبضان رقم 3 و4",
+  "Thép carbon hoặc không gỉ · Cán số 3 và 4",
+  "Carbon o stainless steel · Hawakang blg. 3 at 4"
+ ],
+ "DI Disposable Injection Pen with Dose Window": [
+  "قلم حقن DI أحادي الاستخدام بنافذة للجرعة",
+  "Bút tiêm DI dùng một lần có cửa sổ hiển thị liều",
+  "DI injection pen na minsanang gamit na may bintana ng dosis"
+ ],
+ "DI DISPOSABLE INJECTION PEN": [
+  "قلم حقن DI أحادي الاستخدام بنافذة للجرعة",
+  "Bút tiêm DI dùng một lần có cửa sổ hiển thị liều",
+  "DI injection pen na minsanang gamit na may bintana ng dosis"
+ ],
+ "DI model · Dose window and rotary selector": [
+  "طراز DI · نافذة للجرعة وقرص اختيار",
+  "Mẫu DI · Cửa sổ hiển thị liều và núm xoay",
+  "Modelong DI · Bintana at pihitan ng dosis"
+ ],
+ "Hydrogel Burn Dressing": [
+  "ضمادة هيدروجيل للحروق",
+  "Băng hydrogel cho vết bỏng",
+  "Hydrogel na pantakip sa paso"
+ ],
+ "Burn Dressing Relieve Burn Gel": [
+  "ضمادة هيدروجيل للحروق",
+  "Băng hydrogel cho vết bỏng",
+  "Hydrogel na pantakip sa paso"
+ ],
+ "Hydrogel dressing · Adhesive gel": [
+  "ضمادة هيدروجيل · جل لاصق",
+  "Băng hydrogel · Gel dính",
+  "Pantakip na hydrogel · Gel na pandikit"
+ ],
+ "310 mL Enema Bulb and Douche Kit": [
+  "طقم غسيل بمضخة حقنة شرجية 310 مل",
+  "Bộ bóng thụt rửa 310 ml",
+  "Enema bulb at douche kit na 310 mL"
+ ],
+ "Enema Bulb Vaginal Douche": [
+  "طقم غسيل بمضخة حقنة شرجية 310 مل",
+  "Bộ bóng thụt rửa 310 ml",
+  "Enema bulb at douche kit na 310 mL"
+ ],
+ "310 mL rubber bulb · Blue or black": [
+  "مضخة مطاطية 310 مل · زرقاء أو سوداء",
+  "Bóng cao su 310 ml · Xanh dương hoặc đen",
+  "Gomang bulb na 310 mL · Asul o itim"
+ ],
+ "Two-Way Medical Stopcock": [
+  "محبس طبي ثنائي الاتجاه",
+  "Khóa y tế hai ngả",
+  "Two-way na balbulang medikal"
+ ],
+ "Two way stopcock": [
+  "محبس طبي ثنائي الاتجاه",
+  "Khóa y tế hai ngả",
+  "Two-way na balbulang medikal"
+ ],
+ "Two-way plastic valve · Individual blister": [
+  "صمام بلاستيكي ثنائي · تغليف فردي",
+  "Van nhựa hai ngả · Vỉ riêng",
+  "Two-way na plastik na balbula · Indibidwal na pakete"
+ ],
+ "Endoscopic Multi-Band Ligator, 4–9 Bands": [
+  "جهاز ربط بالمنظار من 4 إلى 9 حلقات",
+  "Bộ thắt vòng nội soi 4–9 vòng",
+  "Pangligasyon sa endoscopy, 4–9 na banda"
+ ],
+ "Multi-Band Ligator": [
+  "جهاز ربط بالمنظار من 4 إلى 9 حلقات",
+  "Bộ thắt vòng nội soi 4–9 vòng",
+  "Pangligasyon sa endoscopy, 4–9 na banda"
+ ],
+ "Endoscopic ligator · 4, 5, 6, 7, 8 or 9 bands": [
+  "جهاز ربط بالمنظار · 4 أو 5 أو 6 أو 7 أو 8 أو 9 حلقات",
+  "Bộ thắt nội soi · 4, 5, 6, 7, 8 hoặc 9 vòng",
+  "Pangligasyon sa endoscopy · 4, 5, 6, 7, 8 o 9 na banda"
+ ],
+ "D2 Disposable Injection Pen": [
+  "قلم حقن D2 أحادي الاستخدام",
+  "Bút tiêm D2 dùng một lần",
+  "D2 injection pen na minsanang gamit"
+ ],
+ "D2 model · Disposable pen format": [
+  "طراز D2 · قلم أحادي الاستخدام",
+  "Mẫu D2 · Bút dùng một lần",
+  "Modelong D2 · Pen na minsanang gamit"
+ ],
+ "Disposable Scalpels in Individual Foil Packs": [
+  "مشارط أحادية الاستخدام في عبوات فردية",
+  "Dao mổ dùng một lần trong túi nhôm riêng",
+  "Mga bisturing minsanang gamit sa indibidwal na pakete"
+ ],
+ "DISPOSABLE SCALPELS": [
+  "مشارط أحادية الاستخدام في عبوات فردية",
+  "Dao mổ dùng một lần trong túi nhôm riêng",
+  "Mga bisturing minsanang gamit sa indibidwal na pakete"
+ ],
+ "Foil-packed scalpel · Carbon or stainless steel": [
+  "مشرط في غلاف معدني · فولاذ كربوني أو مقاوم للصدأ",
+  "Dao mổ đóng túi nhôm · Thép carbon hoặc không gỉ",
+  "Bisturi sa pakete ng foil · Carbon o stainless steel"
+ ],
+ "Medical Lubricant Jelly Sachets, 3 g and 5 g": [
+  "أكياس جل مزلّق طبي 3 و5 غ",
+  "Gói gel bôi trơn y tế 3 g và 5 g",
+  "Medikal na lubricant sa sachet, 3 g at 5 g"
+ ],
+ "Medical Lubricant Jelly Sachet": [
+  "أكياس جل مزلّق طبي 3 و5 غ",
+  "Gói gel bôi trơn y tế 3 g và 5 g",
+  "Medikal na lubricant sa sachet, 3 g at 5 g"
+ ],
+ "Water-soluble jelly · 3 g and 5 g sachets": [
+  "جل قابل للذوبان في الماء · أكياس 3 و5 غ",
+  "Gel tan trong nước · Gói 3 g và 5 g",
+  "Gel na natutunaw sa tubig · Sachet na 3 g at 5 g"
+ ],
+ "Silicone HSG Catheter, 5 Fr and 7 Fr": [
+  "قسطرة HSG من السيليكون، 5 و7 Fr",
+  "Ống thông HSG silicone 5 và 7 Fr",
+  "Silicone HSG catheter, 5 at 7 Fr"
+ ],
+ "Disposable Hysterosalpingography HSG Catheter": [
+  "قسطرة HSG من السيليكون، 5 و7 Fr",
+  "Ống thông HSG silicone 5 và 7 Fr",
+  "Silicone HSG catheter, 5 at 7 Fr"
+ ],
+ "Silicone balloon catheter · 5 Fr and 7 Fr": [
+  "قسطرة بالونية من السيليكون · 5 و7 Fr",
+  "Ống thông bóng silicone · 5 và 7 Fr",
+  "Silicone balloon catheter · 5 at 7 Fr"
+ ],
+ "Female-to-Female Luer Lock Connector": [
+  "وصلة لوير لوك أنثى من الطرفين",
+  "Đầu nối Luer Lock hai đầu cái",
+  "Female-to-female na Luer Lock connector"
+ ],
+ "Female to Female luer lock connector": [
+  "وصلة لوير لوك أنثى من الطرفين",
+  "Đầu nối Luer Lock hai đầu cái",
+  "Female-to-female na Luer Lock connector"
+ ],
+ "Two female Luer Lock ends · Clear housing": [
+  "طرفان أنثيان من نوع لوير لوك · جسم شفاف",
+  "Hai đầu Luer Lock cái · Thân trong suốt",
+  "Dalawang female Luer Lock · Malinaw na katawan"
+ ],
+ "Insulin Syringes, 0.3 ml, 0.5 ml and 1 ml": [
+  "محاقن أنسولين 0.3 و0.5 و1 مل",
+  "Bơm tiêm insulin 0,3 ml, 0,5 ml và 1 ml",
+  "Hiringgilya ng insulin, 0.3, 0.5 at 1 mL"
+ ],
+ "Insulin Syringe": [
+  "محاقن أنسولين 0.3 و0.5 و1 مل",
+  "Bơm tiêm insulin 0,3 ml, 0,5 ml và 1 ml",
+  "Hiringgilya ng insulin, 0.3, 0.5 at 1 mL"
+ ],
+ "0.3, 0.5 and 1 mL · Graduated barrels": [
+  "أسطوانات مدرّجة · 0.3 و0.5 و1 مل",
+  "Thân có vạch chia · 0,3, 0,5 và 1 ml",
+  "May marka ng sukat · 0.3, 0.5 at 1 mL"
+ ],
+ "Disposable Rotatable Endoscopic Hemoclip": [
+  "مشبك إرقاء دوّار بالمنظار أحادي الاستخدام",
+  "Kẹp cầm máu nội soi xoay được dùng một lần",
+  "Naiikot na hemoclip para sa endoscopy na minsanang gamit"
+ ],
+ "Disposable Rotatable Endoscopic Hemoclip for Gastroscope": [
+  "مشبك إرقاء دوّار بالمنظار أحادي الاستخدام",
+  "Kẹp cầm máu nội soi xoay được dùng một lần",
+  "Naiikot na hemoclip para sa endoscopy na minsanang gamit"
+ ],
+ "Rotatable clip · Multiple opening widths": [
+  "مشبك دوّار · فتحات بعروض مختلفة",
+  "Kẹp xoay · Nhiều độ mở",
+  "Naiikot na clip · Iba’t ibang lapad ng bukasan"
+ ],
+ "Surgical Blade Remover": [
+  "أداة نزع شفرات المشارط",
+  "Dụng cụ tháo lưỡi dao mổ",
+  "Pantanggal ng talim ng bisturi"
+ ],
+ "Plastic scalpel blade removal and collection device": [
+  "أداة بلاستيكية لنزع الشفرات وجمعها",
+  "Dụng cụ nhựa để tháo và thu gom lưỡi dao",
+  "Plastik na pantanggal at lalagyan ng talim"
+ ],
+ "Pipette Tips, 10, 200 and 1,000 µL": [
+  "رؤوس ماصّات 10 و200 و1000 ميكرولتر",
+  "Đầu típ pipet 10, 200 và 1000 µL",
+  "Mga dulo ng pipette, 10, 200 at 1,000 µL"
+ ],
+ "Pipette tips 10ul 200ul 1000ul": [
+  "رؤوس ماصّات 10 و200 و1000 ميكرولتر",
+  "Đầu típ pipet 10, 200 và 1000 µL",
+  "Mga dulo ng pipette, 10, 200 at 1,000 µL"
+ ],
+ "10, 200 and 1,000 µL · Tapered tips": [
+  "رؤوس مخروطية · 10 و200 و1000 ميكرولتر",
+  "Đầu típ hình nón · 10, 200 và 1000 µL",
+  "Patulis na mga dulo · 10, 200 at 1,000 µL"
+ ],
+ "Urine Leg Bags with Adjustable Straps": [
+  "أكياس بول للساق بأربطة قابلة للتعديل",
+  "Túi nước tiểu đeo chân có dây điều chỉnh",
+  "Bag ng ihi na may naaayos na tali sa binti"
+ ],
+ "Urine leg bag": [
+  "أكياس بول للساق بأربطة قابلة للتعديل",
+  "Túi nước tiểu đeo chân có dây điều chỉnh",
+  "Bag ng ihi na may naaayos na tali sa binti"
+ ],
+ "Leg straps · Printed volume scale": [
+  "أربطة للساق · تدريج مطبوع للحجم",
+  "Dây đeo chân · Vạch thể tích in sẵn",
+  "Mga tali sa binti · Nakaimprentang panukat"
+ ],
+ "PGA Absorbable Braided Surgical Sutures": [
+  "خيوط PGA جراحية مجدولة قابلة للامتصاص",
+  "Chỉ phẫu thuật PGA bện tự tiêu",
+  "Tinirintas na sinulid na PGA na natutunaw"
+ ],
+ "POLYGLYCOLIC ACID SURGICAL SUTURES (PGA)": [
+  "خيوط PGA جراحية مجدولة قابلة للامتصاص",
+  "Chỉ phẫu thuật PGA bện tự tiêu",
+  "Tinirintas na sinulid na PGA na natutunaw"
+ ],
+ "Polyglycolic acid (PGA) · Synthetic absorbable braid": [
+  "حمض البولي غليكوليك (PGA) · خيط صناعي مجدول قابل للامتصاص",
+  "Axit polyglycolic (PGA) · Chỉ tổng hợp bện tự tiêu",
+  "Polyglycolic acid (PGA) · Tinirintas na sintetikong natutunaw"
+ ],
+ "Combi Stopper and Luer Lock Cap": [
+  "سدادة كومبي وغطاء لوير لوك",
+  "Nút Combi và nắp Luer Lock",
+  "Takip na Combi at Luer Lock"
+ ],
+ "Combi Stopper": [
+  "سدادة كومبي وغطاء لوير لوك",
+  "Nút Combi và nắp Luer Lock",
+  "Takip na Combi at Luer Lock"
+ ],
+ "Polypropylene stopper · Luer Lock cap": [
+  "سدادة بولي بروبيلين · غطاء لوير لوك",
+  "Nút polypropylene · Nắp Luer Lock",
+  "Takip na polypropylene · Luer Lock"
+ ],
+ "Endoscopic Biopsy Forceps, 500–2,300 mm": [
+  "ملاقط خزعة بالمنظار 500–2300 مم",
+  "Kìm sinh thiết nội soi 500–2300 mm",
+  "Forceps para sa endoscopic biopsy, 500–2,300 mm"
+ ],
+ "Disposable Biopsy Forceps": [
+  "ملاقط خزعة بالمنظار 500–2300 مم",
+  "Kìm sinh thiết nội soi 500–2300 mm",
+  "Forceps para sa endoscopic biopsy, 500–2,300 mm"
+ ],
+ "Working lengths of 500, 1,200, 1,600, 1,800 and 2,300 mm": [
+  "أطوال العمل 500 و1200 و1600 و1800 و2300 مم",
+  "Chiều dài làm việc 500, 1200, 1600, 1800 và 2300 mm",
+  "Mga haba na 500, 1,200, 1,600, 1,800 at 2,300 mm"
+ ],
+ "Five-Bevel Insulin Pen Needles": [
+  "إبر أقلام الأنسولين بخمس حواف مشطوفة",
+  "Kim bút tiêm insulin vát 5 mặt",
+  "Mga karayom sa insulin pen na may limang bevel"
+ ],
+ "Insulin Pen Needle": [
+  "إبر أقلام الأنسولين بخمس حواف مشطوفة",
+  "Kim bút tiêm insulin vát 5 mặt",
+  "Mga karayom sa insulin pen na may limang bevel"
+ ],
+ "Five-bevel tip · Extra-thin needle wall": [
+  "طرف بخمس حواف مشطوفة · جدار رقيق جدًا",
+  "Đầu kim vát 5 mặt · Thành kim siêu mỏng",
+  "Limang bevel · Napakanipis na dingding ng karayom"
+ ],
+ "Manual Resuscitator with Oxygen Reservoir Bag": [
+  "جهاز إنعاش يدوي مع كيس خزان أكسجين",
+  "Bóng hồi sức bằng tay kèm túi dự trữ oxy",
+  "Manwal na resuscitator na may bag ng oxygen"
+ ],
+ "Self-help Resuscitator with Oxygen Bag": [
+  "جهاز إنعاش يدوي مع كيس خزان أكسجين",
+  "Bóng hồi sức bằng tay kèm túi dự trữ oxy",
+  "Manwal na resuscitator na may bag ng oxygen"
+ ],
+ "Oxygen reservoir bag · S, M and L options": [
+  "خزان أكسجين · مقاسات S وM وL",
+  "Túi dự trữ oxy · Cỡ S, M và L",
+  "Bag ng oxygen · Mga sukat na S, M at L"
+ ],
+ "Disposable Veterinary IV Infusion Set": [
+  "طقم تسريب وريدي بيطري أحادي الاستخدام",
+  "Bộ truyền dịch tĩnh mạch thú y dùng một lần",
+  "IV set na minsanang gamit para sa mga hayop"
+ ],
+ "Disposable Infusion Set": [
+  "طقم تسريب وريدي بيطري أحادي الاستخدام",
+  "Bộ truyền dịch tĩnh mạch thú y dùng một lần",
+  "IV set na minsanang gamit para sa mga hayop"
+ ],
+ "Veterinary IV set · Single-use plastic tubing": [
+  "طقم وريدي بيطري · أنبوب بلاستيكي أحادي الاستخدام",
+  "Bộ truyền thú y · Dây nhựa dùng một lần",
+  "IV set para sa hayop · Plastik na tubo na minsanang gamit"
+ ],
+ "Vacuum Urine Collection Cup and Tube": [
+  "كوب جمع البول وأنبوب مفرغ من الهواء",
+  "Cốc và ống chân không lấy mẫu nước tiểu",
+  "Lalagyan at vacuum tube para sa sample ng ihi"
+ ],
+ "Vacuum Urine Container": [
+  "كوب جمع البول وأنبوب مفرغ من الهواء",
+  "Cốc và ống chân không lấy mẫu nước tiểu",
+  "Lalagyan at vacuum tube para sa sample ng ihi"
+ ],
+ "Urine specimen cup · Vacuum collection tube": [
+  "كوب لعينة البول · أنبوب مفرغ من الهواء",
+  "Cốc mẫu nước tiểu · Ống chân không",
+  "Lalagyan ng sample ng ihi · Vacuum tube"
+ ],
+ "Polyglactin 910 Absorbable Sutures (PGLA)": [
+  "خيوط بولي غلاكتين 910 القابلة للامتصاص (PGLA)",
+  "Chỉ tự tiêu Polyglactin 910 (PGLA)",
+  "Sinulid na Polyglactin 910 (PGLA) na natutunaw"
+ ],
+ "POLYGLACTIN 910 (PGLA) SURGICAL SUTURES": [
+  "خيوط بولي غلاكتين 910 القابلة للامتصاص (PGLA)",
+  "Chỉ tự tiêu Polyglactin 910 (PGLA)",
+  "Sinulid na Polyglactin 910 (PGLA) na natutunaw"
+ ],
+ "Polyglactin 910 (PGLA) · Synthetic absorbable braid": [
+  "بولي غلاكتين 910 (PGLA) · خيط صناعي مجدول قابل للامتصاص",
+  "Polyglactin 910 (PGLA) · Chỉ tổng hợp bện tự tiêu",
+  "Polyglactin 910 (PGLA) · Sintetikong tirintas na natutunaw"
+ ],
+ "Y Injection Site Connector": [
+  "وصلة حقن على شكل Y",
+  "Đầu nối tiêm chữ Y",
+  "Konektor na hugis Y para sa iniksyon"
+ ],
+ "Y Injection Site": [
+  "وصلة حقن على شكل Y",
+  "Đầu nối tiêm chữ Y",
+  "Konektor na hugis Y para sa iniksyon"
+ ],
+ "Plastic Y-site · Three connection points": [
+  "وصلة بلاستيكية على شكل Y · ثلاث نقاط توصيل",
+  "Đầu nối nhựa chữ Y · Ba điểm nối",
+  "Plastik na Y-site · Tatlong koneksyon"
+ ],
+ "Non-Medical Plastic Syringes, 1–60 mL": [
+  "محاقن بلاستيكية لغير الاستخدام الطبي، 1–60 مل",
+  "Bơm nhựa dùng ngoài y tế, 1–60 ml",
+  "Plastik na hiringgilya para sa di-medikal na gamit, 1–60 mL"
+ ],
+ "1ml 2ml 3ml 5ml 10ml 20ml 30ml 60ml plastic syringe": [
+  "محاقن بلاستيكية لغير الاستخدام الطبي، 1–60 مل",
+  "Bơm nhựa dùng ngoài y tế, 1–60 ml",
+  "Plastik na hiringgilya para sa di-medikal na gamit, 1–60 mL"
+ ],
+ "Non-medical dispensing · 1, 2, 3, 5, 10, 20, 30 and 60 mL": [
+  "لغير الاستخدام الطبي · 1، 2، 3، 5، 10، 20، 30 و60 مل",
+  "Dùng ngoài y tế · 1, 2, 3, 5, 10, 20, 30 và 60 ml",
+  "Di-medikal na gamit · 1, 2, 3, 5, 10, 20, 30 at 60 mL"
+ ],
+ "Prefilled Glass Syringe Components": [
+  "مكونات محقنة زجاجية مسبقة التعبئة",
+  "Linh kiện bơm tiêm thủy tinh nạp sẵn",
+  "Mga bahagi ng prefilled na salaming hiringgilya"
+ ],
+ "Prefilled glass syringe": [
+  "مكونات محقنة زجاجية مسبقة التعبئة",
+  "Linh kiện bơm tiêm thủy tinh nạp sẵn",
+  "Mga bahagi ng prefilled na salaming hiringgilya"
+ ],
+ "Glass barrel · Closure and plunger options by reference": [
+  "أسطوانة زجاجية · الإغلاق والمكبس حسب الطراز",
+  "Thân thủy tinh · Đầu đậy và pít-tông theo mẫu",
+  "Salaming silindro · Takip at plunger ayon sa modelo"
+ ],
+ "Double J Ureteral Stent": [
+  "دعامة الحالب مزدوجة الانحناء Double J",
+  "Ống thông niệu quản Double J",
+  "Double J na stent sa ureter"
+ ],
+ "Double J ureteral stent · Curved ends": [
+  "دعامة Double J للحالب · طرفان منحنيان",
+  "Ống thông niệu quản Double J · Hai đầu cong",
+  "Double J na stent sa ureter · Mga kurbadong dulo"
+ ],
+ "Spinal Needles, 16G to 28G": [
+  "إبر شوكية 16G–28G",
+  "Kim tủy sống 16G–28G",
+  "Karayom na spinal, 16G–28G"
+ ],
+ "Spinal Needle": [
+  "إبر شوكية 16G–28G",
+  "Kim tủy sống 16G–28G",
+  "Karayom na spinal, 16G–28G"
+ ],
+ "Spinal needle · Gauge range 16G–28G": [
+  "إبرة شوكية · قياسات 16G–28G",
+  "Kim tủy sống · Cỡ 16G–28G",
+  "Karayom na spinal · Sukat na 16G–28G"
+ ],
+ "Disposable Endoscopic Polypectomy Snare": [
+  "عروة استئصال السلائل بالمنظار أحادية الاستخدام",
+  "Thòng lọng cắt polyp nội soi dùng một lần",
+  "Snare na minsanang gamit sa pag-alis ng polyp"
+ ],
+ "Disposable Polypectomy Snare": [
+  "عروة استئصال السلائل بالمنظار أحادية الاستخدام",
+  "Thòng lọng cắt polyp nội soi dùng một lần",
+  "Snare na minsanang gamit sa pag-alis ng polyp"
+ ],
+ "Rotatable loop · Oval, hexagonal, crescent or round": [
+  "عروة دوّارة · بيضاوية أو سداسية أو هلالية أو دائرية",
+  "Thòng lọng xoay · Bầu dục, lục giác, lưỡi liềm hoặc tròn",
+  "Naiikot na loop · Hugis-itlog, heksagono, gasuklay o bilog"
+ ],
+ "Disposable Elastomeric Infusion Pump": [
+  "مضخة تسريب مرنة أحادية الاستخدام",
+  "Bơm truyền dịch đàn hồi dùng một lần",
+  "Elastomeric na infusion pump na minsanang gamit"
+ ],
+ "Elastomeric Disposable Infusion Pump": [
+  "مضخة تسريب مرنة أحادية الاستخدام",
+  "Bơm truyền dịch đàn hồi dùng một lần",
+  "Elastomeric na infusion pump na minsanang gamit"
+ ],
+ "Single-use elastomeric pump · In-line particle filter": [
+  "مضخة مرنة أحادية الاستخدام · مرشح للجسيمات ضمن الخط",
+  "Bơm đàn hồi dùng một lần · Bộ lọc hạt trên đường truyền",
+  "Elastomeric pump na minsanang gamit · Filter sa linya"
+ ],
+ "Non-Sterile Ultrasound Gel, 250 mL and 1 L": [
+  "جل موجات فوق صوتية غير معقم، 250 مل و1 لتر",
+  "Gel siêu âm không vô trùng 250 ml và 1 lít",
+  "Hindi isterilisadong ultrasound gel, 250 mL at 1 L"
+ ],
+ "Ultrasound Gel": [
+  "جل موجات فوق صوتية غير معقم، 250 مل و1 لتر",
+  "Gel siêu âm không vô trùng 250 ml và 1 lít",
+  "Hindi isterilisadong ultrasound gel, 250 mL at 1 L"
+ ],
+ "Non-sterile ultrasound gel · 250 mL and 1 L": [
+  "جل موجات فوق صوتية غير معقم · 250 مل و1 لتر",
+  "Gel siêu âm không vô trùng · 250 ml và 1 lít",
+  "Hindi isterilisadong ultrasound gel · 250 mL at 1 L"
+ ],
+ "One-Piece and Two-Piece Colostomy Bags": [
+  "أكياس فغر القولون من قطعة أو قطعتين",
+  "Túi hậu môn nhân tạo một hoặc hai mảnh",
+  "Colostomy bag na isa o dalawang piraso"
+ ],
+ "Colostomy Ostomy Bag": [
+  "أكياس فغر القولون من قطعة أو قطعتين",
+  "Túi hậu môn nhân tạo một hoặc hai mảnh",
+  "Colostomy bag na isa o dalawang piraso"
+ ],
+ "Colostomy pouches · One-piece and two-piece formats": [
+  "أكياس فغر القولون · قطعة أو قطعتان",
+  "Túi hậu môn nhân tạo · Một hoặc hai mảnh",
+  "Colostomy bag · Isa o dalawang piraso"
+ ],
+ "Disposable Plastic Vaginal Speculum": [
+  "منظار مهبلي بلاستيكي أحادي الاستخدام",
+  "Mỏ vịt nhựa dùng một lần",
+  "Plastik na vaginal speculum na minsanang gamit"
+ ],
+ "Disposable Vaginal Speculum": [
+  "منظار مهبلي بلاستيكي أحادي الاستخدام",
+  "Mỏ vịt nhựa dùng một lần",
+  "Plastik na vaginal speculum na minsanang gamit"
+ ],
+ "Plastic speculum · XS, S, M and L": [
+  "منظار بلاستيكي · XS وS وM وL",
+  "Mỏ vịt nhựa · XS, S, M và L",
+  "Plastik na speculum · XS, S, M at L"
+ ],
+ "Polydioxanone Sutures (PDS or PDO)": [
+  "خيوط بولي ديوكسانون (PDS أو PDO)",
+  "Chỉ Polydioxanone (PDS hoặc PDO)",
+  "Sinulid na Polydioxanone (PDS o PDO)"
+ ],
+ "POLYDIOXANONE SUTURES (PDS OR PDO)": [
+  "خيوط بولي ديوكسانون (PDS أو PDO)",
+  "Chỉ Polydioxanone (PDS hoặc PDO)",
+  "Sinulid na Polydioxanone (PDS o PDO)"
+ ],
+ "Polydioxanone (PDS or PDO) · Synthetic absorbable monofilament": [
+  "بولي ديوكسانون (PDS أو PDO) · خيط صناعي أحادي الشعيرة قابل للامتصاص",
+  "Polydioxanone (PDS hoặc PDO) · Chỉ tổng hợp đơn sợi tự tiêu",
+  "Polydioxanone (PDS o PDO) · Sintetikong monofilament na natutunaw"
+ ],
+ "Laryngeal Mask Airway, Sizes 1–5": [
+  "قناع مجرى الهواء الحنجري، المقاسات 1–5",
+  "Mặt nạ thanh quản cỡ 1–5",
+  "Laryngeal mask airway, sukat 1–5"
+ ],
+ "Laryngeal Mask Airway  LMA Mask": [
+  "قناع مجرى الهواء الحنجري، المقاسات 1–5",
+  "Mặt nạ thanh quản cỡ 1–5",
+  "Laryngeal mask airway, sukat 1–5"
+ ],
+ "LMA sizes 1, 1.5, 2, 2.5, 3, 4 and 5": [
+  "مقاسات LMA‏ 1 و1.5 و2 و2.5 و3 و4 و5",
+  "Cỡ LMA 1 / 1,5 / 2 / 2,5 / 3 / 4 / 5",
+  "Mga sukat ng LMA na 1, 1.5, 2, 2.5, 3, 4 at 5"
+ ],
+ "Manual Vacuum Aspiration Kit (MVA)": [
+  "طقم الشفط اليدوي بالتفريغ (MVA)",
+  "Bộ hút chân không bằng tay (MVA)",
+  "Kit para sa manwal na vacuum aspiration (MVA)"
+ ],
+ "Manual Vacuum Aspiration Kit Gynecological Operation MVA Kit": [
+  "طقم الشفط اليدوي بالتفريغ (MVA)",
+  "Bộ hút chân không bằng tay (MVA)",
+  "Kit para sa manwal na vacuum aspiration (MVA)"
+ ],
+ "Manual vacuum aspirator and cannula": [
+  "جهاز شفط يدوي وقنية",
+  "Bơm hút chân không bằng tay và ống hút",
+  "Manwal na vacuum aspirator at cannula"
+ ],
+ "Medical Needle-Free Connector": [
+  "وصلة طبية دون إبرة",
+  "Đầu nối y tế không kim",
+  "Medikal na konektor na walang karayom"
+ ],
+ "Medical Needle Free Connector": [
+  "وصلة طبية دون إبرة",
+  "Đầu nối y tế không kim",
+  "Medikal na konektor na walang karayom"
+ ],
+ "Needle-free access · Positive and negative variants": [
+  "وصلة دون إبرة · خيارات موجبة وسالبة",
+  "Đầu nối không kim · Loại dương và âm",
+  "Konektor na walang karayom · Positibo at negatibo"
+ ],
+ "Epidural Kit Components and Specifications": [
+  "مكونات طقم فوق الجافية ومواصفاته",
+  "Thành phần và thông số bộ gây tê ngoài màng cứng",
+  "Mga bahagi at detalye ng epidural kit"
+ ],
+ "Epidural Kit": [
+  "مكونات طقم فوق الجافية ومواصفاته",
+  "Thành phần và thông số bộ gây tê ngoài màng cứng",
+  "Mga bahagi at detalye ng epidural kit"
+ ],
+ "Tuohy needle options · 16G or 18G, 90 mm": [
+  "إبر توهي · 16G أو 18G بطول 90 مم",
+  "Kim Tuohy · 16G hoặc 18G, dài 90 mm",
+  "Karayom na Tuohy · 16G o 18G, 90 mm"
+ ],
+ "Disposable Endoscopic Electrosurgical Knife": [
+  "سكين جراحة كهربائية بالمنظار أحادي الاستخدام",
+  "Dao điện nội soi dùng một lần",
+  "Electrosurgical knife na minsanang gamit sa endoscopy"
+ ],
+ "Disposable Electrosurgical Knife": [
+  "سكين جراحة كهربائية بالمنظار أحادي الاستخدام",
+  "Dao điện nội soi dùng một lần",
+  "Electrosurgical knife na minsanang gamit sa endoscopy"
+ ],
+ "Endoscopic knife · L, O, I and T tips": [
+  "سكين تنظير · أطراف L وO وI وT",
+  "Dao nội soi · Đầu L, O, I và T",
+  "Kutsilyo sa endoscopy · Mga dulong L, O, I at T"
+ ],
+ "Chromic Catgut Absorbable Sutures": [
+  "خيوط كاتغوت كرومية قابلة للامتصاص",
+  "Chỉ catgut crôm tự tiêu",
+  "Sinulid na chromic catgut na natutunaw"
+ ],
+ "CHROMIC CATGUT SUTURES (CC)": [
+  "خيوط كاتغوت كرومية قابلة للامتصاص",
+  "Chỉ catgut crôm tự tiêu",
+  "Sinulid na chromic catgut na natutunaw"
+ ],
+ "Chromic catgut · Absorbable strand": [
+  "كاتغوت كرومي · خيط قابل للامتصاص",
+  "Catgut crôm · Chỉ tự tiêu",
+  "Chromic catgut · Sinulid na natutunaw"
+ ],
+ "Needle-Free Connector with Extension Tube": [
+  "وصلة دون إبرة مع أنبوب تمديد",
+  "Đầu nối không kim kèm dây nối",
+  "Konektor na walang karayom na may extension tube"
+ ],
+ "Needle Free Connector with Extension Tube": [
+  "وصلة دون إبرة مع أنبوب تمديد",
+  "Đầu nối không kim kèm dây nối",
+  "Konektor na walang karayom na may extension tube"
+ ],
+ "Needle-free connector with an extension line": [
+  "وصلة دون إبرة مع خط تمديد",
+  "Đầu nối không kim có dây nối dài",
+  "Konektor na walang karayom na may karugtong na tubo"
+ ],
+ "Silicone Foley Catheters, 6–24 Fr": [
+  "قساطر فولي من السيليكون، 6–24 Fr",
+  "Ống thông Foley silicone 6–24 Fr",
+  "Mga silicone Foley catheter, 6–24 Fr"
+ ],
+ "Silicone Foley Catheter": [
+  "قساطر فولي من السيليكون، 6–24 Fr",
+  "Ống thông Foley silicone 6–24 Fr",
+  "Mga silicone Foley catheter, 6–24 Fr"
+ ],
+ "Single-use silicone Foley catheter · 6–24 Fr": [
+  "قسطرة فولي سيليكون أحادية الاستخدام · 6–24 Fr",
+  "Ống thông Foley silicone dùng một lần · 6–24 Fr",
+  "Silicone Foley catheter na minsanang gamit · 6–24 Fr"
+ ],
+ "Plain Catgut Absorbable Sutures": [
+  "خيوط كاتغوت عادية قابلة للامتصاص",
+  "Chỉ catgut thường tự tiêu",
+  "Sinulid na plain catgut na natutunaw"
+ ],
+ "PLAIN CATGUT SUTURES (PC)": [
+  "خيوط كاتغوت عادية قابلة للامتصاص",
+  "Chỉ catgut thường tự tiêu",
+  "Sinulid na plain catgut na natutunaw"
+ ],
+ "Plain catgut · Absorbable strand": [
+  "كاتغوت عادي · خيط قابل للامتصاص",
+  "Catgut thường · Chỉ tự tiêu",
+  "Plain catgut · Sinulid na natutunaw"
+ ],
+ "Automatic Biopsy Needles, 14G–20G": [
+  "إبر خزعة آلية 14G–20G",
+  "Kim sinh thiết tự động 14G–20G",
+  "Awtomatikong karayom sa biopsy, 14G–20G"
+ ],
+ "Automatic Biopsy Needle": [
+  "إبر خزعة آلية 14G–20G",
+  "Kim sinh thiết tự động 14G–20G",
+  "Awtomatikong karayom sa biopsy, 14G–20G"
+ ],
+ "Automatic cutting needle · 14G, 16G, 18G and 20G": [
+  "إبرة قطع آلية · 14G و16G و18G و20G",
+  "Kim cắt tự động · 14G, 16G, 18G và 20G",
+  "Awtomatikong karayom na panghiwa · 14G, 16G, 18G at 20G"
+ ],
+ "Braided Silk Non-Absorbable Sutures": [
+  "خيوط حريرية مجدولة غير قابلة للامتصاص",
+  "Chỉ lụa bện không tiêu",
+  "Tinirintas na sinulid na sutla na hindi natutunaw"
+ ],
+ "SILK BRAIDED SUTURES": [
+  "خيوط حريرية مجدولة غير قابلة للامتصاص",
+  "Chỉ lụa bện không tiêu",
+  "Tinirintas na sinulid na sutla na hindi natutunaw"
+ ],
+ "Silk · Natural non-absorbable braid": [
+  "حرير · خيط طبيعي مجدول غير قابل للامتصاص",
+  "Lụa · Chỉ tự nhiên bện không tiêu",
+  "Sutla · Likas na tirintas na hindi natutunaw"
+ ],
+ "Semi-Automatic Biopsy Needles, 14G to 20G": [
+  "إبر خزعة شبه آلية 14G–20G",
+  "Kim sinh thiết bán tự động 14G–20G",
+  "Semi-awtomatikong karayom sa biopsy, 14G–20G"
+ ],
+ "Semi-automatic Biopsy Needle": [
+  "إبر خزعة شبه آلية 14G–20G",
+  "Kim sinh thiết bán tự động 14G–20G",
+  "Semi-awtomatikong karayom sa biopsy, 14G–20G"
+ ],
+ "Semi-automatic biopsy instrument · 14G–20G": [
+  "أداة خزعة شبه آلية · 14G–20G",
+  "Dụng cụ sinh thiết bán tự động · 14G–20G",
+  "Semi-awtomatikong gamit sa biopsy · 14G–20G"
+ ],
+ "Three-Stage Balloon Dilatation Catheter": [
+  "قسطرة توسيع ببالون ثلاثي المراحل",
+  "Ống thông nong bóng ba giai đoạn",
+  "Balloon dilatation catheter na may tatlong yugto"
+ ],
+ "Disposable Three-stage Balloon Dilatation Catheter": [
+  "قسطرة توسيع ببالون ثلاثي المراحل",
+  "Ống thông nong bóng ba giai đoạn",
+  "Balloon dilatation catheter na may tatlong yugto"
+ ],
+ "Three-stage balloon · Tapered catheter tip": [
+  "بالون ثلاثي المراحل · طرف قسطرة مدبب",
+  "Bóng ba giai đoạn · Đầu ống thuôn",
+  "Tatlong yugto ng balloon · Patulis na dulo ng catheter"
+ ],
+ "Nylon Monofilament Surgical Sutures": [
+  "خيوط نايلون جراحية أحادية الشعيرة",
+  "Chỉ phẫu thuật nylon đơn sợi",
+  "Sinulid na monofilament nylon para sa operasyon"
+ ],
+ "NYLON MONOFILAMENT SUTURES": [
+  "خيوط نايلون جراحية أحادية الشعيرة",
+  "Chỉ phẫu thuật nylon đơn sợi",
+  "Sinulid na monofilament nylon para sa operasyon"
+ ],
+ "Nylon · Synthetic non-absorbable monofilament": [
+  "نايلون · خيط صناعي أحادي الشعيرة غير قابل للامتصاص",
+  "Nylon · Chỉ tổng hợp đơn sợi không tiêu",
+  "Nylon · Sintetikong monofilament na hindi natutunaw"
+ ],
+ "Disposable Stone Extraction Basket": [
+  "سلة استخراج الحصى أحادية الاستخدام",
+  "Rọ lấy sỏi dùng một lần",
+  "Basket na minsanang gamit sa pagkuha ng bato"
+ ],
+ "Diamond, spiral and oval basket designs": [
+  "سلال معيّنة وحلزونية وبيضاوية الشكل",
+  "Rọ hình thoi, xoắn ốc và bầu dục",
+  "Mga basket na hugis-diyamante, spiral at hugis-itlog"
+ ],
+ "Hemodialysis Catheter Kits, Short and Long Term": [
+  "أطقم قساطر غسيل الكلى قصيرة وطويلة الأمد",
+  "Bộ ống thông chạy thận ngắn hạn và dài hạn",
+  "Mga kit ng catheter para sa maikli at matagal na hemodialysis"
+ ],
+ "Hemodialysis catheter kit": [
+  "أطقم قساطر غسيل الكلى قصيرة وطويلة الأمد",
+  "Bộ ống thông chạy thận ngắn hạn và dài hạn",
+  "Mga kit ng catheter para sa maikli at matagal na hemodialysis"
+ ],
+ "Multi-lumen TPU catheter · Short- and long-term options": [
+  "قسطرة TPU متعددة التجاويف · للمدى القصير والطويل",
+  "Ống thông TPU nhiều nòng · Ngắn hạn và dài hạn",
+  "TPU catheter na maraming lumen · Pangmaikli at pangmatagalan"
+ ],
+ "Central Venous Catheter Kits, 6.5–12 Fr": [
+  "أطقم قساطر وريدية مركزية، 6.5–12 Fr",
+  "Bộ ống thông tĩnh mạch trung tâm 6,5–12 Fr",
+  "Mga central venous catheter kit, 6.5–12 Fr"
+ ],
+ "Central Venous Catheter Kit": [
+  "أطقم قساطر وريدية مركزية، 6.5–12 Fr",
+  "Bộ ống thông tĩnh mạch trung tâm 6,5–12 Fr",
+  "Mga central venous catheter kit, 6.5–12 Fr"
+ ],
+ "CVC sizes 6.5, 8, 8.5, 11.5 and 12 Fr": [
+  "مقاسات القسطرة المركزية 6.5 و8 و8.5 و11.5 و12 Fr",
+  "Cỡ CVC 6,5 / 8 / 8,5 / 11,5 / 12 Fr",
+  "Mga sukat ng CVC na 6.5, 8, 8.5, 11.5 at 12 Fr"
+ ],
+ "Polypropylene Monofilament Sutures": [
+  "خيوط بولي بروبيلين أحادية الشعيرة",
+  "Chỉ polypropylene đơn sợi",
+  "Sinulid na monofilament polypropylene"
+ ],
+ "POLYPROPYLENE MONOFILAMENT SUTURES": [
+  "خيوط بولي بروبيلين أحادية الشعيرة",
+  "Chỉ polypropylene đơn sợi",
+  "Sinulid na monofilament polypropylene"
+ ],
+ "Polypropylene · Synthetic non-absorbable monofilament": [
+  "بولي بروبيلين · خيط صناعي أحادي الشعيرة غير قابل للامتصاص",
+  "Polypropylene · Chỉ tổng hợp đơn sợi không tiêu",
+  "Polypropylene · Sintetikong monofilament na hindi natutunaw"
+ ],
+ "Percutaneous Endoscopic Gastrostomy Kit (PEG)": [
+  "طقم فغر المعدة بالمنظار عبر الجلد (PEG)",
+  "Bộ mở thông dạ dày qua da bằng nội soi (PEG)",
+  "Kit sa endoscopic gastrostomy sa balat (PEG)"
+ ],
+ "Percutaneous Endoscopic Gastrostomy (PEG) KIT": [
+  "طقم فغر المعدة بالمنظار عبر الجلد (PEG)",
+  "Bộ mở thông dạ dày qua da bằng nội soi (PEG)",
+  "Kit sa endoscopic gastrostomy sa balat (PEG)"
+ ],
+ "PEG kits · 12–24 Fr · Standard and Luxury versions": [
+  "أطقم PEG بمقاسات 12–24 Fr · طرازا Standard وLuxury",
+  "Bộ PEG 12–24 Fr · Phiên bản Standard và Luxury",
+  "Mga PEG kit · 12–24 Fr · Standard at Luxury"
+ ],
+ "Braided Polyester Surgical Sutures": [
+  "خيوط جراحية مجدولة من البوليستر",
+  "Chỉ phẫu thuật polyester bện",
+  "Tinirintas na sinulid na polyester para sa operasyon"
+ ],
+ "POLYESTER BRAIDED SUTURES": [
+  "خيوط جراحية مجدولة من البوليستر",
+  "Chỉ phẫu thuật polyester bện",
+  "Tinirintas na sinulid na polyester para sa operasyon"
+ ],
+ "Polyester · Synthetic non-absorbable braid": [
+  "بوليستر · خيط صناعي مجدول غير قابل للامتصاص",
+  "Polyester · Chỉ tổng hợp bện không tiêu",
+  "Polyester · Tinirintas na sintetiko na hindi natutunaw"
+ ],
+ "Silicone Gastrostomy Tubes, 12–24 Fr": [
+  "أنابيب فغر المعدة من السيليكون، 12–24 Fr",
+  "Ống mở thông dạ dày silicone 12–24 Fr",
+  "Silicone na gastrostomy tube, 12–24 Fr"
+ ],
+ "Silicone Gastrostomy Tube": [
+  "أنابيب فغر المعدة من السيليكون، 12–24 Fr",
+  "Ống mở thông dạ dày silicone 12–24 Fr",
+  "Silicone na gastrostomy tube, 12–24 Fr"
+ ],
+ "Silicone balloon tube · 12–24 Fr · Two access ports": [
+  "أنبوب سيليكون بالبالون · 12–24 Fr · منفذان",
+  "Ống bóng silicone · 12–24 Fr · Hai cổng",
+  "Silicone balloon tube · 12–24 Fr · Dalawang port"
+ ],
+ "Mini Button Gastrostomy Tube, 12–24 Fr": [
+  "زر فغر المعدة الصغير، 12–24 Fr",
+  "Nút mở thông dạ dày mini 12–24 Fr",
+  "Mini button para sa gastrostomy, 12–24 Fr"
+ ],
+ "Mini button gastrostomy tube": [
+  "زر فغر المعدة الصغير، 12–24 Fr",
+  "Nút mở thông dạ dày mini 12–24 Fr",
+  "Mini button para sa gastrostomy, 12–24 Fr"
+ ],
+ "Low-profile silicone button · 12–24 Fr": [
+  "زر سيليكون منخفض البروز · 12–24 Fr",
+  "Nút silicone dạng thấp · 12–24 Fr",
+  "Low-profile na button na silicone · 12–24 Fr"
+ ],
+ "ABOUT US": [
+  "من نحن",
+  "Giới thiệu",
+  "Tungkol sa amin"
+ ],
+ "BLOG": [
+  "المدونة",
+  "Bài viết",
+  "Blog"
+ ],
+ "GET A QUOTE": [
+  "اطلب عرض سعر",
+  "Nhận báo giá",
+  "Humingi ng presyo"
+ ],
+ "EXPLORE OUR PRODUCT CATEGORIES": [
+  "تصفّح فئات المنتجات",
+  "Khám phá các nhóm sản phẩm",
+  "Pumili ng kategorya ng produkto"
+ ],
+ "ABOUT INNOKANG": [
+  "عن INNOKANG",
+  "Về INNOKANG",
+  "Tungkol sa INNOKANG"
+ ],
+ "CONTACT US": [
+  "اتصل بنا",
+  "Liên hệ với chúng tôi",
+  "Makipag-ugnayan sa amin"
+ ],
+ "QUICK LINKS": [
+  "روابط سريعة",
+  "Liên kết nhanh",
+  "Mga link"
+ ]
+};
+ const column=extra.indexOf(lang);
+ D[lang]=Object.fromEntries(Object.entries(phrases).map(([key,values])=>[key,values[column]]));
+}
 const clean=s=>(s||'').replace(/\s+/g,' ').trim();
 Object.assign(D.zh,{"MEDICAL BAG&CATHETERS":"医用袋及导管","Medical bags, catheters and related medical consumables.":"医用袋、导管及相关医疗耗材。","Medical accessories and related healthcare supplies.":"医疗配件及相关医疗用品。"});
 Object.assign(D.es,{"MEDICAL BAG&CATHETERS":"BOLSAS MÉDICAS Y CATÉTERES","Medical bags, catheters and related medical consumables.":"Bolsas médicas, catéteres y consumibles médicos relacionados.","Medical accessories and related healthcare supplies.":"Accesorios médicos y suministros sanitarios relacionados."});
@@ -254,11 +2440,23 @@ Object.assign(D.es,{
 "Contact INNOKANG":"Contactar con INNOKANG",
 "WhatsApp":"WhatsApp"
 });
-function tr(s){return (D[lang]&&D[lang][clean(s)])||s}
+function tr(s){
+ const key=clean(s);
+ if(localized){
+  const count=key.match(/^(\d+) (products?)( in this category)?$/i);
+  if(count){
+   const n=count[1],label=lang==='ar'?(Number(n)>10?'منتجًا':'منتجات'):lang==='vi'?'sản phẩm':'produkto';
+   return n+' '+label+(count[3]?({ar:' في هذه الفئة',vi:' trong danh mục này',fil:' sa kategoryang ito'})[lang]:'');
+  }
+  if(key.startsWith('/ '))return '/ '+tr(key.slice(2));
+  if(key.endsWith(' | INNOKANG')&&!D[lang][key])return tr(key.slice(0,-11))+' | INNOKANG';
+ }
+ return Object.hasOwn(D[lang]||{},key)?D[lang][key]:s;
+}
 function productField(p,key){return p&&p[key]?String(p[key]):''}
 const productTranslationPromises=new Map();
 async function translateProduct(id,fields){
- if(lang==='en')return {};
+ if(lang==='en'||localized)return {};
  const selected=[...new Set((fields||['name','subcategory','specifications','description']).filter(x=>['name','subcategory','specifications','description'].includes(x)))];
  const cacheKey=String(id)+'|'+lang+'|'+selected.join(',');
  if(productTranslationPromises.has(cacheKey))return productTranslationPromises.get(cacheKey);
@@ -269,11 +2467,40 @@ async function translateProduct(id,fields){
  return task;
 }
 window.INNOKANG_LANG=()=>lang;window.INNOKANG_TR=tr;window.INNOKANG_PRODUCT_FIELD=productField;window.INNOKANG_TRANSLATE_PRODUCT=translateProduct;
-function walk(root){if(!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const p=n.parentElement;if(!p||/^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA|INPUT|OPTION)$/i.test(p.tagName)||p.closest('[data-no-translate]'))continue;const v=clean(n.nodeValue);if(v&&D[lang]&&D[lang][v])n.nodeValue=n.nodeValue.replace(v,D[lang][v]);}}
-function translate(){document.documentElement.lang=lang;document.title=tr(document.title);const meta=document.querySelector('meta[name="description"]');if(meta)meta.content=tr(meta.content);walk(document.body);document.querySelectorAll('[aria-label],[placeholder],[title]').forEach(el=>['aria-label','placeholder','title'].forEach(a=>{if(el.hasAttribute(a))el.setAttribute(a,tr(el.getAttribute(a)))}));}
-function languagePath(target){let path=window.location.pathname;if(target==='es'){if(path==='/')path='/es/';else if(path==='/es')path='/es/';else if(!path.startsWith('/es/'))path='/es'+path;}else{if(path==='/es'||path==='/es/')path='/';else if(path.startsWith('/es/'))path=path.slice(3)||'/';}return path+window.location.search+window.location.hash;}
-function addPicker(){const nav=document.querySelector('header nav');if(!nav||document.getElementById('innokang-language'))return;const wrap=document.createElement('div');wrap.id='innokang-language';wrap.className='language-picker';wrap.innerHTML='<button type="button" class="language-current" aria-label="Select language" aria-expanded="false">🌐 <span>EN</span>⌄</button><div class="language-options" hidden><button type="button" data-lang="en">English</button><button type="button" data-lang="es">Español</button></div>';nav.insertAdjacentElement('afterend',wrap);const b=wrap.querySelector('.language-current'),opts=wrap.querySelector('.language-options');b.addEventListener('click',()=>{opts.hidden=!opts.hidden;b.setAttribute('aria-expanded',String(!opts.hidden))});opts.addEventListener('click',e=>{const x=e.target.closest('[data-lang]');if(!x)return;const target=x.dataset.lang;if(target!=='en'&&target!=='es')return;opts.hidden=true;window.location.assign(languagePath(target));});b.querySelector('span').textContent=lang==='es'?'ES':'EN';document.addEventListener('click',e=>{if(!wrap.contains(e.target))opts.hidden=true});}
-function localizeInternalLinks(root){if(!root)return;const links=[];if(root.nodeType===1&&root.matches&&root.matches('a[href]'))links.push(root);if(root.querySelectorAll)links.push(...root.querySelectorAll('a[href]'));for(const link of links){const href=link.getAttribute('href');if(!href||href.startsWith('#')||href.startsWith('//')||/^[a-z][a-z0-9+.-]*:/i.test(href))continue;try{const target=new URL(href,window.location.origin);if(target.origin!==window.location.origin)continue;const path=target.pathname;if(path.startsWith('/api/')||path==='/api'||path.startsWith('/assets/')||path.startsWith('/media/')||path.startsWith('/uploads/')||path.startsWith('/admin')||path==='/robots.txt'||path==='/sitemap.xml'||path==='/favicon.ico')continue;if(lang==='es'){if(path==='/es'||path.startsWith('/es/'))continue;target.pathname=path==='/'?'/es/':'/es'+path;}else if(path==='/es'||path==='/es/'){target.pathname='/';}else if(path.startsWith('/es/')){target.pathname=path.slice(3)||'/';}else continue;link.setAttribute('href',target.pathname+target.search+target.hash);}catch(e){}}}
+function translateNode(n){
+ const p=n.parentElement;
+ if(!p||p.closest('script,style,noscript,textarea,input,option,[data-no-translate]'))return;
+ const raw=n.nodeValue, val=clean(raw), out=tr(val);
+ if(val&&val!==out)n.nodeValue=raw.replace(raw.trim(),()=>out);
+}
+function walk(root){
+ if(!root)return;
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+ let n;while(n=w.nextNode())translateNode(n);
+}
+function decorate(root){
+ if(!root||root.nodeType!==1)return;
+ const attrs=['aria-label','placeholder','title','alt'];
+ const selector=attrs.map(a=>'['+a+']').join(',');
+ const nodes=[...root.querySelectorAll(selector)];
+ if(root.matches(selector))nodes.push(root);
+ for(const el of nodes)for(const a of attrs)if(el.hasAttribute(a)){
+   const raw=el.getAttribute(a),out=tr(raw);
+   if(raw!==out)el.setAttribute(a,out);
+ }
+}
+function translate(){
+ document.title=tr(document.title);
+ const meta=document.querySelector('meta[name="description"]');
+ if(meta)meta.content=tr(meta.content);
+ walk(document.body);decorate(document.body);
+ if(localized)document.querySelectorAll('main article.guide,main[lang=en],.product-spec,[data-product-field=description],[data-product-field=specifications],.buying-question,.buyer-faq details,.category-faq details,.page-hero p').forEach(el=>{
+  if(!el.matches('main')&&/^[a-zA-Z]/.test(el.textContent.trim())&&lang==='ar'){el.dir='auto'}
+ });
+}
+
+
+function localizeInternalLinks(root){if(!root)return;const links=[];if(root.nodeType===1&&root.matches&&root.matches('a[href]'))links.push(root);if(root.querySelectorAll)links.push(...root.querySelectorAll('a[href]'));for(const link of links){const href=link.getAttribute('href');if(!href||href.startsWith('#')||href.startsWith('//')||/^[a-z][a-z0-9+.-]*:/i.test(href))continue;try{const target=new URL(href,window.location.origin);if(target.origin!==window.location.origin)continue;const path=target.pathname;if(path.startsWith('/api/')||path==='/api'||path.startsWith('/assets/')||path.startsWith('/media/')||path.startsWith('/uploads/')||path.startsWith('/admin')||path==='/robots.txt'||path==='/sitemap.xml'||path==='/favicon.ico')continue;if(localized){target.pathname=path.replace(/^\/es(?=\/|$)/,'')||'/';target.searchParams.set('lang',lang);}else if(lang==='es'){if(path==='/es'||path.startsWith('/es/'))continue;target.pathname=path==='/'?'/es/':'/es'+path;}else if(path==='/es'||path==='/es/'){target.pathname='/';}else if(path.startsWith('/es/')){target.pathname=path.slice(3)||'/';}else continue;link.setAttribute('href',target.pathname+target.search+target.hash);}catch(e){}}}
 async function translateProductElement(el){
  if(lang==='en'||!el||!el.dataset.productId||el.dataset.translationLang===lang||el.dataset.translationState==='pending')return;
  const nodes=[...el.querySelectorAll('[data-product-field]')];
@@ -292,7 +2519,7 @@ async function translateProductElement(el){
 }
 let productObserver;
 function translateProductElements(root){
- if(lang==='en'||!root)return;
+ if(lang==='en'||localized||!root)return;
  const found=[];
  if(root.nodeType===1&&root.matches&&root.matches('[data-product-id]'))found.push(root);
  if(root.querySelectorAll)found.push(...root.querySelectorAll('[data-product-id]'));
@@ -323,6 +2550,16 @@ async function syncCategoryNames(){
   });
  }catch(e){}
 }
-function boot(){addPicker();translate();localizeInternalLinks(document.body);syncCategoryNames();translateProductElements(document.body);const observer=new MutationObserver(records=>{for(const r of records){if(r.type==='childList'){r.addedNodes.forEach(n=>{if(n.nodeType===1){walk(n);localizeInternalLinks(n);}else if(n.nodeType===3){const v=clean(n.nodeValue);if(D[lang]&&D[lang][v])n.nodeValue=n.nodeValue.replace(v,D[lang][v]);}});localizeInternalLinks(r.target);translateProductElements(r.target);}}});observer.observe(document.body,{childList:true,subtree:true});}
+function boot(){
+ addPicker();translate();localizeInternalLinks(document.body);
+ syncCategoryNames();translateProductElements(document.body);
+ const observer=new MutationObserver(records=>{
+  for(const r of records)for(const n of r.addedNodes){
+   if(n.nodeType===1){walk(n);decorate(n);localizeInternalLinks(n);translateProductElements(n)}
+   else if(n.nodeType===3)translateNode(n);
+  }
+ });
+ observer.observe(document.body,{childList:true,subtree:true});
+}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
