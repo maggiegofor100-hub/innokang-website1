@@ -209,28 +209,7 @@ const supplyPath = '/empty-injection-pen-supplier';
 const supplyLink = es => '<a href="' + localizedPath(supplyPath, es) + '">' +
   (es ? 'Comparar DI y D2 y solicitar una cotización' : 'Compare DI and D2 empty pens and request a quote') + '</a>';
 
-function preparePenRequest() {
-  const box = document.querySelector('#pen-request');
-  if (!box) return;
-  const fields = Array.from(box.querySelectorAll('select,input'));
-  const wa = box.querySelector('[data-wa]');
-  const mail = box.querySelector('[data-mail]');
-  const start = wa.href.split('?')[0];
-  const email = mail.href.split('&body=')[0];
-  const intro = box.dataset.intro;
-  function update() {
-    const lines = fields.filter(f => f.value.trim()).map(f => f.dataset.label + ': ' + f.value.trim());
-    const message = encodeURIComponent([intro, ...lines, box.dataset.page].join('\n'));
-    wa.href = start + '?text=' + message;
-    const floating = document.querySelector('.innokang-whatsapp-float');
-    if (floating) floating.href = wa.href;
-    mail.href = email + '&body=' + message;
-  }
-  box.addEventListener('input', update);
-  box.addEventListener('change', update);
-  window.addEventListener('pageshow', update);
-  update();
-}
+const penRequestScript = "(function preparePenRequest() {\n  const box = document.querySelector('#pen-request');\n  if (!box) return;\n  const fields = Array.from(box.querySelectorAll('select,input'));\n  const wa = box.querySelector('[data-wa]');\n  const mail = box.querySelector('[data-mail]');\n  const start = wa.href.split('?')[0];\n  const email = mail.href.split('&body=')[0];\n  const intro = box.dataset.intro;\n  function update() {\n    const lines = fields.filter(f => f.value.trim()).map(f => f.dataset.label + ': ' + f.value.trim());\n    const message = encodeURIComponent([intro, ...lines, box.dataset.page].join('\\n'));\n    wa.href = start + '?text=' + message;\n    const floating = document.querySelector('.innokang-whatsapp-float');\n    if (floating) floating.href = wa.href;\n    mail.href = email + '&body=' + message;\n  }\n  box.addEventListener('input', update);\n  box.addEventListener('change', update);\n  window.addEventListener('pageshow', update);\n  update();\n})();";
 const supplyCss = `
 .pen-page{color:#14344b;background:white;line-height:1.55;padding-bottom:64px}
 .pen-page *{box-sizing:border-box}
@@ -1447,7 +1426,7 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
     writer.on('head', { element(el) { el.append('<style>' + supplyCss + '</style>', {html:true}); } })
       .on('main[lang="' + (isSpanish ? 'en' : 'es') + '"]', { element(el) { el.remove(); } })
       .on('main[lang="' + (isSpanish ? 'es' : 'en') + '"]', { element(el) {
-        el.setInnerContent(page.body + '<script>(' + preparePenRequest.toString() + ')();</script>', {html:true});
+        el.setInnerContent(page.body + '<script>' + penRequestScript + '</script>', {html:true});
       }});
   }
   if (articlePaths.includes(pathname)) {
