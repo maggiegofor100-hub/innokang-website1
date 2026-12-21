@@ -1,3 +1,4 @@
+import { chartPath, chartDate, chartPost, chartCard, chartArticle, chartLink } from './ring-chart.js';
 import { penPath, penDate, penPost, penLink, penCard, penArticle } from './pen-article.js';
 import { guidePaths, revision as bladeRevision, bladePosts, bladeArticle, bladeReading, bladeCards } from './blade-guides.js';
 import { productCopy, guideLinks } from './catalog-seo.js';
@@ -203,7 +204,7 @@ async function api(req,env,url){
 }
 
 const siteOrigin = 'https://www.innokang.com';
-const articlePaths = [penPath, ...guidePaths];
+const articlePaths = [chartPath, penPath, ...guidePaths];
 const staticPages = [...articlePaths, '/', '/products', '/about', '/contact', '/blog', '/injection-pen-guide', '/surgical-blades-guide', '/surgical-sutures-guide', '/silicone-enema-bag-guide', '/plastibell-circumcision-guide'];
 const injectionCategory = 'cat-injection';
 const categoryDescriptions = {
@@ -366,6 +367,7 @@ async function sitemap(env) {
   const catalog = allProducts.filter(product => isPublished(product) && categoryIds.has(product.category_id));
   const paths = [...staticPages];
   const images = new Map([
+    [chartPath, chartPost(siteOrigin, false).image],
     [penPath, penPost(siteOrigin, false).image],
     ...bladePosts(siteOrigin, false).map(post => [new URL(post.url).pathname, post.image]),
     ['/surgical-sutures-guide', suturePost().image],
@@ -374,6 +376,7 @@ async function sitemap(env) {
   const lastModified = new Map([
     ['/', penDate],
     ['/blog', penDate],
+    [chartPath, chartDate],
     [penPath, penDate],
     ...guidePaths.map(path => [path, bladeRevision]),
     ['/silicone-enema-bag-guide', '2026-12-18'],
@@ -381,7 +384,7 @@ async function sitemap(env) {
     ['/injection-pen-guide', penDate],
     ['/surgical-blades-guide', bladeRevision],
     ['/surgical-sutures-guide', '2026-12-18'],
-    ['/plastibell-circumcision-guide', '2026-12-17']
+    ['/plastibell-circumcision-guide', chartDate]
   ]);
   const newestDate = (items) => items.map(item => item.updated_at).filter(value =>
     value && Number.isFinite(Date.parse(value))
@@ -392,7 +395,7 @@ async function sitemap(env) {
     const categoryUrl = categoryPath(category.id);
     paths.push(categoryUrl);
     const categoryDate = newestDate(listed);
-    const revised = category.id === injectionCategory ? penDate : '2026-12-18';
+    const revised = category.id === 'cat-circumcision' ? chartDate : category.id === injectionCategory ? penDate : '2026-12-18';
     lastModified.set(categoryUrl, Date.parse(categoryDate) > Date.parse(revised) ? categoryDate : revised);
   }
   for (const product of catalog) {
@@ -610,6 +613,7 @@ function productLinks(ids, catalog, es, heading, guidePath = '') {
     const href = localizedPath(productPath(target), es);
     links.push('<li><a href="' + escapeHtml(href) + '">' + escapeHtml(label) + '</a></li>');
   }
+  if (guidePath === '/plastibell-circumcision-guide') links.push('<li>' + chartLink(es) + '</li>');
   if (guidePath === '/injection-pen-guide') links.push('<li>' + penLink(es) + '</li>');
   if (guidePath) {
     links.push('<li><a href="' + localizedPath(guidePath, es) + '">' + escapeHtml(guideLinks[guidePath][lang]) + '</a></li>');
@@ -940,6 +944,7 @@ function staticPageSchema(pathname) {
       publisher,
       inLanguage: 'en',
       blogPost: [
+        chartPost(siteOrigin, false),
         penPost(siteOrigin, false),
         ...bladePosts(siteOrigin, false),
         suturePost(),
@@ -969,6 +974,7 @@ function staticPageSchema(pathname) {
     };
   }
   const articles = {
+    [chartPath]: chartPost(siteOrigin, false),
     [penPath]: penPost(siteOrigin, false),
     ...Object.fromEntries(bladePosts(siteOrigin, false).map((post, i) => [guidePaths[i], post])),
     '/surgical-sutures-guide': suturePost(),
@@ -1044,10 +1050,11 @@ function spanishStaticPageSchema(pathname) {
       description: spanishStaticSeo['/blog'].description,
       publisher,
       inLanguage: 'es',
-      blogPost: [penPost(siteOrigin, true), ...bladePosts(siteOrigin, true), suturePost(true), enemaPost(true), ...posts]
+      blogPost: [chartPost(siteOrigin, true), penPost(siteOrigin, true), ...bladePosts(siteOrigin, true), suturePost(true), enemaPost(true), ...posts]
     };
   }
   const articles = {
+    [chartPath]: chartPost(siteOrigin, true),
     [penPath]: penPost(siteOrigin, true),
     ...Object.fromEntries(bladePosts(siteOrigin, true).map((post, i) => [guidePaths[i], post])),
     '/surgical-sutures-guide': suturePost(true),
@@ -1166,6 +1173,7 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
           return;
         }
         const isRingGuide = pathname === '/plastibell-circumcision-guide';
+        if (isRingGuide) cta.before('<p>' + chartLink(isSpanish) + '</p>', {html:true});
         const heading = isRingGuide
           ? (isSpanish ? 'Tamaños y cotización de anillos pediátricos' : 'Pediatric ring sizes and distributor quotes')
           : (isSpanish ? 'Productos de esta guía' : 'Products in this guide');
@@ -1295,11 +1303,11 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
     });
   }
   if (pathname === '/blog') {
-    writer.on('main .grid', { element(grid) { grid.prepend(penCard(isSpanish) + bladeCards(isSpanish), {html:true}); } });
+    writer.on('main .grid', { element(grid) { grid.prepend(chartCard(isSpanish) + penCard(isSpanish) + bladeCards(isSpanish), {html:true}); } });
   }
   if (pathname === '/') {
-    writer.on('#home-latest-blogs', { element(grid) { grid.prepend(penCard(isSpanish, true), {html:true}); } })
-      .on('#home-latest-blogs .home-blog-card:not([data-guide])', { element(card) { card.remove(); } });
+    writer.on('#home-latest-blogs', { element(grid) { grid.prepend(chartCard(isSpanish, true) + penCard(isSpanish, true), {html:true}); } })
+      .on('#home-latest-blogs .home-blog-card:not([data-guide="sutures"])', { element(card) { card.remove(); } });
   }
   if (pathname === '/injection-pen-guide') {
     writer.on('main .article-cta', { element(cta) {
@@ -1310,10 +1318,11 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
     writer.on('main .article-cta', { element(cta) { cta.before(bladeReading(isSpanish), {html:true}); } });
   }
   if (articlePaths.includes(pathname)) {
+    if (pathname === chartPath) writer.on("head", {element(head) { head.append("<style>@media(max-width:600px){.innokang-whatsapp-float span{display:none}.innokang-whatsapp-float{padding:10px;right:6px;bottom:8px}.page-hero h1{font-size:28px;text-wrap:balance}}</style>", {html:true}); }}); 
     // Reuse the bilingual chart shell. Only one localized article reaches the reader.
     writer.on('main[lang="' + (isSpanish ? 'en' : 'es') + '"]', { element(main) { main.remove(); } })
       .on('main[lang="' + (isSpanish ? 'es' : 'en') + '"]', { element(main) {
-        main.setInnerContent(pathname === penPath ? penArticle(isSpanish) : bladeArticle(pathname, isSpanish), {html:true});
+        main.setInnerContent(pathname === chartPath ? chartArticle(isSpanish) : pathname === penPath ? penArticle(isSpanish) : bladeArticle(pathname, isSpanish), {html:true});
       }});
   }
   if (isSpanish && (pathname === '/' || pathname === '/blog')) {
