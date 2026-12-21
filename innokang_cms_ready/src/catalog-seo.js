@@ -1379,6 +1379,296 @@ export const productCopy = {
       "261e803b-4481-4715-8472-80064068650d"
     ],
     "revision": "2026-12-18T02:12:11.848Z"
+  },
+  "24b744ba-3502-423c-b7a6-899ec9c19fcc": {
+    "name": "Suction Type Bone Marrow Needle",
+    "specifications": "14G-18G",
+    "en": {
+      "title": "Bone Marrow Aspiration Needle, 14G–18G",
+      "spec": "14G–18G · Graduated shaft",
+      "description": "Compare single-use bone marrow aspiration needles from 14G to 18G with adjustable exposed length. Specify gauge and sample tube requirements.",
+      "question": "What should I list for an aspiration needle?",
+      "answer": "Give the gauge and required length. The sample tube is optional, so list it separately and confirm the quantity per pack."
+    },
+    "es": {
+      "title": "Aguja de aspiración de médula ósea, 14G–18G",
+      "spec": "14G–18G · Cánula graduada",
+      "description": "Consulte las agujas de aspiración de médula ósea de un solo uso, de 14G a 18G, con longitud expuesta ajustable y tubo opcional.",
+      "question": "¿Qué datos requiere la cotización?",
+      "answer": "Indique el calibre y la longitud. El tubo de muestra es opcional. Pídalo por separado y confirme las unidades por envase."
+    },
+    "related": [
+      "7d3ebe47-b808-4279-82b2-9d799afa28e3",
+      "190e5930-d7fd-4f78-b0de-85fac49d3488"
+    ],
+    "revision": "2026-12-21T01:19:54.489Z"
+  },
+  "7d3ebe47-b808-4279-82b2-9d799afa28e3": {
+    "name": "Biopsy Type Bone Marrow Needle",
+    "specifications": "",
+    "en": {
+      "title": "Bone Marrow Biopsy Needle Set",
+      "spec": "Outer cannula · Aspiration needle · Stylet",
+      "description": "Review the components of a single-use bone marrow biopsy needle set and confirm the gauge, length and accessories for each pack.",
+      "question": "How does the biopsy set differ from a single needle?",
+      "answer": "The set lists an outer cannula, an inner aspiration needle and a stylet. Ask for a packing list and dimensions for each reference before comparing prices."
+    },
+    "es": {
+      "title": "Set de biopsia de médula ósea",
+      "spec": "Cánula externa · Aguja de aspiración · Estilete",
+      "description": "Revise el contenido del set de biopsia de médula ósea de un solo uso. Confirme el calibre, la longitud y los accesorios por envase.",
+      "question": "¿Qué incluye el set de biopsia?",
+      "answer": "Incluye una cánula externa, una aguja interna de aspiración y un estilete. Pida la lista de componentes y las medidas de cada referencia antes de comparar precios."
+    },
+    "related": [
+      "24b744ba-3502-423c-b7a6-899ec9c19fcc",
+      "32d42fa5-c0e5-4be9-993d-7041cdcf65ef"
+    ],
+    "revision": "2026-12-21T01:26:27.432Z"
+  },
+  "d1be4e76-162e-4d57-b0c8-1e1d116b4000": {
+    "name": "Push Pull Screw Hemostasis Valve",
+    "specifications": "7FR 8FR",
+    "en": {
+      "title": "Hemostasis Valves, 7 Fr and 8 Fr",
+      "spec": "7 Fr push-pull · 8 Fr screw type",
+      "description": "Compare 7 Fr push-pull and 8 Fr screw hemostasis valves with optional 25 cm or 50 cm extension lines and stopcocks.",
+      "question": "Which valve configurations can I request?",
+      "answer": "Specify the 7 Fr push-pull or 8 Fr screw valve. Choose the version without a line or request a 25 cm or 50 cm line with stopcock. Confirm the torque device and insertion tool on the packing list."
+    },
+    "es": {
+      "title": "Válvulas hemostáticas de 7 y 8 Fr",
+      "spec": "7 Fr de empuje y tracción · 8 Fr de rosca",
+      "description": "Compare válvulas hemostáticas de 7 y 8 Fr con opciones de extensión de 25 o 50 cm y llave de paso.",
+      "question": "¿Qué configuraciones puedo solicitar?",
+      "answer": "Indique el modelo de 7 Fr de empuje y tracción o el de rosca de 8 Fr. Elija la versión sin extensión o con tubo de 25 o 50 cm y llave de paso. Confirme los accesorios de inserción y giro."
+    },
+    "related": [
+      "9b9e5833-a21c-4db8-9944-6ab605b27b15",
+      "045ce01e-18d6-4ee5-a26b-6547b7fd6272"
+    ],
+    "revision": "2026-12-21T01:37:31.785Z"
+  },
+  "ae2d4b1d-54bb-49de-aaee-26286785bf57": {
+    "name": "Sterile Universal Surgical Pack General Pack Set",
+    "specifications": "SMS,NON WOVEN",
+    "en": {
+      "title": "Sterile Surgical Pack with SMS Nonwoven Drapes",
+      "spec": "SMS nonwoven material · Drapes and trays",
+      "description": "Review surgical pack materials and compare drape sizes, tray contents and component counts before requesting a hospital supply quote.",
+      "question": "How do I compare surgical packs?",
+      "answer": "Ask for an itemized list showing each drape, tray and accessory. Compare the dimensions and counts with your purchasing list and confirm the exact pack configuration."
+    },
+    "es": {
+      "title": "Paquete quirúrgico estéril con campos SMS",
+      "spec": "Tejido sin tejer SMS · Campos y bandejas",
+      "description": "Compare los campos, bandejas y accesorios del paquete quirúrgico estéril de tejido sin tejer SMS antes de pedir una cotización.",
+      "question": "¿Cómo comparo dos paquetes quirúrgicos?",
+      "answer": "Solicite el desglose de campos, bandejas y accesorios. Compruebe las medidas y cantidades de cada artículo y confirme la composición del paquete."
+    },
+    "related": [
+      "disposable-scalpels-medico"
+    ],
+    "revision": "2026-12-21T01:44:35.813Z"
+  },
+  "bcc92775-3a78-46b9-a869-cb2b6b7c76d2": {
+    "name": "Dental Articulator",
+    "specifications": "S M L",
+    "en": {
+      "title": "Dental Articulator, S, M and L",
+      "spec": "Sizes S, M and L · Zinc alloy or brass",
+      "description": "Compare dental articulator sizes S, M and L. Ask for dimensions and material details for laboratory orders.",
+      "question": "What does the size code tell me?",
+      "answer": "S, M and L identify catalog options. Ask for the mounting dimensions and confirm whether the quoted model uses zinc alloy or brass."
+    },
+    "es": {
+      "title": "Articulador dental en tallas S, M y L",
+      "spec": "S, M y L · Aleación de zinc o latón",
+      "description": "Compare los tres tamaños del articulador dental y solicite las medidas de montaje y el material de cada modelo para su laboratorio.",
+      "question": "¿Qué indica la talla?",
+      "answer": "S, M y L identifican las opciones del catálogo. Solicite las medidas de montaje y confirme si el modelo cotizado es de aleación de zinc o de latón."
+    },
+    "related": [],
+    "revision": "2026-12-21T02:26:50.683Z"
+  },
+  "2a4c8b00-8fcd-4cb8-9134-40f8996ba213": {
+    "name": "Silicone Skin Kit Suture Practice Pad",
+    "specifications": "YY Realistic Three Layer",
+    "en": {
+      "title": "Three-Layer Silicone Suture Practice Pad",
+      "spec": "Silicone training pad · Three simulated layers",
+      "description": "Compare three-layer silicone suture pads for skills training. Request pad dimensions and check which practice tools are included.",
+      "question": "Does the pad come with a full training kit?",
+      "answer": "The pad simulates skin, fat and muscle layers. For a kit quote, list the tools and practice sutures you need and ask for an itemized price."
+    },
+    "es": {
+      "title": "Almohadilla de silicona para practicar suturas",
+      "spec": "Simulador de tres capas · Uso formativo",
+      "description": "Consulte las medidas de la almohadilla de silicona de tres capas para practicar suturas y confirme los instrumentos del kit.",
+      "question": "¿Se incluyen instrumentos de práctica?",
+      "answer": "La almohadilla simula piel, grasa y músculo. Para cotizar un kit, indique los instrumentos y suturas de práctica que necesita y solicite el precio desglosado."
+    },
+    "related": [
+      "suture-sk-medico",
+      "suture-nl-medico"
+    ],
+    "revision": "2026-12-21T02:36:04.021Z"
+  },
+  "fb79c908-dafd-4e31-95de-379953bc8085": {
+    "name": "Disposable Medical Oropharyngeal Airway Guedel Type",
+    "specifications": "#000-#6",
+    "en": {
+      "title": "Disposable Guedel Airways, Sizes 000–6",
+      "spec": "Sizes 000–6 · Semirigid polyethylene",
+      "description": "Review single-use Guedel oropharyngeal airways in sizes 000 to 6 with a central channel. Request a size and color chart for bulk orders.",
+      "question": "What should the airway size chart include?",
+      "answer": "Ask for the nominal length and color code for each reference. Keep the leading zeros in the size codes when preparing your order."
+    },
+    "es": {
+      "title": "Cánulas de Guedel desechables, tallas 000–6",
+      "spec": "Tallas 000–6 · Polietileno semirrígido",
+      "description": "Consulte las cánulas orofaríngeas de Guedel con canal central en tallas de 000 a 6. Solicite la tabla de medidas y colores.",
+      "question": "¿Qué debe indicar la tabla de tallas?",
+      "answer": "Pida la longitud nominal y el color de cada referencia. Conserve los ceros iniciales de los códigos de talla en el pedido."
+    },
+    "related": [
+      "8bce82f5-8c99-46fe-b3f0-6d114210ac23",
+      "9548c68a-2185-46eb-a2ed-5e956327ce94"
+    ],
+    "revision": "2026-12-21T02:47:01.244Z"
+  },
+  "44408fc5-3660-472c-9bc3-2734d1945870": {
+    "name": "Automatic Shoe Cover Dispenser",
+    "specifications": "Full automatic",
+    "en": {
+      "title": "Automatic Shoe Cover Dispenser",
+      "spec": "Digital display · Fault alerts",
+      "description": "Review an automatic shoe cover dispenser with a digital display and fault alerts. Check refill compatibility and power requirements.",
+      "question": "How do I specify replacement covers?",
+      "answer": "Ask for the compatible refill code, covers per refill and loading capacity. Confirm voltage and plug type for your destination."
+    },
+    "es": {
+      "title": "Dispensador automático de cubrezapatos",
+      "spec": "Pantalla digital · Avisos de avería",
+      "description": "Consulte el dispensador automático de cubrezapatos con pantalla digital y avisos de avería. Verifique los recambios y la alimentación eléctrica.",
+      "question": "¿Qué recambios debo pedir?",
+      "answer": "Confirme el código del recambio, las unidades por carga y la capacidad del equipo. Indique el voltaje y tipo de enchufe del país de destino."
+    },
+    "related": [],
+    "revision": "2026-12-21T03:08:24.385Z"
+  },
+  "2b6e82f2-8439-4733-ba65-b3e0c121698b": {
+    "name": "Acupuncture Needle",
+    "specifications": "chinese acupuncture needle",
+    "en": {
+      "title": "Single-Use Stainless Steel Acupuncture Needles",
+      "spec": "Stainless steel · Individual packs",
+      "description": "Request a size list for individually packed stainless steel acupuncture needles. Compare needle diameter, length and box quantities.",
+      "question": "How should I list the sizes?",
+      "answer": "Use one line for each diameter and length combination. Specify the handle style and number of individual packs per box required."
+    },
+    "es": {
+      "title": "Agujas de acupuntura de acero inoxidable",
+      "spec": "Acero inoxidable · Envase individual",
+      "description": "Solicite las medidas de las agujas de acupuntura de un solo uso. Compare diámetro, longitud y cantidad de envases por caja.",
+      "question": "¿Cómo indico las medidas?",
+      "answer": "Use una línea para cada combinación de diámetro y longitud. Indique el tipo de mango y el número de envases individuales por caja."
+    },
+    "related": [
+      "da36749c-b749-4c20-8933-808e85fd92b4"
+    ],
+    "revision": "2026-12-21T03:12:14.414Z"
+  },
+  "c4336dcc-1ee1-4d58-a72e-ac07726c987b": {
+    "name": "Baby Oral Syringe",
+    "specifications": "5ml 10ml",
+    "en": {
+      "title": "Baby Oral Syringes, 5 mL and 10 mL",
+      "spec": "5 mL and 10 mL · Graduated barrel",
+      "description": "Compare 5 mL and 10 mL baby oral syringes. Check scale markings, tip cap options and pack quantities for each capacity.",
+      "question": "Do both sizes have the same tip cap?",
+      "answer": "The 5 mL description lists a tip cap. Ask for the 10 mL configuration separately and request a photo of the scale on each barrel."
+    },
+    "es": {
+      "title": "Jeringas orales para bebés de 5 y 10 mL",
+      "spec": "5 y 10 mL · Cilindro graduado",
+      "description": "Compare jeringas orales para bebés de 5 y 10 mL. Compruebe las graduaciones, el tapón y la cantidad por envase.",
+      "question": "¿Ambos tamaños incluyen el mismo tapón?",
+      "answer": "La ficha de 5 mL indica un tapón. Confirme la presentación de 10 mL por separado y pida una foto de la escala de cada jeringa."
+    },
+    "related": [
+      "de19a715-163b-4c64-bbdc-bb44fc159f43"
+    ],
+    "revision": "2026-12-21T03:22:11.391Z"
+  },
+  "356ff6d8-4e45-482a-9c46-3bac522d7724": {
+    "name": "Plastic Transport Urine Collection Cup",
+    "specifications": "S M L",
+    "en": {
+      "title": "Urine Specimen Transport Cups, S, M and L",
+      "spec": "Polypropylene · S, M and L",
+      "description": "Compare polypropylene urine specimen cups in sizes S, M and L. Confirm capacity, lid type and labeling space for transport orders.",
+      "question": "How many milliliters does each size hold?",
+      "answer": "The catalog uses S, M and L. Ask for capacity in mL for each code and check the cap style and label dimensions before ordering."
+    },
+    "es": {
+      "title": "Vasos para transporte de muestras de orina",
+      "spec": "Polipropileno · S, M y L",
+      "description": "Compare vasos de polipropileno para muestras de orina en tallas S, M y L. Confirme capacidad, tapa y espacio para etiquetas.",
+      "question": "¿Qué capacidad tiene cada talla?",
+      "answer": "El catálogo utiliza S, M y L. Solicite la capacidad en mL de cada referencia y confirme el tipo de tapa y las medidas de la etiqueta."
+    },
+    "related": [
+      "10d399a4-2ec0-4d87-b5f1-ba2fc74d537b",
+      "0814f52a-e77d-4914-89ea-1b4df579df0b"
+    ],
+    "revision": "2026-12-21T07:34:42.158Z"
+  },
+  "0814f52a-e77d-4914-89ea-1b4df579df0b": {
+    "name": "Conical Centrifuge Tube Sample Tube",
+    "specifications": "1ML-50ML",
+    "en": {
+      "title": "Conical Centrifuge Tubes, 1–50 mL",
+      "spec": "1–50 mL range · Locking cap",
+      "description": "Compare conical centrifuge tubes from 1 to 50 mL. Request exact capacities, tube dimensions and closure details for laboratory purchasing.",
+      "question": "How do I check the tube against my equipment list?",
+      "answer": "Provide the rotor or adapter reference and required volume. Ask for the tube dimensions and rated centrifugal force for that exact model."
+    },
+    "es": {
+      "title": "Tubos cónicos de centrifugación de 1 a 50 mL",
+      "spec": "Gama de 1 a 50 mL · Tapa con cierre",
+      "description": "Compare tubos cónicos de centrifugación de 1 a 50 mL. Pida las capacidades disponibles, dimensiones y detalles de la tapa.",
+      "question": "¿Qué datos permiten comparar los tubos?",
+      "answer": "Indique el rotor o adaptador y el volumen deseado. Solicite las dimensiones y la fuerza centrífuga nominal del modelo concreto."
+    },
+    "related": [
+      "356ff6d8-4e45-482a-9c46-3bac522d7724",
+      "eb077d69-c544-4a6f-9a97-2235e3f05ed6"
+    ],
+    "revision": "2026-12-21T07:36:35.863Z"
+  },
+  "9fa87fdc-5f64-4851-9b1d-386899a03fd4": {
+    "name": "Disposable Medical Luer Lock Heparin Cap for I. V Catheter",
+    "specifications": "YELLOW and TRANSPARENT",
+    "en": {
+      "title": "Luer Lock Heparin Caps for IV Catheters",
+      "spec": "Luer lock · Yellow or transparent",
+      "description": "Compare yellow and transparent Luer lock heparin caps for IV catheters. Confirm connector specifications and units per pack.",
+      "question": "How should I specify the cap in a quote request?",
+      "answer": "List yellow and transparent caps separately. Include the catheter connector reference and ask for a drawing and pack count for each option."
+    },
+    "es": {
+      "title": "Tapones de heparina Luer Lock para catéter IV",
+      "spec": "Luer Lock · Amarillo o transparente",
+      "description": "Compare tapones de heparina Luer Lock amarillos y transparentes para catéteres IV. Confirme la conexión y las unidades por envase.",
+      "question": "¿Cómo solicito los tapones?",
+      "answer": "Separe los tapones amarillos de los transparentes. Indique la referencia del conector y pida un plano y las unidades por envase de cada opción."
+    },
+    "related": [
+      "2834a569-5030-4b15-9469-ab363a0f4674",
+      "e93e5458-4885-4421-a5bb-6f7dd5c250b6"
+    ],
+    "revision": "2026-12-21T07:41:00.847Z"
   }
 };
 

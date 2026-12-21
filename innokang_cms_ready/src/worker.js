@@ -489,7 +489,7 @@ async function sitemap(env) {
     const categoryUrl = categoryPath(category.id);
     paths.push(categoryUrl);
     const categoryDate = newestDate(listed);
-    const revised = category.id === 'cat-circumcision' ? chartDate : category.id === injectionCategory ? penDate : '2026-12-18';
+    const revised = catalogRevision;
     lastModified.set(categoryUrl, Date.parse(categoryDate) > Date.parse(revised) ? categoryDate : revised);
   }
   for (const product of catalog) {
@@ -498,7 +498,7 @@ async function sitemap(env) {
     const photo = imageUrl(product);
     if (photo) images.set(path, siteOrigin + photo);
     // The catalogue navigation and product template were revised on this date.
-    const revised = hasRingCover(product) ? ringRevision : guideLinks['/injection-pen-guide'].ids.includes(product.id) ? penDate : product.id === 'surgical-blades-medico' ? bladeRevision : '2026-12-18';
+    const revised = catalogRevision;
     lastModified.set(path, Date.parse(product.updated_at) > Date.parse(revised) ? product.updated_at : revised);
   }
   const uniquePaths = [...new Set(paths)];
@@ -641,6 +641,7 @@ function categoryPage(categoryId, categories, catalog, isSpanish) {
   };
 }
 
+const catalogRevision = '2026-12-21';
 function matchingCopy(product) {
   const copy = productCopy[product.id];
   // Do not mask later CMS edits. Fall back to the live record as soon as it changes.
@@ -796,7 +797,7 @@ async function productPage(env, source, catalog, isSpanish = false) {
     ? (isSpanish ? 'Indique número de hoja, referencia del mango, acero, cantidad por tamaño y país de destino.' : 'Send the blade number, handle reference, steel type, quantity per size and destination country.')
     : isSuture
       ? (isSpanish ? 'Indique material, calibre USP, longitud del hilo, tipo de aguja, cantidad y país de destino.' : 'Please specify the material, USP size, thread length, needle configuration, quantity and destination market.')
-      : '';
+      : searchCopy ? (isSpanish ? 'Indique la variante, las unidades por referencia, el envase y el país de destino.' : 'Specify the variant, units per reference, packaging and destination country.') : '';
   let bladeDetails = '';
   if (isBlade) {
     const numbers = '10, 11, 12, 12D, 13, 14, 15, 15C, 16, 17, 18, 19, 20, 21, 22, 23, 24, 24D, 25, 26, 27, 34, 36, 36D';
@@ -878,11 +879,11 @@ async function productPage(env, source, catalog, isSpanish = false) {
   const body = '<div>' + (showRingGallery ? ringGallery(isSpanish) : photo ? '<img fetchpriority="high" src="' + escapeHtml(photo) + '" alt="' + escapeHtml(name) + '">' : '') +
     bladeGallery + '</div><div class="detail-box"><a class="pill" href="' + localizedPath(categoryPath(product.category_id), isSpanish) + '">' +
     escapeHtml(product.category || (isSpanish ? 'Productos médicos' : 'Medical Products')) + '</a>' +
-    (buyingNote ? '<h2 class="buying-question">' + escapeHtml(buyingNote) + '</h2>' :
+    (buyingNote ? '<h2 class="buying-question" id="buying-question">' + escapeHtml(buyingNote) + '</h2>' :
       (isBlade ? '<h2>' : '<h2 data-product-field="name">') + escapeHtml(isBlade ? (isSpanish ? 'Compare las hojas n.º 11 y 15' : 'Compare No. 11 and No. 15 blades') :
         isRing ? (isSpanish ? 'Componentes del anillo' : 'Ring and ligature') : name) + '</h2>') +
-    (isBlade ? bladeDetails : (product.specifications ? '<p><b>' + (isSpanish ? 'Especificaciones:' : 'Specifications:') + '</b><br><span data-product-field="specifications">' + escapeHtml(product.specifications) + '</span></p>' : '') +
-    '<p data-product-field="description">' + escapeHtml(product.description || (isSpanish ? 'Contáctenos para obtener más información sobre el producto.' : 'Please contact us for more product information.')) + '</p>' + ringOverview) +
+    (isBlade ? bladeDetails : (product.specifications ? '<dl class="catalog-spec"><dt>' + (isSpanish ? 'Especificaciones' : 'Specifications') + '</dt><dd data-product-field="specifications">' + escapeHtml(product.specifications) + '</dd></dl>' : '') +
+    '<p data-product-field="description"' + (buyingNote ? ' id="buying-answer"' : '') + '>' + escapeHtml(product.description || (isSpanish ? 'Contáctenos para obtener más información sobre el producto.' : 'Please contact us for more product information.')) + '</p>' + ringOverview) +
     (isSuture || buyingNote ? '<a class="btn quote-link" href="#request-now">' +
       (isSuture ? (isSpanish ? 'Cotizar esta sutura' : 'Request a Suture Quote') :
         (isSpanish ? 'Solicitar ficha técnica y cotización' : 'Request Specifications and a Quote')) + '</a>' : '') +
@@ -920,15 +921,20 @@ async function productPage(env, source, catalog, isSpanish = false) {
           name, description: meta, url: canonical,
           inLanguage: isSpanish ? 'es' : 'en',
           primaryImageOfPage: image ? { '@type': 'ImageObject', contentUrl: image, caption: name } : undefined,
-          ...(searchCopy ? {dateModified: hasRingCover(product) ? ringRevision : guide === '/injection-pen-guide' ? penDate : isBlade ? bladeRevision : '2026-12-18', isPartOf: {'@id': siteOrigin + categoryPath(product.category_id)},
-            ...(!isBlade ? {abstract: searchCopy.intro || searchCopy.answer} : {})} : {}),
+          publisher: {'@id':siteOrigin + '/#organization'},
+          dateModified: Date.parse(source.updated_at) > Date.parse(catalogRevision) ? source.updated_at : catalogRevision,
+          isPartOf: {'@id':siteOrigin + categoryPath(product.category_id)},
+          ...(buyingNote ? {hasPart:{'@type':'Question','@id':canonical+'#buying-question',name:buyingNote,
+            acceptedAnswer:{'@type':'Answer','@id':canonical+'#buying-answer',text:product.description}}} : {}),
+          ...(searchCopy && !isBlade ? {abstract: [product.specifications,product.description].filter(Boolean).join(' — ')} : {}),
           ...(isRing ? {
             mainEntity: {
               '@type': 'MedicalDevice', '@id': canonical + '#device',
               name, description: meta, image: showRingGallery ? ringImages.map(path => siteOrigin + path) : image, url: canonical,
               alternateName: isSpanish ? 'Dispositivo de circuncisión pediátrico' : 'Pediatric circumcision device'
             }
-          } : { about: { '@type': 'Thing', name, description: meta, image } })
+          } : { mainEntity: { '@type':'Thing', '@id':canonical+'#item', name, url:canonical,
+            description: [name,product.specifications].filter(Boolean).join(' — '), image } })
         },
         { '@type': 'BreadcrumbList', itemListElement: [
           { '@type': 'ListItem', position: 1, name: isSpanish ? 'Inicio' : 'Home', item: siteOrigin + '/' },
@@ -1317,6 +1323,7 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
           head.append('<style>.product-overview{margin:24px 0;padding:18px 20px;border:1px solid #d8e8ec;border-radius:10px;background:#f5fafb}.product-overview h3{margin:0 0 8px;color:#12304a;font-size:18px}.product-overview .btn{white-space:normal;text-align:center}.product-overview p{font-size:14px;margin:8px 0 15px}.product-overview~.request-now{scroll-margin-top:105px}.catalog-links{margin:26px 0;padding:18px 20px;border-left:3px solid #087e9b;background:#f3f9fb}.catalog-links h2{font-size:19px;color:#12304a;margin:0 0 10px}.catalog-links ul{margin:0;padding-left:18px}.catalog-links li{margin:5px 0}.catalog-links a{color:#076782;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}</style>', { html: true });
         }
         if (page.image) {
+          if (page.productId) head.append('<meta name="twitter:title" content="' + escapeHtml(page.title) + '"><meta name="twitter:description" content="' + escapeHtml(page.description) + '"><meta name="twitter:image" content="' + escapeHtml(page.image) + '"><meta name="twitter:image:alt" content="' + escapeHtml(page.imageAlt) + '">', {html:true});
           head.append('<meta property="og:image" content="' + escapeHtml(page.image) + '">' +
             '<meta property="og:image:alt" content="' + escapeHtml(page.imageAlt) + '">' +
             '<meta name="twitter:card" content="summary_large_image">' +
@@ -1374,7 +1381,7 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
         (isSpanish ? 'Solicitar cotización' : 'Get a Quote') + '</a>', {html:true});
     }});
     writer.on('head', { element(el) {
-      el.append('<style>.page-hero .quick-quote{display:inline-flex;align-items:center;min-height:44px;margin-top:14px;padding:10px 20px;border-radius:8px;color:white;background:#076782;font-weight:600;text-decoration:none}.page-hero .quick-quote:hover{background:#12304a}#request-now{scroll-margin-top:120px}@media(max-width:600px){.innokang-whatsapp-float span{display:none}.innokang-whatsapp-float{padding:12px}}</style>', {html:true});
+      el.append('<style>.detail-box .catalog-spec{background:#f0f8fa;padding:13px 16px;border-left:3px solid #087e9b;margin:14px 0;overflow-wrap:anywhere}.catalog-spec dt{font-size:14px;color:#24526b;font-weight:600}.catalog-spec dd{margin:4px 0 0;color:#102f45;line-height:1.55}.detail-box [id^="buying-"]{scroll-margin-top:100px}.page-hero .quick-quote{display:inline-flex;align-items:center;min-height:44px;margin-top:14px;padding:10px 20px;border-radius:8px;color:white;background:#076782;font-weight:600;text-decoration:none}.page-hero .quick-quote:hover{background:#12304a}#request-now{scroll-margin-top:120px}@media(max-width:600px){.innokang-whatsapp-float span{display:none}.innokang-whatsapp-float{padding:12px}}</style>', {html:true});
     }});
     writer.on('.page-hero .breadcrumbs', { element(el) {
       const home = isSpanish ? '/es/' : '/';
