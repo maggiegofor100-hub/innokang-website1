@@ -345,7 +345,16 @@ function localizeSchema(schema) {
   return copy;
 }
 
-const imageUrl = (product) => product.image_key
+const ringImages = [
+  '/assets/circumcision-ring-detail.webp',
+  '/assets/circumcision-ring-ligature.webp',
+  '/assets/circumcision-ring-packaging.webp'
+];
+const ringRevision = '2026-12-21';
+// A later cover change in the CMS takes precedence over this gallery cover.
+const hasRingCover = p => p.id === '2ddfa0a2-72e1-4b2d-bc4d-ee026aa8ce13' &&
+  p.image_key === 'db-e1acb13d-93ac-45d3-a876-6dc14537ca41';
+const imageUrl = (product) => hasRingCover(product) ? ringImages[0] : product.image_key
   ? (String(product.image_key).startsWith('db-')
     ? '/media/' + encodeURIComponent(product.image_key) + '?v=' + encodeURIComponent(product.updated_at || product.image_key)
     : '/uploads/' + encodeURIComponent(product.image_key))
@@ -393,7 +402,7 @@ async function sitemap(env) {
     const photo = imageUrl(product);
     if (photo) images.set(path, siteOrigin + photo);
     // The catalogue navigation and product template were revised on this date.
-    const revised = guideLinks['/injection-pen-guide'].ids.includes(product.id) ? penDate : product.id === 'surgical-blades-medico' ? bladeRevision : '2026-12-18';
+    const revised = hasRingCover(product) ? ringRevision : guideLinks['/injection-pen-guide'].ids.includes(product.id) ? penDate : product.id === 'surgical-blades-medico' ? bladeRevision : '2026-12-18';
     lastModified.set(path, Date.parse(product.updated_at) > Date.parse(revised) ? product.updated_at : revised);
   }
   const uniquePaths = [...new Set(paths)];
@@ -543,6 +552,51 @@ function matchingCopy(product) {
     copy.revision === product.updated_at ? copy : undefined;
 }
 
+function ringGallery(es) {
+  const labels = es ? ['Detalle del anillo transparente', 'Anillo y ligadura', 'Ejemplo de empaque Circum-Free'] :
+    ['Clear ring detail', 'Ring and ligature', 'Circum-Free packaging example'];
+  const zoom = es ? 'Ampliar imagen' : 'Enlarge image';
+  return `<section class="ring-gallery">
+    <a class="ring-main" href="${ringImages[0]}" target="_blank" rel="noopener" title="${zoom}">
+      <img src="${ringImages[0]}" alt="${labels[0]}" fetchpriority="high">
+    </a>
+    <div class="ring-views">${ringImages.map((src,i) =>
+      `<a href="${src}" target="_blank" rel="noopener" aria-current="${i===0}" title="${labels[i]}"><img src="${src}" alt="${labels[i]}"></a>`).join('')}</div>
+    <p aria-live="polite">${labels[0]}</p>
+    <dialog aria-label="${zoom}"><button type="button" aria-label="${es?'Cerrar':'Close'}">×</button><img src="${ringImages[0]}" alt="${labels[0]}"></dialog>
+  </section>`;
+}
+const ringStyles = `#detail>div:first-child:has(.ring-gallery){min-height:0}
+.ring-gallery{width:100%;min-width:0;text-align:center}.ring-main{cursor:zoom-in;display:block}
+.ring-gallery .ring-main img{width:100%;height:auto;aspect-ratio:1;object-fit:contain;background:white}
+.ring-views{display:flex;gap:12px;justify-content:center;margin-top:14px}
+.ring-views a{display:block;width:min(28%,92px);padding:3px;background:white;border-radius:10px;border:2px solid #d1e0e6}
+.ring-views a:hover,.ring-views [aria-current=true]{border-color:#087e9b}
+.ring-views a img{height:auto;width:100%;aspect-ratio:1;object-fit:contain}
+.ring-gallery p{margin:10px 0 0;color:#35566c;font-size:15px}
+.ring-gallery dialog{border:0;padding:0;border-radius:12px;max-width:96vw;max-height:93vh}
+.ring-gallery dialog::backdrop{background:#081d32cd}
+.ring-gallery dialog img{width:auto;height:auto;max-width:96vw;max-height:92vh}
+.ring-gallery dialog button{position:absolute;right:8px;top:8px;border:0;border-radius:50%;background:#0c263d;color:white;width:40px;height:40px;cursor:pointer;font-size:26px}`;
+function initRingGallery(){
+  const gallery=document.querySelector('.ring-gallery');
+  if(!gallery)return;
+  const main=gallery.querySelector('.ring-main'), large=main.querySelector('img');
+  const views=gallery.querySelectorAll('.ring-views a'),dialog=gallery.querySelector('dialog');
+  views.forEach(link=>link.addEventListener('click',event=>{
+    event.preventDefault();
+    views.forEach(v=>v.setAttribute('aria-current',String(v===link)));
+    large.src=main.href=link.href;
+    large.alt=gallery.querySelector('p').textContent=link.querySelector('img').alt;
+  }));
+  main.addEventListener('click',event=>{
+    if(!dialog.showModal)return;
+    event.preventDefault();
+    const picture=dialog.querySelector('img');
+    picture.src=large.src;picture.alt=large.alt;dialog.showModal();
+  });
+  dialog.addEventListener('click',()=>dialog.close());
+}
 function productLinks(ids, catalog, es, heading, guidePath = '') {
   const lang = es ? 'es' : 'en';
   const links = [];
@@ -717,7 +771,8 @@ async function productPage(env, source, catalog, isSpanish = false) {
   const bladeInput = isBlade ? '<label class="request-message">' +
     (isSpanish ? 'Números de hoja' : 'Blade numbers') +
     '<input id="blade-numbers" dir="ltr" maxlength="90" placeholder="11, 15, 15C"></label>' : '';
-  const body = '<div>' + (photo ? '<img fetchpriority="high" src="' + escapeHtml(photo) + '" alt="' + escapeHtml(name) + '">' : '') +
+  const showRingGallery = isRing && hasRingCover(product);
+  const body = '<div>' + (showRingGallery ? ringGallery(isSpanish) : photo ? '<img fetchpriority="high" src="' + escapeHtml(photo) + '" alt="' + escapeHtml(name) + '">' : '') +
     bladeGallery + '</div><div class="detail-box"><a class="pill" href="' + localizedPath(categoryPath(product.category_id), isSpanish) + '">' +
     escapeHtml(product.category || (isSpanish ? 'Productos médicos' : 'Medical Products')) + '</a>' +
     (buyingNote ? '<h2 class="buying-question">' + escapeHtml(buyingNote) + '</h2>' :
@@ -749,6 +804,7 @@ async function productPage(env, source, catalog, isSpanish = false) {
     productId: id,
     editorial: Boolean(searchCopy),
     isRing,
+    showRingGallery,
     isBlade,
     schema: {
       '@context': 'https://schema.org',
@@ -759,12 +815,12 @@ async function productPage(env, source, catalog, isSpanish = false) {
           name, description: meta, url: canonical,
           inLanguage: isSpanish ? 'es' : 'en',
           primaryImageOfPage: image ? { '@type': 'ImageObject', contentUrl: image, caption: name } : undefined,
-          ...(searchCopy ? {dateModified: guide === '/injection-pen-guide' ? penDate : isBlade ? bladeRevision : '2026-12-18', isPartOf: {'@id': siteOrigin + categoryPath(product.category_id)},
+          ...(searchCopy ? {dateModified: hasRingCover(product) ? ringRevision : guide === '/injection-pen-guide' ? penDate : isBlade ? bladeRevision : '2026-12-18', isPartOf: {'@id': siteOrigin + categoryPath(product.category_id)},
             ...(!isBlade ? {abstract: searchCopy.intro || searchCopy.answer} : {})} : {}),
           ...(isRing ? {
             mainEntity: {
               '@type': 'MedicalDevice', '@id': canonical + '#device',
-              name, description: meta, image, url: canonical,
+              name, description: meta, image: showRingGallery ? ringImages.map(path => siteOrigin + path) : image, url: canonical,
               alternateName: isSpanish ? 'Anillo Plastibell' : 'Plastibell circumcision device'
             }
           } : { about: { '@type': 'Thing', name, description: meta, image } })
@@ -1216,6 +1272,10 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
     writer.on('.page-hero p', { element(p) {
       p.setInnerContent(isSpanish ? 'Compare números de hoja, tipos de acero y envases para su pedido.' : 'Compare scalpel blade numbers, steel options and packaging for your order.');
     }});
+  }
+  if (page.showRingGallery) {
+    writer.on('head', { element(h) { h.append('<style>'+ringStyles+'</style>', {html:true}); } })
+      .on('body', { element(b) { b.append('<script>('+initRingGallery.toString()+')();</script>', {html:true}); } });
   }
   if (page.isRing) {
     writer.on('.page-hero p', { element(p) {
