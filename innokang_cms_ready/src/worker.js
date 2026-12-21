@@ -1,3 +1,4 @@
+import { penPath, penDate, penPost, penLink, penCard, penArticle } from './pen-article.js';
 import { guidePaths, revision as bladeRevision, bladePosts, bladeArticle, bladeReading, bladeCards } from './blade-guides.js';
 import { productCopy, guideLinks } from './catalog-seo.js';
 const COOKIE='innokang_admin';
@@ -202,7 +203,8 @@ async function api(req,env,url){
 }
 
 const siteOrigin = 'https://www.innokang.com';
-const staticPages = [...guidePaths, '/', '/products', '/about', '/contact', '/blog', '/injection-pen-guide', '/surgical-blades-guide', '/surgical-sutures-guide', '/silicone-enema-bag-guide', '/plastibell-circumcision-guide'];
+const articlePaths = [penPath, ...guidePaths];
+const staticPages = [...articlePaths, '/', '/products', '/about', '/contact', '/blog', '/injection-pen-guide', '/surgical-blades-guide', '/surgical-sutures-guide', '/silicone-enema-bag-guide', '/plastibell-circumcision-guide'];
 const injectionCategory = 'cat-injection';
 const categoryDescriptions = {
   [injectionCategory]: 'Compare DI and D2 injection pens, insulin syringes, pen needles and biopsy needles. Find elastomeric pumps and veterinary IV sets by model.',
@@ -356,17 +358,19 @@ async function sitemap(env) {
   const catalog = allProducts.filter(product => isPublished(product) && categoryIds.has(product.category_id));
   const paths = [...staticPages];
   const images = new Map([
+    [penPath, penPost(siteOrigin, false).image],
     ...bladePosts(siteOrigin, false).map(post => [new URL(post.url).pathname, post.image]),
     ['/surgical-sutures-guide', suturePost().image],
     ['/surgical-blades-guide', siteOrigin + '/assets/scalpel-blade-profiles.webp'],
     ['/silicone-enema-bag-guide', siteOrigin + '/assets/silicone-enema-bag-kit.webp']]);
   const lastModified = new Map([
-    ['/', '2026-12-18'],
-    ['/blog', bladeRevision],
+    ['/', penDate],
+    ['/blog', penDate],
+    [penPath, penDate],
     ...guidePaths.map(path => [path, bladeRevision]),
     ['/silicone-enema-bag-guide', '2026-12-18'],
     ['/products', '2026-12-18'],
-    ['/injection-pen-guide', '2026-12-15'],
+    ['/injection-pen-guide', penDate],
     ['/surgical-blades-guide', bladeRevision],
     ['/surgical-sutures-guide', '2026-12-18'],
     ['/plastibell-circumcision-guide', '2026-12-17']
@@ -380,7 +384,7 @@ async function sitemap(env) {
     const categoryUrl = categoryPath(category.id);
     paths.push(categoryUrl);
     const categoryDate = newestDate(listed);
-    const revised = '2026-12-18';
+    const revised = category.id === injectionCategory ? penDate : '2026-12-18';
     lastModified.set(categoryUrl, Date.parse(categoryDate) > Date.parse(revised) ? categoryDate : revised);
   }
   for (const product of catalog) {
@@ -389,7 +393,7 @@ async function sitemap(env) {
     const photo = imageUrl(product);
     if (photo) images.set(path, siteOrigin + photo);
     // The catalogue navigation and product template were revised on this date.
-    const revised = product.id === 'surgical-blades-medico' ? bladeRevision : '2026-12-18';
+    const revised = guideLinks['/injection-pen-guide'].ids.includes(product.id) ? penDate : product.id === 'surgical-blades-medico' ? bladeRevision : '2026-12-18';
     lastModified.set(path, Date.parse(product.updated_at) > Date.parse(revised) ? product.updated_at : revised);
   }
   const uniquePaths = [...new Set(paths)];
@@ -550,6 +554,7 @@ function productLinks(ids, catalog, es, heading, guidePath = '') {
     const href = localizedPath(productPath(target), es);
     links.push('<li><a href="' + escapeHtml(href) + '">' + escapeHtml(label) + '</a></li>');
   }
+  if (guidePath === '/injection-pen-guide') links.push('<li>' + penLink(es) + '</li>');
   if (guidePath) {
     links.push('<li><a href="' + localizedPath(guidePath, es) + '">' + escapeHtml(guideLinks[guidePath][lang]) + '</a></li>');
   }
@@ -754,7 +759,7 @@ async function productPage(env, source, catalog, isSpanish = false) {
           name, description: meta, url: canonical,
           inLanguage: isSpanish ? 'es' : 'en',
           primaryImageOfPage: image ? { '@type': 'ImageObject', contentUrl: image, caption: name } : undefined,
-          ...(searchCopy ? {dateModified: isBlade ? bladeRevision : '2026-12-18', isPartOf: {'@id': siteOrigin + categoryPath(product.category_id)},
+          ...(searchCopy ? {dateModified: guide === '/injection-pen-guide' ? penDate : isBlade ? bladeRevision : '2026-12-18', isPartOf: {'@id': siteOrigin + categoryPath(product.category_id)},
             ...(!isBlade ? {abstract: searchCopy.intro || searchCopy.answer} : {})} : {}),
           ...(isRing ? {
             mainEntity: {
@@ -874,6 +879,7 @@ function staticPageSchema(pathname) {
       publisher,
       inLanguage: 'en',
       blogPost: [
+        penPost(siteOrigin, false),
         ...bladePosts(siteOrigin, false),
         suturePost(),
         enemaPost(),
@@ -902,6 +908,7 @@ function staticPageSchema(pathname) {
     };
   }
   const articles = {
+    [penPath]: penPost(siteOrigin, false),
     ...Object.fromEntries(bladePosts(siteOrigin, false).map((post, i) => [guidePaths[i], post])),
     '/surgical-sutures-guide': suturePost(),
     '/silicone-enema-bag-guide': enemaPost(),
@@ -976,10 +983,11 @@ function spanishStaticPageSchema(pathname) {
       description: spanishStaticSeo['/blog'].description,
       publisher,
       inLanguage: 'es',
-      blogPost: [...bladePosts(siteOrigin, true), suturePost(true), enemaPost(true), ...posts]
+      blogPost: [penPost(siteOrigin, true), ...bladePosts(siteOrigin, true), suturePost(true), enemaPost(true), ...posts]
     };
   }
   const articles = {
+    [penPath]: penPost(siteOrigin, true),
     ...Object.fromEntries(bladePosts(siteOrigin, true).map((post, i) => [guidePaths[i], post])),
     '/surgical-sutures-guide': suturePost(true),
     '/silicone-enema-bag-guide': enemaPost(true),
@@ -1141,7 +1149,7 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
           { html: true }
         );
         if (isSpanish) head.append('<meta property="og:locale" content="es_ES">', { html: true });
-        if (isProductPage || guideLinks[pathname] || guidePaths.includes(pathname)) {
+        if (isProductPage || guideLinks[pathname] || articlePaths.includes(pathname)) {
           head.append('<style>.product-overview{margin:24px 0;padding:18px 20px;border:1px solid #d8e8ec;border-radius:10px;background:#f5fafb}.product-overview h3{margin:0 0 8px;color:#12304a;font-size:18px}.product-overview .btn{white-space:normal;text-align:center}.product-overview p{font-size:14px;margin:8px 0 15px}.product-overview~.request-now{scroll-margin-top:105px}.catalog-links{margin:26px 0;padding:18px 20px;border-left:3px solid #087e9b;background:#f3f9fb}.catalog-links h2{font-size:19px;color:#12304a;margin:0 0 10px}.catalog-links ul{margin:0;padding-left:18px}.catalog-links li{margin:5px 0}.catalog-links a{color:#076782;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}</style>', { html: true });
         }
         if (page.image) {
@@ -1222,16 +1230,25 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
     });
   }
   if (pathname === '/blog') {
-    writer.on('main .grid', { element(grid) { grid.prepend(bladeCards(isSpanish), {html:true}); } });
+    writer.on('main .grid', { element(grid) { grid.prepend(penCard(isSpanish) + bladeCards(isSpanish), {html:true}); } });
+  }
+  if (pathname === '/') {
+    writer.on('#home-latest-blogs', { element(grid) { grid.prepend(penCard(isSpanish, true), {html:true}); } })
+      .on('#home-latest-blogs .home-blog-card:not([data-guide])', { element(card) { card.remove(); } });
+  }
+  if (pathname === '/injection-pen-guide') {
+    writer.on('main .article-cta', { element(cta) {
+      cta.before('<p>' + (isSpanish ? 'Lectura relacionada · ' : 'Related reading · ') + penLink(isSpanish) + '</p>', {html:true});
+    } });
   }
   if (pathname === '/surgical-blades-guide') {
     writer.on('main .article-cta', { element(cta) { cta.before(bladeReading(isSpanish), {html:true}); } });
   }
-  if (guidePaths.includes(pathname)) {
+  if (articlePaths.includes(pathname)) {
     // Reuse the bilingual chart shell. Only one localized article reaches the reader.
     writer.on('main[lang="' + (isSpanish ? 'en' : 'es') + '"]', { element(main) { main.remove(); } })
       .on('main[lang="' + (isSpanish ? 'es' : 'en') + '"]', { element(main) {
-        main.setInnerContent(bladeArticle(pathname, isSpanish), {html:true});
+        main.setInnerContent(pathname === penPath ? penArticle(isSpanish) : bladeArticle(pathname, isSpanish), {html:true});
       }});
   }
   if (isSpanish && (pathname === '/' || pathname === '/blog')) {
@@ -1320,7 +1337,7 @@ async function handleRequest(req, env) {
       }, 500);
     }
   }
-  if (req.method === 'HEAD' && ([...guidePaths.map(path => path + '.html'), ...staticPages, '/product', '/product.html', '/products.html', '/about.html', '/contact.html', '/blog.html', '/injection-pen-guide.html', '/surgical-blades-guide.html', '/surgical-sutures-guide.html', '/plastibell-circumcision-guide.html', '/silicone-enema-bag-guide.html', '/sitemap.xml', '/robots.txt'].includes(pathname) || pathname.startsWith('/product/'))) {
+  if (req.method === 'HEAD' && ([...articlePaths.map(path => path + '.html'), ...staticPages, '/product', '/product.html', '/products.html', '/about.html', '/contact.html', '/blog.html', '/injection-pen-guide.html', '/surgical-blades-guide.html', '/surgical-sutures-guide.html', '/plastibell-circumcision-guide.html', '/silicone-enema-bag-guide.html', '/sitemap.xml', '/robots.txt'].includes(pathname) || pathname.startsWith('/product/'))) {
     const response = await handleRequest(new Request(req, { method: 'GET' }), env);
     await response.body?.cancel();
     return new Response(null, response);
@@ -1358,7 +1375,7 @@ async function handleRequest(req, env) {
     return Response.redirect(url.toString(), 301);
   }
   const cleanPathRedirects = {
-    ...Object.fromEntries(guidePaths.map(path => [path + '.html',path])),
+    ...Object.fromEntries(articlePaths.map(path => [path + '.html',path])),
     '/products.html': '/products',
     '/about.html': '/about',
     '/contact.html': '/contact',
@@ -1438,7 +1455,7 @@ async function handleRequest(req, env) {
         ogType: guideLinks[pathname] ? 'article' : 'website'
       };
   if (!page) return new Response('Page not found', { status: 404 });
-  if (guidePaths.includes(pathname)) {
+  if (articlePaths.includes(pathname)) {
     const post = staticSchema['@graph'][0];
     page.title = post.headline + ' | INNOKANG';
     page.description = post.description;
@@ -1487,7 +1504,7 @@ async function handleRequest(req, env) {
   assetHeaders.delete('if-modified-since');
   const assetUrl = new URL(req.url);
   if (isProductRoute) assetUrl.pathname = '/product.html';
-  else if (guidePaths.includes(pathname)) assetUrl.pathname = '/surgical-blades-guide.html';
+  else if (articlePaths.includes(pathname)) assetUrl.pathname = '/surgical-blades-guide.html';
   else if (pathname === '/') assetUrl.pathname = '/';
   else if (!pathname.includes('.')) assetUrl.pathname = pathname + '.html';
   else assetUrl.pathname = pathname;
