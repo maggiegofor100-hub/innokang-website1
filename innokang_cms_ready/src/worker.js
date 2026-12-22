@@ -1,3 +1,4 @@
+import { dermaPath, dermaDate, dermaPost, dermaCard, dermaArticle, dermaLink } from './dermaplaning-10r.js';
 import { sourcePath, sourceDate, sourcePost, sourceCard, sourceArticle, sourceLink } from './pen-sourcing.js';
 import { chartPath, chartDate, chartPost, chartCard, chartArticle, chartLink } from './ring-chart.js';
 import { penPath, penDate, penPost, penLink, penCard, penArticle } from './pen-article.js';
@@ -205,7 +206,7 @@ async function api(req,env,url){
 }
 
 const siteOrigin = 'https://www.innokang.com';
-const articlePaths = [sourcePath, chartPath, penPath, ...guidePaths];
+const articlePaths = [dermaPath, sourcePath, chartPath, penPath, ...guidePaths];
 const supplyPath = '/empty-injection-pen-supplier';
 const supplyLink = es => '<a href="' + localizedPath(supplyPath, es) + '">' +
   (es ? 'Comparar DI y D2 y solicitar una cotización' : 'Compare DI and D2 empty pens and request a quote') + '</a>';
@@ -460,6 +461,7 @@ async function sitemap(env) {
   const catalog = allProducts.filter(product => isPublished(product) && categoryIds.has(product.category_id));
   const paths = [...staticPages];
   const images = new Map([
+    [dermaPath, dermaPost(siteOrigin, false).image],
     [sourcePath, sourcePost(siteOrigin, false).image],
     [chartPath, chartPost(siteOrigin, false).image],
     [supplyPath, siteOrigin + '/assets/injection-pen-lineup.webp'],
@@ -471,6 +473,7 @@ async function sitemap(env) {
   const lastModified = new Map([
     ['/', sourceDate],
     ['/blog', sourceDate],
+    [dermaPath, dermaDate],
     [sourcePath, sourceDate],
     [chartPath, chartDate],
     [supplyPath, sourceDate],
@@ -874,7 +877,7 @@ async function productPage(env, source, catalog, isSpanish = false) {
     (isSpanish ? 'Hojas de bisturí, sobre individual y caja de ejemplo' : 'Scalpel blades with an individual foil packet and a sample box') +
     '"></a><figcaption>' + (isSpanish ? 'Ejemplo de envase. Confirme las unidades por caja para cada referencia.' :
       'Packaging example. Confirm the box count for each blade number.') + '</figcaption></figure>' +
-    bladeReading(isSpanish) + '</div>' : '';
+    bladeReading(isSpanish) + '<p>' + dermaLink(isSpanish) + '</p></div>' : '';
   const bladeInput = isBlade ? '<label class="request-message">' +
     (isSpanish ? 'Números de hoja' : 'Blade numbers') +
     '<input id="blade-numbers" dir="ltr" maxlength="90" placeholder="11, 15, 15C"></label>' : '';
@@ -1039,6 +1042,7 @@ function staticPageSchema(pathname) {
       publisher,
       inLanguage: 'en',
       blogPost: [
+        dermaPost(siteOrigin, false),
         sourcePost(siteOrigin, false),
         chartPost(siteOrigin, false),
         penPost(siteOrigin, false),
@@ -1070,6 +1074,7 @@ function staticPageSchema(pathname) {
     };
   }
   const articles = {
+    [dermaPath]: dermaPost(siteOrigin, false),
     [sourcePath]: sourcePost(siteOrigin, false),
     [chartPath]: chartPost(siteOrigin, false),
     [penPath]: penPost(siteOrigin, false),
@@ -1147,10 +1152,11 @@ function spanishStaticPageSchema(pathname) {
       description: spanishStaticSeo['/blog'].description,
       publisher,
       inLanguage: 'es',
-      blogPost: [sourcePost(siteOrigin, true), chartPost(siteOrigin, true), penPost(siteOrigin, true), ...bladePosts(siteOrigin, true), suturePost(true), enemaPost(true), ...posts]
+      blogPost: [dermaPost(siteOrigin, true), sourcePost(siteOrigin, true), chartPost(siteOrigin, true), penPost(siteOrigin, true), ...bladePosts(siteOrigin, true), suturePost(true), enemaPost(true), ...posts]
     };
   }
   const articles = {
+    [dermaPath]: dermaPost(siteOrigin, true),
     [sourcePath]: sourcePost(siteOrigin, true),
     [chartPath]: chartPost(siteOrigin, true),
     [penPath]: penPost(siteOrigin, true),
@@ -1421,10 +1427,10 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
     });
   }
   if (pathname === '/blog') {
-    writer.on('main .grid', { element(grid) { grid.prepend(sourceCard(isSpanish) + chartCard(isSpanish) + penCard(isSpanish) + bladeCards(isSpanish), {html:true}); } });
+    writer.on('main .grid', { element(grid) { grid.prepend(dermaCard(isSpanish) + sourceCard(isSpanish) + chartCard(isSpanish) + penCard(isSpanish) + bladeCards(isSpanish), {html:true}); } });
   }
   if (pathname === '/') {
-    writer.on('#home-latest-blogs', { element(grid) { grid.prepend(sourceCard(isSpanish, true) + chartCard(isSpanish, true) + penCard(isSpanish, true), {html:true}); } })
+    writer.on('#home-latest-blogs', { element(grid) { grid.prepend(dermaCard(isSpanish, true) + sourceCard(isSpanish, true) + chartCard(isSpanish, true) + penCard(isSpanish, true), {html:true}); } })
       .on('#home-latest-blogs .home-blog-card', { element(card) { card.remove(); } });
   }
   if (pathname === '/injection-pen-guide') {
@@ -1433,7 +1439,7 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
     } });
   }
   if (pathname === '/surgical-blades-guide') {
-    writer.on('main .article-cta', { element(cta) { cta.before(bladeReading(isSpanish), {html:true}); } });
+    writer.on('main .article-cta', { element(cta) { cta.before(bladeReading(isSpanish) + '<p>' + dermaLink(isSpanish) + '</p>', {html:true}); } });
   }
   if (pathname === supplyPath) {
     writer.on('head', { element(el) { el.append('<style>' + supplyCss + '</style>', {html:true}); } })
@@ -1443,11 +1449,11 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
       }});
   }
   if (articlePaths.includes(pathname)) {
-    if (pathname === sourcePath || pathname === chartPath) writer.on("head", {element(head) { head.append("<style>@media(max-width:600px){.innokang-whatsapp-float span{display:none}.innokang-whatsapp-float{padding:10px;right:6px;bottom:8px}.page-hero h1{font-size:28px;text-wrap:balance}}</style>", {html:true}); }}); 
+    if (pathname === dermaPath || pathname === sourcePath || pathname === chartPath) writer.on("head", {element(head) { head.append("<style>@media(max-width:600px){.innokang-whatsapp-float span{display:none}.innokang-whatsapp-float{padding:10px;right:6px;bottom:8px}.page-hero h1{font-size:28px;text-wrap:balance}}</style>", {html:true}); }}); 
     // Reuse the bilingual chart shell. Only one localized article reaches the reader.
     writer.on('main[lang="' + (isSpanish ? 'en' : 'es') + '"]', { element(main) { main.remove(); } })
       .on('main[lang="' + (isSpanish ? 'es' : 'en') + '"]', { element(main) {
-        main.setInnerContent(pathname === sourcePath ? sourceArticle(isSpanish) : pathname === chartPath ? chartArticle(isSpanish) : pathname === penPath ? penArticle(isSpanish) : bladeArticle(pathname, isSpanish), {html:true});
+        main.setInnerContent(pathname === dermaPath ? dermaArticle(isSpanish) : pathname === sourcePath ? sourceArticle(isSpanish) : pathname === chartPath ? chartArticle(isSpanish) : pathname === penPath ? penArticle(isSpanish) : bladeArticle(pathname, isSpanish), {html:true});
       }});
   }
   if (isSpanish && (pathname === '/' || pathname === '/blog')) {
