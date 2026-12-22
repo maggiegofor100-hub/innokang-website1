@@ -885,6 +885,20 @@ async function productPage(env, source, catalog, isSpanish = false) {
     (isSpanish ? 'Números de hoja' : 'Blade numbers') +
     '<input id="blade-numbers" dir="ltr" maxlength="90" placeholder="11, 15, 15C"></label>' : '';
   const showRingGallery = isRing && hasRingCover(product);
+  const injectionWholesaleCta = id === 'injection-pen-di-disposable-01'
+    ? '<section class="buyer-checklist injection-wholesale-cta" aria-label="' +
+      (isSpanish ? 'Compra al por mayor de plumas inyectoras vacías' : 'Empty injection pen wholesale purchasing') +
+      '" style="margin:24px 0;padding:22px 24px;border:1px solid #cfe5e9;border-radius:14px;background:linear-gradient(120deg,#eff8fa,#f8fbfc)">' +
+      '<p style="margin:0 0 6px;color:#087e9b;font-size:11px;font-weight:800;letter-spacing:1px">' +
+      (isSpanish ? 'PARA DISTRIBUIDORES E IMPORTADORES' : 'FOR DISTRIBUTORS &amp; IMPORTERS') +
+      '</p><h3 style="margin:0 0 8px;color:#12304a">' +
+      (isSpanish ? 'Compra al por mayor de plumas inyectoras vacías' : 'Empty Injection Pen Wholesale') +
+      '</h3><p>' +
+      (isSpanish ? 'Consulte opciones de suministro al por mayor para el modelo DI. Indique la cantidad y el mercado de destino para solicitar una cotización.' : 'Explore bulk supply options for the DI model. Share your required quantity and destination market to request a quotation.') +
+      '</p><a class="btn quote-link" href="' + localizedPath('/empty-injection-pen-wholesale', isSpanish) + '">' +
+      (isSpanish ? 'Ver opciones de compra al por mayor →' : 'View Wholesale &amp; Bulk Purchasing →') +
+      '</a></section>'
+    : '';
   const body = '<div>' + (showRingGallery ? ringGallery(isSpanish) : photo ? '<img fetchpriority="high" src="' + escapeHtml(photo) + '" alt="' + escapeHtml(name) + '">' : '') +
     bladeGallery + '</div><div class="detail-box"><a class="pill" href="' + localizedPath(categoryPath(product.category_id), isSpanish) + '">' +
     escapeHtml(product.category || (isSpanish ? 'Productos médicos' : 'Medical Products')) + '</a>' +
@@ -896,6 +910,7 @@ async function productPage(env, source, catalog, isSpanish = false) {
     (isSuture || buyingNote ? '<a class="btn quote-link" href="#request-now">' +
       (isSuture ? (isSpanish ? 'Cotizar esta sutura' : 'Request a Suture Quote') :
         (isSpanish ? 'Solicitar ficha técnica y cotización' : 'Request Specifications and a Quote')) + '</a>' : '') +
+    injectionWholesaleCta +
     (searchCopy || isSuture ? '' : '<section class="buyer-checklist"><h3>' + (isSpanish ? 'Lista de verificación para compradores' : 'Buyer Checklist') + '</h3><p>' + checklist + '</p></section>') +
     faqMarkup(faqs, 'buyer-faq', isSpanish) + links +
     '<section class="request-now" id="request-now"><h3>' + (isSpanish ? 'SOLICITAR INFORMACIÓN' : 'REQUEST NOW') + '</h3><p class="request-intro">' + (quoteTip || (isSpanish ? 'Envíenos su consulta y nuestro equipo se pondrá en contacto con usted.' : 'Send us your inquiry and our team will get back to you.')) + '</p>' +
