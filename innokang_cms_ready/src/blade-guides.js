@@ -155,6 +155,89 @@ const guides = [
 <p>Archive juntos el código de la muestra aceptada, la cotización fechada, la etiqueta y los criterios de inspección acordados. Anote quién atenderá los reclamos y qué datos del lote necesita. Consulte el registro al recibir otro envío o al evaluar un sustituto.</p>`
     }
   }
+  ,
+  {
+    path: '/china-surgical-blade-supplier', image: sample, size: 760,
+    en: {
+      headline: 'China Surgical Blade Supplier: What Importers Should Check',
+      description: 'A practical sourcing checklist for medical-device distributors comparing sterile surgical blades from China.',
+      alt: 'Surgical blade supplier sample and sterile blade packaging',
+      caption: 'Product presentation shown for sourcing reference. Confirm each specification against the current product documents.',
+      body: `<p class="article-lead">When sourcing surgical blades from China, importers should compare more than the unit price. The blade reference, steel option, sterilization status, pack presentation and destination-market documentation all need to match the purchasing specification.</p>
+<h2>Confirmed INNOKANG supply range</h2>
+<p>INNOKANG is an export supplier offering sterilized surgical blades in carbon steel and stainless steel. The currently confirmed blade numbers are 10, 10R, 11, 12, 15, 20, 21, 22, 23 and 24. Availability, packaging details and handle compatibility should be confirmed for each exact reference in the quotation.</p>
+<h2>What to include in a sourcing enquiry</h2>
+<ul><li>Blade number, including the exact suffix such as 10R.</li><li>Preferred material: carbon steel or stainless steel.</li><li>Required sterilization status and the supporting product documents.</li><li>Quantity by blade number and requested pack configuration.</li><li>Destination country and any applicable import-document requirements.</li></ul>
+<h2>Check packaging and traceability</h2>
+<p>Ask for current photos of the individual pack and outer carton, the number of blades per box, lot identification and the applicable sterilization documentation. Compare the label details with the quotation and product specification before approving an order.</p>
+<h2>Confirm handle compatibility</h2>
+<p>Do not assume every blade number fits every handle. Share the handle reference or approved drawing and request written confirmation for the exact blade model before placing an order.</p>
+<h2>Request a quotation from China</h2>
+<p>Send INNOKANG your blade-number mix, steel preference, quantity by reference and destination market. The sales team can then confirm the applicable product configuration and quote details.</p>`
+    },
+    es: {
+      headline: 'Proveedor de hojas de bisturí en China: guía para importadores',
+      description: 'Lista práctica para distribuidores de dispositivos médicos que comparan hojas de bisturí esterilizadas de China.',
+      alt: 'Muestra de proveedor de hojas de bisturí y envase estéril',
+      caption: 'Presentación del producto como referencia de compra. Confirme cada especificación con la documentación vigente.',
+      body: `<p class="article-lead">Al comprar hojas de bisturí en China, los importadores deben comparar más que el precio unitario. La referencia, el tipo de acero, la esterilización, el envase y los documentos para el mercado de destino deben coincidir con la especificación de compra.</p>
+<h2>Gama confirmada de INNOKANG</h2>
+<p>INNOKANG es un proveedor de exportación de hojas de bisturí esterilizadas en acero al carbono e inoxidable. Los números confirmados son 10, 10R, 11, 12, 15, 20, 21, 22, 23 y 24. Confirme en la cotización la disponibilidad, el embalaje y la compatibilidad con el mango de cada referencia.</p>
+<h2>Datos para solicitar una cotización</h2>
+<ul><li>Número exacto de hoja, incluido el sufijo como 10R.</li><li>Material: acero al carbono o inoxidable.</li><li>Estado de esterilización y documentos del producto.</li><li>Cantidad por referencia y presentación solicitada.</li><li>País de destino y documentos de importación aplicables.</li></ul>
+<h2>Revise el envase y la trazabilidad</h2>
+<p>Solicite fotos actuales del envase individual y de la caja exterior, unidades por caja, identificación del lote y documentación de esterilización aplicable. Compare la etiqueta con la cotización y la ficha del producto.</p>
+<h2>Confirme la compatibilidad del mango</h2>
+<p>No suponga que todos los números de hoja son compatibles con todos los mangos. Envíe la referencia del mango o el plano aprobado y solicite confirmación por escrito.</p>
+<h2>Solicite una cotización</h2>
+<p>Envíe a INNOKANG los números de hoja, el material, la cantidad por referencia y el país de destino para confirmar la configuración y los detalles de la oferta.</p>`
+    }
+  },
+  {
+    path: '/surgical-blade-wholesale', image: pack, size: 760,
+    en: {
+      headline: 'Surgical Blade Wholesale: Bulk Buying Checklist',
+      description: 'Prepare a clear wholesale enquiry for sterile carbon steel and stainless steel surgical blades.',
+      alt: 'Sterile surgical blade boxes and individual foil packs',
+      caption: 'Packaging illustration. Confirm the exact pack count and label for the quoted reference.',
+      body: `<p class="article-lead">A useful wholesale enquiry makes it easy to quote each surgical blade reference accurately. Separate the requested blade numbers, material, quantity and destination instead of sending one combined estimate.</p>
+<h2>Wholesale range</h2>
+<p>INNOKANG currently confirms supply of sterilized carbon steel and stainless steel blades in numbers 10, 10R, 11, 12, 15, 20, 21, 22, 23 and 24. Confirm the selected material and current availability for each reference before order confirmation.</p>
+<h2>How to prepare a bulk order</h2>
+<table class="compare"><thead><tr><th>Order field</th><th>What to provide</th></tr></thead><tbody>
+<tr><th>Blade reference</th><td>One exact number per line, including suffixes such as 10R.</td></tr>
+<tr><th>Material</th><td>Carbon steel or stainless steel for each reference.</td></tr>
+<tr><th>Quantity</th><td>Units or boxes required for each blade number.</td></tr>
+<tr><th>Packaging</th><td>Requested individual pack and outer-carton details; confirm actual configuration.</td></tr>
+<tr><th>Destination</th><td>Country, delivery city and any documentation needed for import review.</td></tr>
+</tbody></table>
+<h2>Documents and quality checks</h2>
+<p>Before placing a purchase order, request the current specification, label artwork or pack photo, lot traceability information and applicable sterilization records. Regulatory requirements differ by destination, so confirm which documents are available and which are required by the importing authority.</p>
+<h2>Request wholesale pricing</h2>
+<p>Use the product enquiry form or WhatsApp and include your blade-number mix, material, quantity per reference and destination country. Ask INNOKANG to confirm MOQ, units per box, carton packing, lead time and shipping terms in the quotation. These commercial details are confirmed per order rather than assumed on this page.</p>`
+    },
+    es: {
+      headline: 'Venta al por mayor de hojas de bisturí: lista para pedidos',
+      description: 'Prepare una solicitud clara para hojas esterilizadas de acero al carbono o inoxidable.',
+      alt: 'Cajas de hojas de bisturí estériles y sobres individuales',
+      caption: 'Imagen de embalaje ilustrativa. Confirme las unidades y la etiqueta de la referencia cotizada.',
+      body: `<p class="article-lead">Una solicitud de compra al por mayor debe identificar cada referencia, el material, la cantidad y el destino. Separe los números de hoja para que la cotización sea precisa.</p>
+<h2>Gama al por mayor</h2>
+<p>INNOKANG confirma actualmente el suministro de hojas esterilizadas de acero al carbono e inoxidable en los números 10, 10R, 11, 12, 15, 20, 21, 22, 23 y 24. Confirme el material y la disponibilidad de cada referencia antes de cerrar el pedido.</p>
+<h2>Datos para preparar el pedido</h2>
+<table class="compare"><thead><tr><th>Campo</th><th>Información necesaria</th></tr></thead><tbody>
+<tr><th>Referencia</th><td>Un número exacto por línea, incluidos sufijos como 10R.</td></tr>
+<tr><th>Material</th><td>Acero al carbono o inoxidable para cada referencia.</td></tr>
+<tr><th>Cantidad</th><td>Unidades o cajas por número de hoja.</td></tr>
+<tr><th>Embalaje</th><td>Envase individual y detalles de la caja exterior; confirme la presentación real.</td></tr>
+<tr><th>Destino</th><td>País, ciudad de entrega y documentos necesarios para revisar la importación.</td></tr>
+</tbody></table>
+<h2>Documentación y controles</h2>
+<p>Antes de emitir el pedido, solicite la ficha vigente, la etiqueta o foto del envase, la trazabilidad del lote y los registros de esterilización aplicables. Los requisitos regulatorios dependen del destino; confirme los documentos disponibles y los exigidos por la autoridad importadora.</p>
+<h2>Solicite precios al por mayor</h2>
+<p>Incluya la combinación de números, material, cantidad por referencia y país de destino. Solicite confirmación de MOQ, unidades por caja, embalaje, plazo y condiciones de envío en la cotización.</p>`
+    }
+  }
 ];
 
 export const guidePaths = guides.map(g => g.path);
