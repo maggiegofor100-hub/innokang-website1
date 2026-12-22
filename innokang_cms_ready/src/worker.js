@@ -809,7 +809,7 @@ async function productPage(env, source, catalog, isSpanish = false) {
       : searchCopy ? (isSpanish ? 'Indique la variante, las unidades por referencia, el envase y el país de destino.' : 'Specify the variant, units per reference, packaging and destination country.') : '';
   let bladeDetails = '';
   if (isBlade) {
-    const numbers = '10, 11, 12, 12D, 13, 14, 15, 15C, 16, 17, 18, 19, 20, 21, 22, 23, 24, 24D, 25, 26, 27, 34, 36, 36D';
+    const numbers = '10, 10R, 11, 12, 15, 20, 21, 22, 23, 24';
     const specs = isSpanish ? [
       ['Números de hoja', numbers],
       ['Acero', 'Acero al carbono o inoxidable'],
