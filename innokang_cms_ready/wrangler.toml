@@ -5,7 +5,7 @@ compatibility_date = "2026-12-08"
 [assets]
 directory = "./public"
 binding = "ASSETS"
-run_worker_first = ["/api/*", "/media/*", "/admin", "/admin/", "/admin.html", "/sitemap.xml", "/robots.txt", "/", "/products", "/products.html", "/product", "/product.html", "/about", "/about.html", "/contact", "/contact.html", "/blog", "/blog.html", "/injection-pen-guide", "/injection-pen-guide.html", "/surgical-sutures-guide", "/surgical-sutures-guide.html", "/surgical-blades-guide", "/surgical-blades-guide.html", "/silicone-enema-bag-guide", "/silicone-enema-bag-guide.html", "/plastibell-circumcision-guide", "/plastibell-circumcision-guide.html", "/assets/about-innokang.webp"]
+run_worker_first = ["/api/*", "/media/*", "/admin", "/admin/", "/admin.html", "/sitemap.xml", "/robots.txt", "/", "/products", "/products.html", "/product", "/product.html", "/about", "/about.html", "/contact", "/contact.html", "/blog", "/blog.html", "/empty-injection-pen-supplier", "/empty-injection-pen-supplier.html", "/empty-injection-pen-wholesale", "/empty-injection-pen-wholesale.html", "/empty-peptide-pen", "/empty-peptide-pen.html", "/es/empty-injection-pen-supplier", "/es/empty-injection-pen-supplier.html", "/es/empty-injection-pen-wholesale", "/es/empty-injection-pen-wholesale.html", "/es/empty-peptide-pen", "/es/empty-peptide-pen.html", "/injection-pen-guide", "/injection-pen-guide.html", "/surgical-sutures-guide", "/surgical-sutures-guide.html", "/surgical-blades-guide", "/surgical-blades-guide.html", "/silicone-enema-bag-guide", "/silicone-enema-bag-guide.html", "/plastibell-circumcision-guide", "/plastibell-circumcision-guide.html", "/assets/about-innokang.webp"]
 
 [[d1_databases]]
 binding = "DB"
