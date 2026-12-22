@@ -89,24 +89,24 @@ export const productCopy = {
   },
   "surgical-blades-medico": {
     "name": "SURGICAL BLADES",
-    "specifications": "Fitment No. 3 and No. 4 handles. Blade numbers shown in the catalogue: 10, 11, 12, 12D, 13, 14, 15, 15C, 16, 17, 18, 19, 20, 21, 22, 23, 24, 24D, 25, 26, 27, 34, 36 and 36D. Individually packed in aluminum foil bags. Gamma-ray sterilized. Material: carbon steel or stainless steel.",
+    "specifications": "Confirmed supply range: No. 10, 10R, 11, 12, 15, 20, 21, 22, 23 and 24. Materials: carbon steel and stainless steel. Sterilized blades. Individual aluminum foil packaging and handle compatibility should be confirmed by exact reference before ordering.",
     "en": {
-      "title": "Surgical Blades | No. 11 and 15 Scalpel Blades",
-      "description": "Compare No. 11 and No. 15 scalpel blades, handle fit, carbon steel and stainless steel. Request a bulk quote by blade number, quantity and destination.",
-      "spec": "Carbon or stainless steel · No. 3 and No. 4 handles",
-      "intro": "Surgical blade numbers distinguish blade profiles. Use the exact number and suffix to compare materials and handle fit."
+      "title": "China Surgical Blade Supplier | Sterile Scalpel Blades",
+      "description": "INNOKANG supplies sterilized surgical blades from China in carbon steel and stainless steel. Confirmed sizes: 10, 10R, 11, 12, 15 and 20–24. Request a wholesale quote.",
+      "spec": "10, 10R, 11, 12, 15, 20–24 · Carbon steel or stainless steel · Sterilized",
+      "intro": "INNOKANG is a China-based supplier of surgical blades for medical-device importers and distributors. The confirmed supply range includes sizes 10, 10R, 11, 12, 15, 20, 21, 22, 23 and 24 in carbon steel or stainless steel. Tell us the blade number, material, order quantity and destination market to request a quotation."
     },
     "es": {
-      "title": "Hojas de bisturí | N.º 11 y 15",
-      "description": "Compare las hojas de bisturí n.º 11 y 15, los mangos y los tipos de acero. Solicite una cotización por número de hoja, cantidad y destino.",
-      "spec": "Acero al carbono o inoxidable · Mangos n.º 3 y 4",
-      "intro": "Los números de hoja identifican distintos perfiles. Indique el número completo y su sufijo para comparar materiales y compatibilidad con el mango."
+      "title": "Proveedor de hojas de bisturí en China | Hojas estériles",
+      "description": "INNOKANG suministra hojas de bisturí esterilizadas desde China en acero al carbono e inoxidable. Tamaños confirmados: 10, 10R, 11, 12, 15 y 20–24. Solicite una cotización al por mayor.",
+      "spec": "10, 10R, 11, 12, 15, 20–24 · Acero al carbono o inoxidable · Esterilizadas",
+      "intro": "INNOKANG es un proveedor de hojas de bisturí en China para importadores y distribuidores de dispositivos médicos. La gama confirmada incluye los tamaños 10, 10R, 11, 12, 15, 20, 21, 22, 23 y 24 en acero al carbono o inoxidable. Indique el número de hoja, el material, la cantidad y el mercado de destino para solicitar una cotización."
     },
     "related": [
       "disposable-scalpels-medico",
       "b8a3a2e2-f9de-48a2-8498-45e7edc1e1b8"
     ],
-    "revision": "2026-12-14T01:35:59.666Z"
+    "revision": "2026-12-22T00:00:00.000Z"
   },
   "injection-pen-di-disposable-01": {
     "name": "DI DISPOSABLE INJECTION PEN",
