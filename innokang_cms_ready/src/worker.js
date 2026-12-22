@@ -1,3 +1,4 @@
+import { sourcePath, sourceDate, sourcePost, sourceCard, sourceArticle, sourceLink } from './pen-sourcing.js';
 import { chartPath, chartDate, chartPost, chartCard, chartArticle, chartLink } from './ring-chart.js';
 import { penPath, penDate, penPost, penLink, penCard, penArticle } from './pen-article.js';
 import { guidePaths, revision as bladeRevision, bladePosts, bladeArticle, bladeReading, bladeCards } from './blade-guides.js';
@@ -204,7 +205,7 @@ async function api(req,env,url){
 }
 
 const siteOrigin = 'https://www.innokang.com';
-const articlePaths = [chartPath, penPath, ...guidePaths];
+const articlePaths = [sourcePath, chartPath, penPath, ...guidePaths];
 const supplyPath = '/empty-injection-pen-supplier';
 const supplyLink = es => '<a href="' + localizedPath(supplyPath, es) + '">' +
   (es ? 'Comparar DI y D2 y solicitar una cotización' : 'Compare DI and D2 empty pens and request a quote') + '</a>';
@@ -291,7 +292,7 @@ function penSupplyPage(catalog, es) {
     <div class="choices"><a class="action" data-wa target="_blank" rel="noopener noreferrer" href="https://wa.me/8618724771925?text=${msg}">WhatsApp ↗</a>
     <a data-mail href="mailto:maggiesongmeiyan@hotmail.com?subject=${encodeURIComponent(t('Empty injection pen enquiry','Consulta de plumas vacías'))}&amp;body=${msg}">${t('Email request','Enviar por correo')}</a></div>
     <small>${t('Review the draft in your app before sending.','Revise el borrador en su aplicación antes de enviarlo.')}<br>maggiesongmeiyan@hotmail.com</small></div></section>
-    <div class="choices"><a href="${path('/injection-pen-guide')}">${t('Read the empty injection pen buying guide','Guía de compra de plumas vacías')} →</a></div></div></div>`;
+    <div class="choices"><a href="${path('/injection-pen-guide')}">${t('Read the empty injection pen buying guide','Guía de compra de plumas vacías')} →</a> · ${sourceLink(es)}</div></div></div>`;
   return {canonical,title,description,image:siteOrigin+hero,imageAlt:alt,body,replaceStructuredData:true,
     schema:{'@context':'https://schema.org','@type':'CollectionPage',url:canonical,name:title,description,inLanguage:es?'es':'en',
       mainEntity:{'@type':'ItemList',itemListElement:models.map(({code,p},i)=>({'@type':'ListItem',position:i+1,name:code,url:siteOrigin+path(productPath(p))}))}}};
@@ -459,6 +460,7 @@ async function sitemap(env) {
   const catalog = allProducts.filter(product => isPublished(product) && categoryIds.has(product.category_id));
   const paths = [...staticPages];
   const images = new Map([
+    [sourcePath, sourcePost(siteOrigin, false).image],
     [chartPath, chartPost(siteOrigin, false).image],
     [supplyPath, siteOrigin + '/assets/injection-pen-lineup.webp'],
     [penPath, penPost(siteOrigin, false).image],
@@ -467,10 +469,11 @@ async function sitemap(env) {
     ['/surgical-blades-guide', siteOrigin + '/assets/scalpel-blade-profiles.webp'],
     ['/silicone-enema-bag-guide', siteOrigin + '/assets/silicone-enema-bag-kit.webp']]);
   const lastModified = new Map([
-    ['/', penDate],
-    ['/blog', penDate],
+    ['/', sourceDate],
+    ['/blog', sourceDate],
+    [sourcePath, sourceDate],
     [chartPath, chartDate],
-    [supplyPath, '2026-12-21'],
+    [supplyPath, sourceDate],
     [penPath, penDate],
     ...guidePaths.map(path => [path, bladeRevision]),
     ['/silicone-enema-bag-guide', '2026-12-18'],
@@ -709,7 +712,7 @@ function productLinks(ids, catalog, es, heading, guidePath = '') {
     links.push('<li><a href="' + escapeHtml(href) + '">' + escapeHtml(label) + '</a></li>');
   }
   if (guidePath === '/plastibell-circumcision-guide') links.push('<li>' + chartLink(es) + '</li>');
-  if (guidePath === '/injection-pen-guide') links.push('<li>' + supplyLink(es) + '</li><li>' + penLink(es) + '</li>');
+  if (guidePath === '/injection-pen-guide') links.push('<li>' + supplyLink(es) + '</li><li>' + sourceLink(es) + '</li><li>' + penLink(es) + '</li>');
   if (guidePath) {
     links.push('<li><a href="' + localizedPath(guidePath, es) + '">' + escapeHtml(guideLinks[guidePath][lang]) + '</a></li>');
   }
@@ -1036,6 +1039,7 @@ function staticPageSchema(pathname) {
       publisher,
       inLanguage: 'en',
       blogPost: [
+        sourcePost(siteOrigin, false),
         chartPost(siteOrigin, false),
         penPost(siteOrigin, false),
         ...bladePosts(siteOrigin, false),
@@ -1066,6 +1070,7 @@ function staticPageSchema(pathname) {
     };
   }
   const articles = {
+    [sourcePath]: sourcePost(siteOrigin, false),
     [chartPath]: chartPost(siteOrigin, false),
     [penPath]: penPost(siteOrigin, false),
     ...Object.fromEntries(bladePosts(siteOrigin, false).map((post, i) => [guidePaths[i], post])),
@@ -1142,10 +1147,11 @@ function spanishStaticPageSchema(pathname) {
       description: spanishStaticSeo['/blog'].description,
       publisher,
       inLanguage: 'es',
-      blogPost: [chartPost(siteOrigin, true), penPost(siteOrigin, true), ...bladePosts(siteOrigin, true), suturePost(true), enemaPost(true), ...posts]
+      blogPost: [sourcePost(siteOrigin, true), chartPost(siteOrigin, true), penPost(siteOrigin, true), ...bladePosts(siteOrigin, true), suturePost(true), enemaPost(true), ...posts]
     };
   }
   const articles = {
+    [sourcePath]: sourcePost(siteOrigin, true),
     [chartPath]: chartPost(siteOrigin, true),
     [penPath]: penPost(siteOrigin, true),
     ...Object.fromEntries(bladePosts(siteOrigin, true).map((post, i) => [guidePaths[i], post])),
@@ -1415,11 +1421,11 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
     });
   }
   if (pathname === '/blog') {
-    writer.on('main .grid', { element(grid) { grid.prepend(chartCard(isSpanish) + penCard(isSpanish) + bladeCards(isSpanish), {html:true}); } });
+    writer.on('main .grid', { element(grid) { grid.prepend(sourceCard(isSpanish) + chartCard(isSpanish) + penCard(isSpanish) + bladeCards(isSpanish), {html:true}); } });
   }
   if (pathname === '/') {
-    writer.on('#home-latest-blogs', { element(grid) { grid.prepend(chartCard(isSpanish, true) + penCard(isSpanish, true), {html:true}); } })
-      .on('#home-latest-blogs .home-blog-card:not([data-guide="sutures"])', { element(card) { card.remove(); } });
+    writer.on('#home-latest-blogs', { element(grid) { grid.prepend(sourceCard(isSpanish, true) + chartCard(isSpanish, true) + penCard(isSpanish, true), {html:true}); } })
+      .on('#home-latest-blogs .home-blog-card', { element(card) { card.remove(); } });
   }
   if (pathname === '/injection-pen-guide') {
     writer.on('main .article-cta', { element(cta) {
@@ -1437,11 +1443,11 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
       }});
   }
   if (articlePaths.includes(pathname)) {
-    if (pathname === chartPath) writer.on("head", {element(head) { head.append("<style>@media(max-width:600px){.innokang-whatsapp-float span{display:none}.innokang-whatsapp-float{padding:10px;right:6px;bottom:8px}.page-hero h1{font-size:28px;text-wrap:balance}}</style>", {html:true}); }}); 
+    if (pathname === sourcePath || pathname === chartPath) writer.on("head", {element(head) { head.append("<style>@media(max-width:600px){.innokang-whatsapp-float span{display:none}.innokang-whatsapp-float{padding:10px;right:6px;bottom:8px}.page-hero h1{font-size:28px;text-wrap:balance}}</style>", {html:true}); }}); 
     // Reuse the bilingual chart shell. Only one localized article reaches the reader.
     writer.on('main[lang="' + (isSpanish ? 'en' : 'es') + '"]', { element(main) { main.remove(); } })
       .on('main[lang="' + (isSpanish ? 'es' : 'en') + '"]', { element(main) {
-        main.setInnerContent(pathname === chartPath ? chartArticle(isSpanish) : pathname === penPath ? penArticle(isSpanish) : bladeArticle(pathname, isSpanish), {html:true});
+        main.setInnerContent(pathname === sourcePath ? sourceArticle(isSpanish) : pathname === chartPath ? chartArticle(isSpanish) : pathname === penPath ? penArticle(isSpanish) : bladeArticle(pathname, isSpanish), {html:true});
       }});
   }
   if (isSpanish && (pathname === '/' || pathname === '/blog')) {
