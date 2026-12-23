@@ -2536,6 +2536,11 @@ Object.assign(D.es,{
 "Contact INNOKANG":"Contactar con INNOKANG",
 "WhatsApp":"WhatsApp"
 });
+if(D.zh) D.zh["Based in Qingdao, China, QINGDAO INNOKANG INTERNATIONAL TRADE CO.,LTD is a professional medical products supplier dedicated to providing a wide range of medical devices, surgical instruments, and healthcare consumables to customers worldwide."]="QINGDAO INNOKANG INTERNATIONAL TRADE CO.,LTD 位于中国青岛，是一家专业的医疗产品供应商，致力于为全球客户提供各类医疗器械、外科器械及医疗耗材。";
+if(D.es) D.es["Based in Qingdao, China, QINGDAO INNOKANG INTERNATIONAL TRADE CO.,LTD is a professional medical products supplier dedicated to providing a wide range of medical devices, surgical instruments, and healthcare consumables to customers worldwide."]="Con sede en Qingdao, China, QINGDAO INNOKANG INTERNATIONAL TRADE CO.,LTD es un proveedor profesional de productos médicos dedicado a ofrecer una amplia gama de dispositivos médicos, instrumentos quirúrgicos y consumibles sanitarios a clientes de todo el mundo.";
+if(D.ar) D.ar["Based in Qingdao, China, QINGDAO INNOKANG INTERNATIONAL TRADE CO.,LTD is a professional medical products supplier dedicated to providing a wide range of medical devices, surgical instruments, and healthcare consumables to customers worldwide."]="تتخذ QINGDAO INNOKANG INTERNATIONAL TRADE CO.,LTD من تشينغداو في الصين مقرًا لها، وتورّد الأجهزة الطبية والأدوات الجراحية والمستهلكات الصحية للعملاء حول العالم.";
+if(D.vi) D.vi["Based in Qingdao, China, QINGDAO INNOKANG INTERNATIONAL TRADE CO.,LTD is a professional medical products supplier dedicated to providing a wide range of medical devices, surgical instruments, and healthcare consumables to customers worldwide."]="Có trụ sở tại Thanh Đảo, Trung Quốc, QINGDAO INNOKANG INTERNATIONAL TRADE CO.,LTD cung cấp nhiều dòng thiết bị y tế, dụng cụ phẫu thuật và vật tư tiêu hao cho khách hàng toàn cầu.";
+if(D.fil) D.fil["Based in Qingdao, China, QINGDAO INNOKANG INTERNATIONAL TRADE CO.,LTD is a professional medical products supplier dedicated to providing a wide range of medical devices, surgical instruments, and healthcare consumables to customers worldwide."]="Mula sa Qingdao, China, nagsusuplay ang QINGDAO INNOKANG INTERNATIONAL TRADE CO.,LTD ng mga aparatong medikal, instrumento sa operasyon at iba pang suplay sa buong mundo.";
 function tr(s){
  const key=clean(s);
  if(localized){
