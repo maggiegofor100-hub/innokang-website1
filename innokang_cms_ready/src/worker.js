@@ -510,7 +510,7 @@ async function sitemap(env) {
     const photo = imageUrl(product);
     if (photo) images.set(path, siteOrigin + photo);
     // The catalogue navigation and product template were revised on this date.
-    const revised = catalogRevision;
+    const revised = product.id === 'surgical-blades-medico' ? '2026-12-23' : catalogRevision;
     lastModified.set(path, Date.parse(product.updated_at) > Date.parse(revised) ? product.updated_at : revised);
   }
   const uniquePaths = [...new Set(paths)];
@@ -861,11 +861,13 @@ async function productPage(env, source, catalog, isSpanish = false) {
     faqs = isSpanish ? [
       {question:'¿Qué números de hoja figuran en el catálogo?',answer:'Las referencias son ' + numbers + '. Incluya las letras de cada código y confirme la disponibilidad del acero solicitado.'},
       {question:'¿Todas las hojas son compatibles con ambos mangos?',answer:'La compatibilidad depende de la referencia. Envíe el modelo de mango para solicitar la ficha correspondiente antes de hacer el pedido.'},
-      {question:'¿Cómo pido una cotización al por mayor?',answer:quoteTip + ' Utilice una línea por referencia y especifique las unidades por caja.'}
+      {question:'¿Cómo pido una cotización al por mayor?',answer:quoteTip + ' Utilice una línea por referencia y especifique las unidades por caja.'},
+      {question:'¿Puedo comprar hojas de bisturí al por mayor desde China a través de INNOKANG?',answer:'Sí. INNOKANG es una empresa comercial de productos médicos en Qingdao que abastece a importadores y distribuidores internacionales. Solicite una cotización por referencia, material y cantidad; confirme el embalaje, pedido mínimo, condiciones de entrega y documentación de destino.'}
     ] : [
       {question:'Which blade numbers are available?',answer:'The catalogue lists ' + numbers + '. Include any letter suffix and confirm the steel option for each reference.'},
       {question:'Will each blade fit both handle sizes?',answer:'Fit depends on the blade reference. Send your handle model and request the matching specification before ordering.'},
-      {question:'What should I include in a bulk order request?',answer:quoteTip + ' Use one line per reference and specify units per box.'}
+      {question:'What should I include in a bulk order request?',answer:quoteTip + ' Use one line per reference and specify units per box.'},
+      {question:'Can I source wholesale surgical blades from China through INNOKANG?',answer:'Yes. INNOKANG is a Qingdao-based medical products trading company supplying international importers and distributors. Request a quote by blade reference, material and quantity; confirm packaging, MOQ, delivery terms and destination-market documentation before ordering.'}
     ];
   }
   if (isRing) {
@@ -933,9 +935,13 @@ async function productPage(env, source, catalog, isSpanish = false) {
     bladeGallery + '</div><div class="detail-box"><a class="pill" href="' + localizedPath(categoryPath(product.category_id), isSpanish) + '">' +
     escapeHtml(product.category || (isSpanish ? 'Productos médicos' : 'Medical Products')) + '</a>' +
     (buyingNote ? '<h2 class="buying-question" id="buying-question">' + escapeHtml(buyingNote) + '</h2>' :
-      (isBlade ? '<h2>' : '<h2 data-product-field="name">') + escapeHtml(isBlade ? (isSpanish ? 'Compare las hojas n.º 11 y 15' : 'Compare No. 11 and No. 15 blades') :
+      (isBlade ? '<h2>' : '<h2 data-product-field="name">') + escapeHtml(isBlade ? (isSpanish ? 'Hojas de bisturí estériles al por mayor' : 'Wholesale Surgical Blades') :
         isRing ? (isSpanish ? 'Componentes del anillo' : 'Ring and ligature') : name) + '</h2>') +
-    (isBlade ? bladeDetails : (is10R ? tenRDetails : product.specifications ? '<dl class="catalog-spec"><dt>' + (isSpanish ? 'Especificaciones' : 'Specifications') + '</dt><dd data-product-field="specifications">' + escapeHtml(product.specifications) + '</dd></dl>' : '') +
+    (isBlade ? '<p data-product-field="description">' + escapeHtml(product.description) + '</p>' + bladeDetails +
+      '<section class="buyer-checklist"><h3>' + (isSpanish ? 'Cómo comprar hojas de bisturí desde China' : 'Buying Surgical Blades from China') + '</h3><p>' +
+      (isSpanish ? 'Como empresa comercial exportadora, INNOKANG ayuda a los compradores a confirmar la referencia, el acero, el envase, el etiquetado y la documentación aplicable al mercado de destino. Solicite la cantidad mínima por referencia, el plazo de entrega y las condiciones de envío antes de realizar el pedido.' :
+        'As a medical products trading company and export supplier, INNOKANG helps buyers confirm blade references, steel options, packaging, labeling and documentation for the destination market. Ask for the MOQ per reference, lead time and shipping terms before placing an order.') +
+      '</p><a class="btn quote-link" href="#request-now">' + (isSpanish ? 'Solicitar cotización de exportación' : 'Request a Wholesale Export Quote') + '</a></section>' : (is10R ? tenRDetails : product.specifications ? '<dl class="catalog-spec"><dt>' + (isSpanish ? 'Especificaciones' : 'Specifications') + '</dt><dd data-product-field="specifications">' + escapeHtml(product.specifications) + '</dd></dl>' : '') +
     '<p data-product-field="description"' + (buyingNote ? ' id="buying-answer"' : '') + '>' + escapeHtml(product.description || (isSpanish ? 'Contáctenos para obtener más información sobre el producto.' : 'Please contact us for more product information.')) + '</p>' + ringOverview) +
     (isSuture || buyingNote ? '<a class="btn quote-link" href="#request-now">' +
       (isSuture ? (isSpanish ? 'Cotizar esta sutura' : 'Request a Suture Quote') :
@@ -956,7 +962,7 @@ async function productPage(env, source, catalog, isSpanish = false) {
     title,
     image,
     imageAlt: name,
-    heading: isBlade ? (isSpanish ? 'Hojas de bisturí' : 'Surgical Blades') : name,
+    heading: isBlade ? (isSpanish ? 'Proveedor de hojas de bisturí en China' : 'China Surgical Blade Supplier') : name,
     description: meta,
     canonical,
     body,
@@ -977,7 +983,7 @@ async function productPage(env, source, catalog, isSpanish = false) {
           inLanguage: isSpanish ? 'es' : 'en',
           primaryImageOfPage: image ? { '@type': 'ImageObject', contentUrl: image, caption: name } : undefined,
           publisher: {'@id':siteOrigin + '/#organization'},
-          dateModified: Date.parse(source.updated_at) > Date.parse(catalogRevision) ? source.updated_at : catalogRevision,
+          dateModified: isBlade ? '2026-12-23' : (Date.parse(source.updated_at) > Date.parse(catalogRevision) ? source.updated_at : catalogRevision),
           isPartOf: {'@id':siteOrigin + categoryPath(product.category_id)},
           ...(buyingNote ? {hasPart:{'@type':'Question','@id':canonical+'#buying-question',name:buyingNote,
             acceptedAnswer:{'@type':'Answer','@id':canonical+'#buying-answer',text:product.description}}} : {}),
@@ -988,7 +994,15 @@ async function productPage(env, source, catalog, isSpanish = false) {
               name, description: meta, image: showRingGallery ? ringImages.map(path => siteOrigin + path) : image, url: canonical,
               alternateName: isSpanish ? 'Dispositivo de circuncisión pediátrico' : 'Pediatric circumcision device'
             }
-          } : { mainEntity: { '@type':'Thing', '@id':canonical+'#item', name, url:canonical,
+          } : isBlade ? { mainEntity: {
+            '@type': 'Product', '@id': canonical + '#item', name: isSpanish ? 'Hojas de bisturí estériles' : 'Sterile Surgical Blades',
+            description: meta, url: canonical, image,
+            material: isSpanish ? 'Acero al carbono o inoxidable' : 'Carbon steel or stainless steel',
+            additionalProperty: [
+              {'@type':'PropertyValue',name:isSpanish ? 'Números de hoja' : 'Blade numbers',value:'10, 10R, 11, 12, 15, 20, 21, 22, 23, 24'},
+              {'@type':'PropertyValue',name:isSpanish ? 'Esterilidad' : 'Sterility',value:isSpanish ? 'Esterilizadas' : 'Sterilized'}
+            ]
+          } } : { mainEntity: { '@type':'Thing', '@id':canonical+'#item', name, url:canonical,
             description: [name,product.specifications].filter(Boolean).join(' — '), image: show10RGallery ? [image,siteOrigin + tenRPhoto] : image } })
         },
         { '@type': 'BreadcrumbList', itemListElement: [
