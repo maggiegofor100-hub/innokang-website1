@@ -1202,18 +1202,16 @@ export const productCopy = {
     "name": "Mini button gastrostomy tube",
     "specifications": "12FR-24FR",
     "en": {
-      "title": "Mini Button Gastrostomy Tube, 12–24 Fr",
-      "description": "Review low-profile gastrostomy buttons from 12 to 24 Fr. Request the available shaft lengths, included accessories and packaging.",
-      "spec": "Low-profile silicone button · 12–24 Fr",
-      "question": "Which two sizes identify a gastrostomy button?",
-      "answer": "Record the French size and shaft length separately. Ask for a table of available combinations, balloon volumes and matching extension sets. Specify which extensions should ship with each button."
+      "title": "Mini Button Gastrostomy Tube | China Supplier",
+      "description": "Source low-profile silicone gastrostomy button tubes, 12–24 Fr, from China. Request available shaft lengths, accessories and a wholesale quote.",
+      "spec": "Low-profile silicone balloon button · 12–24 Fr · Radiopaque line · Size color coding",
+      "intro": "INNOKANG is a China-based supplier of mini button gastrostomy tubes for medical device importers and distributors. This low-profile gastrostomy button (G-tube) is made of medical-grade silicone and features a flexible retention balloon, a radiopaque line and color coding for size identification. The product range is 12–24 Fr. For wholesale orders, request the exact size and shaft-length combinations, compatible extension sets and packaging details."
     },
     "es": {
-      "title": "Botón de gastrostomía de 12 a 24 Fr",
-      "description": "Consulte botones de gastrostomía de perfil bajo de 12 a 24 Fr. Solicite longitudes del vástago, accesorios incluidos y presentación.",
-      "spec": "Botón de silicona de perfil bajo · 12 a 24 Fr",
-      "question": "¿Qué dos medidas identifican un botón de gastrostomía?",
-      "answer": "Anote por separado el calibre Fr y la longitud del vástago. Solicite las combinaciones disponibles, los volúmenes del balón y las extensiones compatibles. Indique las extensiones que deben acompañar a cada botón."
+      "title": "Botón de gastrostomía | Proveedor en China",
+      "description": "Botones de gastrostomía de silicona de perfil bajo de 12 a 24 Fr. Consulte longitudes, accesorios y cotización al por mayor desde China.",
+      "spec": "Botón de silicona con balón · 12 a 24 Fr · Línea radiopaca · Código de color por calibre",
+      "intro": "INNOKANG es un proveedor en China de botones de gastrostomía para importadores y distribuidores de dispositivos médicos. Este botón de perfil bajo está fabricado con silicona de grado médico y dispone de un balón de retención flexible, una línea radiopaca y un código de color por calibre. La gama es de 12 a 24 Fr. Para pedidos al por mayor, solicite las combinaciones exactas de calibre y longitud del vástago, extensiones compatibles y detalles del embalaje."
     },
     "related": [
       "gastro-13",

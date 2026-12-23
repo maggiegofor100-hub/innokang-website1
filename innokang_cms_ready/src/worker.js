@@ -510,7 +510,7 @@ async function sitemap(env) {
     const photo = imageUrl(product);
     if (photo) images.set(path, siteOrigin + photo);
     // The catalogue navigation and product template were revised on this date.
-    const revised = product.id === 'surgical-blades-medico' ? '2026-12-23' : catalogRevision;
+    const revised = ['surgical-blades-medico','3a23fccc-1921-421a-be6b-942627eb837a'].includes(product.id) ? '2026-12-23' : catalogRevision;
     lastModified.set(path, Date.parse(product.updated_at) > Date.parse(revised) ? product.updated_at : revised);
   }
   const uniquePaths = [...new Set(paths)];
@@ -802,6 +802,18 @@ async function productPage(env, source, catalog, isSpanish = false) {
   ];
   const isBlade = Boolean(searchCopy && id === 'surgical-blades-medico');
   const is10R = Boolean(searchCopy && id === 'dermaplaning-10r');
+  const isMiniButton = Boolean(searchCopy && id === '3a23fccc-1921-421a-be6b-942627eb837a');
+  if (isMiniButton) faqs = isSpanish ? [
+    {question:'¿Qué calibres tiene el botón de gastrostomía?',answer:'La gama indicada es de 12 a 24 Fr. Solicite la tabla de combinaciones disponibles de calibre y longitud del vástago.'},
+    {question:'¿Qué material y características tiene?',answer:'Silicona de grado médico, balón flexible, línea radiopaca y código de color por calibre.'},
+    {question:'¿Se incluyen extensiones y accesorios?',answer:'Confirme las referencias de las extensiones compatibles, los accesorios incluidos y el contenido del envase antes de realizar el pedido.'},
+    {question:'¿Cómo solicito una cotización al por mayor?',answer:'Indique calibre Fr, longitud del vástago, cantidad por referencia, accesorios y país de destino. Solicite los documentos técnicos y reglamentarios aplicables al modelo.'}
+  ] : [
+    {question:'What French sizes are available for the mini button gastrostomy tube?',answer:'The listed range is 12–24 Fr. Request a confirmed table of available French size and shaft-length combinations.'},
+    {question:'What material and features does the low-profile gastrostomy button have?',answer:'Medical-grade silicone, a flexible balloon, a radiopaque line and size color coding.'},
+    {question:'Are extension sets and accessories included?',answer:'Confirm matching extension set references, included accessories and package contents for the exact model before ordering.'},
+    {question:'How can I request wholesale gastrostomy button pricing from China?',answer:'Provide French size, shaft length, quantity per reference, accessory requirements and destination country. Request model-specific technical and regulatory documentation.'}
+  ];
   const isSuture = guide === '/surgical-sutures-guide';
   const isRing = Boolean(searchCopy && id === '2ddfa0a2-72e1-4b2d-bc4d-ee026aa8ce13');
   if (is10R) faqs = isSpanish ? [
@@ -815,7 +827,7 @@ async function productPage(env, source, catalog, isSpanish = false) {
     {question:'Is international shipping included in the wholesale quote?',answer:'International freight is excluded from the export quotation. Share your quantity and destination for a shipping estimate.'},
     {question:'What documentation can buyers request?',answer:'Request the exact product specification, compatible handle reference and relevant ISO, CE and FDA-related documentation for the intended market.'}
   ];
-  const quoteTip = is10R
+  const quoteTip = isMiniButton ? (isSpanish ? 'Indique calibre Fr, longitud del vástago, cantidad por referencia, extensiones y país de destino.' : 'Specify French size, shaft length, quantity per reference, extension sets and destination country.') : is10R
     ? (isSpanish ? 'Indique acero al carbono o inoxidable, cantidad de cajas y país de destino.' : 'Specify carbon steel or stainless steel, number of 100-piece boxes and destination country.')
     : isRing
     ? (isSpanish ? 'Indique el tamaño en mm, las unidades por tamaño, el embalaje y el país de destino.' : 'List each ring size in mm, quantity per size, packaging preference and destination country.')
@@ -931,18 +943,23 @@ async function productPage(env, source, catalog, isSpanish = false) {
       (isSpanish ? 'Ver opciones de compra al por mayor →' : 'View Wholesale &amp; Bulk Purchasing →') +
       '</a></section>'
     : '';
+  const miniButtonDetails = isMiniButton ? '<section class="product-overview"><h3>' + (isSpanish ? 'Especificaciones del botón de gastrostomía' : 'Mini Button Gastrostomy Tube Specifications') + '</h3><table><tbody>' +
+    (isSpanish ? [['Calibre','12–24 Fr'],['Material','Silicona de grado médico'],['Diseño','Perfil bajo, balón flexible'],['Identificación','Línea radiopaca y código de color por calibre'],['Longitud, volumen del balón y extensiones','Consultar por referencia']] :
+    [['French size','12–24 Fr'],['Material','Medical-grade silicone'],['Design','Low-profile button with flexible retention balloon'],['Identification','Radiopaque line and size color coding'],['Shaft length, balloon volume and extension sets','Confirm by exact reference']]).map(([k,v]) => '<tr><th scope="row">' + escapeHtml(k) + '</th><td>' + escapeHtml(v) + '</td></tr>').join('') +
+    '</tbody></table><p>' + (isSpanish ? 'Solicite la ficha técnica, los detalles de embalaje, el pedido mínimo, el plazo de entrega y la documentación para el país de destino.' : 'For distributors sourcing a button feeding tube from China, request a model-specific specification sheet, packaging details, MOQ, lead time and applicable destination-market documentation.') +
+    '</p><a class="btn quote-link" href="#request-now">' + (isSpanish ? 'Solicitar cotización al por mayor' : 'Request a Wholesale Quote') + '</a></section>' : '';
   const body = '<div>' + (show10RGallery ? ringGallery(isSpanish, [photo,tenRPhoto], isSpanish ? ['Hoja 10R de acero inoxidable','Hojas 10R y envases individuales de 100 unidades por caja'] : ['10R stainless steel dermaplaning blade','10R blades and individually sterile-packed 100-piece boxes']) : showRingGallery ? ringGallery(isSpanish) : photo ? '<img fetchpriority="high" src="' + escapeHtml(photo) + '" alt="' + escapeHtml(name) + '">' : '') +
     bladeGallery + '</div><div class="detail-box"><a class="pill" href="' + localizedPath(categoryPath(product.category_id), isSpanish) + '">' +
     escapeHtml(product.category || (isSpanish ? 'Productos médicos' : 'Medical Products')) + '</a>' +
     (buyingNote ? '<h2 class="buying-question" id="buying-question">' + escapeHtml(buyingNote) + '</h2>' :
       (isBlade ? '<h2>' : '<h2 data-product-field="name">') + escapeHtml(isBlade ? (isSpanish ? 'Hojas de bisturí estériles al por mayor' : 'Wholesale Surgical Blades') :
-        isRing ? (isSpanish ? 'Componentes del anillo' : 'Ring and ligature') : name) + '</h2>') +
+        isMiniButton ? (isSpanish ? 'Botones de gastrostomía de perfil bajo al por mayor' : 'Wholesale Low-Profile Gastrostomy Button Tubes') : isRing ? (isSpanish ? 'Componentes del anillo' : 'Ring and ligature') : name) + '</h2>') +
     (isBlade ? '<p data-product-field="description">' + escapeHtml(product.description) + '</p>' + bladeDetails +
       '<section class="buyer-checklist"><h3>' + (isSpanish ? 'Cómo comprar hojas de bisturí desde China' : 'Buying Surgical Blades from China') + '</h3><p>' +
       (isSpanish ? 'Como empresa comercial exportadora, INNOKANG ayuda a los compradores a confirmar la referencia, el acero, el envase, el etiquetado y la documentación aplicable al mercado de destino. Solicite la cantidad mínima por referencia, el plazo de entrega y las condiciones de envío antes de realizar el pedido.' :
         'As a medical products trading company and export supplier, INNOKANG helps buyers confirm blade references, steel options, packaging, labeling and documentation for the destination market. Ask for the MOQ per reference, lead time and shipping terms before placing an order.') +
       '</p><a class="btn quote-link" href="#request-now">' + (isSpanish ? 'Solicitar cotización de exportación' : 'Request a Wholesale Export Quote') + '</a></section>' : (is10R ? tenRDetails : product.specifications ? '<dl class="catalog-spec"><dt>' + (isSpanish ? 'Especificaciones' : 'Specifications') + '</dt><dd data-product-field="specifications">' + escapeHtml(product.specifications) + '</dd></dl>' : '') +
-    '<p data-product-field="description"' + (buyingNote ? ' id="buying-answer"' : '') + '>' + escapeHtml(product.description || (isSpanish ? 'Contáctenos para obtener más información sobre el producto.' : 'Please contact us for more product information.')) + '</p>' + ringOverview) +
+    '<p data-product-field="description"' + (buyingNote ? ' id="buying-answer"' : '') + '>' + escapeHtml(product.description || (isSpanish ? 'Contáctenos para obtener más información sobre el producto.' : 'Please contact us for more product information.')) + '</p>' + ringOverview + miniButtonDetails) +
     (isSuture || buyingNote ? '<a class="btn quote-link" href="#request-now">' +
       (isSuture ? (isSpanish ? 'Cotizar esta sutura' : 'Request a Suture Quote') :
         (isSpanish ? 'Solicitar ficha técnica y cotización' : 'Request Specifications and a Quote')) + '</a>' : '') +
@@ -983,7 +1000,7 @@ async function productPage(env, source, catalog, isSpanish = false) {
           inLanguage: isSpanish ? 'es' : 'en',
           primaryImageOfPage: image ? { '@type': 'ImageObject', contentUrl: image, caption: name } : undefined,
           publisher: {'@id':siteOrigin + '/#organization'},
-          dateModified: isBlade ? '2026-12-23' : (Date.parse(source.updated_at) > Date.parse(catalogRevision) ? source.updated_at : catalogRevision),
+          dateModified: (isBlade || isMiniButton) ? '2026-12-23' : (Date.parse(source.updated_at) > Date.parse(catalogRevision) ? source.updated_at : catalogRevision),
           isPartOf: {'@id':siteOrigin + categoryPath(product.category_id)},
           ...(buyingNote ? {hasPart:{'@type':'Question','@id':canonical+'#buying-question',name:buyingNote,
             acceptedAnswer:{'@type':'Answer','@id':canonical+'#buying-answer',text:product.description}}} : {}),
@@ -1001,6 +1018,12 @@ async function productPage(env, source, catalog, isSpanish = false) {
             additionalProperty: [
               {'@type':'PropertyValue',name:isSpanish ? 'Números de hoja' : 'Blade numbers',value:'10, 10R, 11, 12, 15, 20, 21, 22, 23, 24'},
               {'@type':'PropertyValue',name:isSpanish ? 'Esterilidad' : 'Sterility',value:isSpanish ? 'Esterilizadas' : 'Sterilized'}
+            ]
+          } } : isMiniButton ? { mainEntity: {
+            '@type':'Product', '@id':canonical+'#item', name: isSpanish ? 'Botón de gastrostomía de perfil bajo' : 'Mini Button Gastrostomy Tube', description:meta, url:canonical, image,
+            material:isSpanish ? 'Silicona de grado médico' : 'Medical-grade silicone', additionalProperty:[
+              {'@type':'PropertyValue',name:isSpanish ? 'Calibre' : 'French size',value:'12–24 Fr'},
+              {'@type':'PropertyValue',name:isSpanish ? 'Diseño' : 'Design',value:isSpanish ? 'Perfil bajo, balón flexible' : 'Low-profile button with flexible retention balloon'}
             ]
           } } : { mainEntity: { '@type':'Thing', '@id':canonical+'#item', name, url:canonical,
             description: [name,product.specifications].filter(Boolean).join(' — '), image: show10RGallery ? [image,siteOrigin + tenRPhoto] : image } })
