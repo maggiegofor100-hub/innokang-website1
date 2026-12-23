@@ -196,18 +196,16 @@ export const productCopy = {
     "name": "Two way stopcock",
     "specifications": "palstic material",
     "en": {
-      "title": "Two-Way Medical Stopcock",
-      "description": "Check the port arrangement, connection type and packaging of the two-way stopcock. Request a drawing and price by order quantity.",
-      "spec": "Two-way plastic valve · Individual blister",
-      "question": "What distinguishes the two-way valve from the three-way model?",
-      "answer": "Compare the inlet and outlet drawing with the intended line layout. If the drawing requires a third port, review the three-way model separately. Request the end fittings for each reference."
+      "title": "Two Way Stopcock | China Medical Valve Supplier",
+      "description": "Source EO-sterilized two way medical stopcocks from China. PE and PC construction, individual blister packaging. Request a wholesale quote.",
+      "spec": "Two-way plastic stopcock · PE and PC · EO sterilized · Individual blister",
+      "intro": "INNOKANG is a China-based supplier of two way medical stopcocks for importers, wholesalers and medical-device distributors. This two-port medical valve is made with polyethylene (PE) and polycarbonate (PC), sterilized by ethylene oxide (EO) and supplied in individual blister packaging according to the catalogue. For bulk purchasing, confirm the port configuration, exact connector type, compatible line components, intended use and packaging requirements for the selected reference."
     },
     "es": {
-      "title": "Llave de paso médica de dos vías",
-      "description": "Consulte la disposición de los puertos, las conexiones y el embalaje de la llave de dos vías. Solicite un plano y precios por cantidad.",
-      "spec": "Llave de dos vías de plástico · Blíster individual",
-      "question": "¿Cómo se distingue de la llave de tres vías?",
-      "answer": "Compare el esquema de entrada y salida con el circuito previsto. Si el plano requiere una tercera vía, revise el modelo de tres vías por separado. Solicite los tipos de conexión de cada referencia."
+      "title": "Llave de paso médica de dos vías | Proveedor en China",
+      "description": "Llaves de paso médicas de dos vías de China, esterilizadas con óxido de etileno, de PE y PC, en blíster individual. Solicite una cotización.",
+      "spec": "Llave de dos vías · PE y PC · Esterilización por OE · Blíster individual",
+      "intro": "INNOKANG suministra llaves de paso médicas de dos vías desde China a importadores, mayoristas y distribuidores de dispositivos médicos. Esta válvula de dos puertos está fabricada con polietileno (PE) y policarbonato (PC), esterilizada con óxido de etileno (OE) y se presenta en blíster individual según el catálogo. Confirme la configuración de los puertos, el conector exacto, los componentes compatibles, el uso previsto y el embalaje de la referencia seleccionada."
     },
     "related": [
       "9b9e5833-a21c-4db8-9944-6ab605b27b15",
