@@ -794,7 +794,7 @@ async function productPage(env, source, catalog, isSpanish = false) {
     (isSpanish ? 'Información y especificaciones del producto de INNOKANG.' : 'Product information and specifications for ' + name + ' from INNOKANG.')).replace(/\s+/g, ' ').trim();
   const canonical = siteOrigin + productUrlPath;
   const photo = imageUrl(product, env);
-  const meta = searchCopy?.description || shortenText(name + '. ' + description, 155);
+  const meta = id === 'surgical-blades-medico' && searchCopy ? (isSpanish ? 'Hojas de bisturí estériles de acero al carbono o inoxidable desde China. Pedido mínimo de 100 cajas, plazo de 15–40 días. Solicite cotización.' : 'China surgical blade supplier: sterile carbon or stainless steel blades, 100-box MOQ, 15–40 day lead time. Request a wholesale quote.') : searchCopy?.description || shortenText(name + '. ' + description, 155);
   const title = searchCopy ? searchCopy.title + ' | INNOKANG' : productTitle(name);
   const image = photo ? siteOrigin + photo : undefined;
   let faqs = isSpanish ? [
@@ -807,6 +807,8 @@ async function productPage(env, source, catalog, isSpanish = false) {
     { question: 'Can INNOKANG confirm regulatory documents for ' + name + '?', answer: 'Applicable documents and import requirements depend on the exact product and destination market. Request current model-specific documentation and verify local requirements before ordering.' }
   ];
   const isBlade = Boolean(searchCopy && id === 'surgical-blades-medico');
+  const catalogueBladeNumbers = '10, 11, 12, 12D, 13, 14, 15, 15C, 16, 17, 18, 19, 20, 21, 22, 23, 24, 24D, 25, 26, 27, 34, 36, 36D';
+  if (isBlade) product.description = isSpanish ? 'INNOKANG exporta hojas de bisturí estériles desde Qingdao, China, para importadores, mayoristas y distribuidores de dispositivos médicos. Ofrecemos hojas de acero al carbono o inoxidable en las referencias del catálogo indicadas abajo. Pedido mínimo de 100 cajas; plazo de entrega de 15–40 días. Solicite precios por referencia, material, cantidad y destino.' : 'INNOKANG is a Qingdao-based China surgical blade supplier and exporter serving medical-device importers, wholesalers and distributors. Our sterile surgical blades are supplied in carbon steel or stainless steel across the catalogue references below. Minimum order: 100 boxes. Lead time: 15–40 days. Request wholesale pricing by blade number, material, quantity and destination.';
   const is10R = Boolean(searchCopy && id === 'dermaplaning-10r');
   const isMiniButton = Boolean(searchCopy && id === '3a23fccc-1921-421a-be6b-942627eb837a');
   const isTwoWayStopcock = Boolean(searchCopy && id === '045ce01e-18d6-4ee5-a26b-6547b7fd6272');
@@ -850,23 +852,37 @@ async function productPage(env, source, catalog, isSpanish = false) {
     : isRing
     ? (isSpanish ? 'Indique el tamaño en mm, las unidades por tamaño, el embalaje y el país de destino.' : 'List each ring size in mm, quantity per size, packaging preference and destination country.')
     : isBlade
-    ? (isSpanish ? 'Indique número de hoja, referencia del mango, acero, cantidad por tamaño y país de destino.' : 'Send the blade number, handle reference, steel type, quantity per size and destination country.')
+    ? (isSpanish ? 'Indique número de hoja, referencia del mango, acero, cajas por tamaño y país de destino (pedido mínimo de 100 cajas).' : 'Send blade number, handle reference, steel type, number of boxes per size and destination country (MOQ 100 boxes).')
     : isSuture
       ? (isSpanish ? 'Indique material, calibre USP, longitud del hilo, tipo de aguja, cantidad y país de destino.' : 'Please specify the material, USP size, thread length, needle configuration, quantity and destination market.')
       : searchCopy ? (isSpanish ? 'Indique la variante, las unidades por referencia, el envase y el país de destino.' : 'Specify the variant, units per reference, packaging and destination country.') : '';
   let bladeDetails = '';
   if (isBlade) {
-    const numbers = '10, 10R, 11, 12, 15, 20, 21, 22, 23, 24';
+    const numbers = catalogueBladeNumbers;
     const specs = isSpanish ? [
-      ['Números de hoja', numbers],
-      ['Acero', 'Acero al carbono o inoxidable'],
-      ['Mangos', 'N.º 3 y n.º 4 según la hoja. Confirme la compatibilidad por referencia.'],
-      ['Envase', 'Sobre individual de aluminio. Esterilización por radiación gamma.']
+      ['Números de hoja del catálogo', numbers],
+      ['Material', 'Acero al carbono o inoxidable'],
+      ['Mangos', 'N.º 3 y n.º 4 según la referencia; confirme el ajuste exacto.'],
+      ['Envase estéril', 'Sobre individual de aluminio'],
+      ['Esterilización', 'Radiación gamma'],
+      ['Vida útil', '5 años, en envase intacto y según condiciones de conservación de la etiqueta'],
+      ['Pedido mínimo (MOQ)', '100 cajas'],
+      ['Plazo de entrega', '15–40 días; confirmar al realizar el pedido'],
+      ['Embalaje de exportación', 'Cajas y embalaje exterior de transporte; confirmar unidades por caja, cajas por bulto, dimensiones y peso en la cotización'],
+      ['Precio al por mayor', 'Cotización según referencia, material, cantidad y destino'],
+      ['Documentación', 'Documentación ISO, CE y relacionada con la FDA disponible bajo consulta; confirmar alcance y vigencia por modelo']
     ] : [
-      ['Blade numbers', numbers],
+      ['Catalogue blade numbers', numbers],
       ['Material', 'Carbon steel or stainless steel'],
-      ['Scalpel handles', 'No. 3 and No. 4 depending on the blade. Confirm fit for each reference.'],
-      ['Packaging', 'Individual aluminum foil bags. Gamma sterilized.']
+      ['Scalpel handles', 'No. 3 and No. 4, depending on reference; confirm exact fit.'],
+      ['Sterile packaging', 'Individually sealed aluminum foil pouch'],
+      ['Sterilization', 'Gamma irradiation'],
+      ['Shelf life', '5 years, in intact packaging under labeled storage conditions'],
+      ['Minimum order quantity (MOQ)', '100 boxes'],
+      ['Lead time', '15–40 days; confirm at order placement'],
+      ['Export packing', 'Boxes and outer shipping packaging; confirm blades per box, boxes per carton, dimensions and weight in the quotation'],
+      ['Wholesale pricing', 'Quote by blade number, material, quantity and destination'],
+      ['Quality documentation', 'ISO, CE and FDA-related documentation available on request; confirm scope and validity for the model']
     ];
     const choices = [11, 15].map(number => {
       const profile = number === 11
@@ -886,16 +902,36 @@ async function productPage(env, source, catalog, isSpanish = false) {
       '</caption><tbody>' + specs.map(([k,v]) => '<tr><th scope="row">' + k + '</th><td>' + v + '</td></tr>').join('') +
       '</tbody></table><a class="btn quote-link" href="#request-now">' +
       (isSpanish ? 'Cotizar por número de hoja' : 'Request a Quote by Blade Number') + '</a>' +
-      '<p>' + (isSpanish ? 'Solicite las unidades por caja, las cajas por bulto, el pedido mínimo por referencia y el plazo de despacho para su destino.' :
-        'Ask for blades per box, boxes per carton, minimum order quantity (MOQ) per reference and dispatch lead time for your destination.') + '</p>';
+      '<section class="buyer-checklist"><h3>' + (isSpanish ? 'Acero al carbono frente a acero inoxidable' : 'Carbon Steel vs. Stainless Steel Surgical Blades') + '</h3>' +
+      '<table class="blade-specs"><caption>' + (isSpanish ? 'Comparación de materiales para compradores' : 'Material comparison for wholesale buyers') + '</caption><tbody>' +
+      (isSpanish ? [
+        ['Acero al carbono','Suele ofrecer buena retención del filo; es más sensible a la corrosión.'],
+        ['Acero inoxidable','Suele presentar mayor resistencia a la corrosión; la retención del filo depende de la aleación y el tratamiento.'],
+        ['Selección','Compare la ficha técnica, la calidad del filo, el envase y el precio del modelo exacto.']
+      ] : [
+        ['Carbon steel','Typically offers good edge retention but is more susceptible to corrosion.'],
+        ['Stainless steel','Typically offers greater corrosion resistance; edge retention depends on grade and heat treatment.'],
+        ['Buying decision','Compare the technical specification, edge quality, packaging and quoted cost for the exact reference.']
+      ]).map(([k,v]) => '<tr><th scope="row">' + escapeHtml(k) + '</th><td>' + escapeHtml(v) + '</td></tr>').join('') +
+      '</tbody></table></section><section class="buyer-checklist"><h3>' + (isSpanish ? 'Documentación de calidad y exportación' : 'Quality & Regulatory Documentation') + '</h3><p>' +
+      (isSpanish ? 'Solicite la documentación ISO, CE y de la FDA pertinente, la ficha técnica, la información de esterilización, el etiquetado y la trazabilidad del lote. Confirme el alcance, la vigencia y los requisitos del mercado de destino. El registro o listado FDA no equivale a aprobación.' :
+      'Request relevant ISO, CE and FDA-related documentation, the technical specification, sterilization information, labeling and lot traceability. Confirm scope, validity and destination-market requirements. FDA registration or listing is not FDA approval.') +
+      '</p><a class="btn quote-link" href="#request-now">' + (isSpanish ? 'Solicitar documentos y precio mayorista' : 'Request Documents & Wholesale Pricing') + '</a></section><p>' +
+      (isSpanish ? 'Para una cotización de exportación, indique el número de hoja, acero, número de cajas, destino y requisitos de embalaje. Confirme si el pedido mínimo puede combinar referencias y las condiciones de transporte.' :
+      'For a wholesale export quote, specify blade number, steel, number of boxes, destination and packing needs. Confirm whether the minimum order can combine references and confirm shipping terms.') +
+      '</p><p><a href="' + localizedPath('/product/10r-dermaplaning-blades', isSpanish) + '">' + (isSpanish ? 'Ver la referencia 10R de dermaplaning' : 'See the separate 10R dermaplaning blade product') + '</a></p>';
     faqs = isSpanish ? [
       {question:'¿Qué números de hoja figuran en el catálogo?',answer:'Las referencias son ' + numbers + '. Incluya las letras de cada código y confirme la disponibilidad del acero solicitado.'},
       {question:'¿Todas las hojas son compatibles con ambos mangos?',answer:'La compatibilidad depende de la referencia. Envíe el modelo de mango para solicitar la ficha correspondiente antes de hacer el pedido.'},
+      {question:'¿Cuál es el pedido mínimo, plazo de entrega y vida útil?',answer:'100 cajas; 15–40 días; vida útil de 5 años en envase intacto y según la etiqueta. Confirme la combinación de referencias, condiciones de transporte y cantidades por caja.'},
+      {question:'¿Qué documentos de calidad puedo solicitar?',answer:'Documentación ISO, CE y relacionada con la FDA según modelo y mercado, además de ficha técnica e información de esterilización. El registro o listado FDA no equivale a aprobación.'},
       {question:'¿Cómo pido una cotización al por mayor?',answer:quoteTip + ' Utilice una línea por referencia y especifique las unidades por caja.'},
       {question:'¿Puedo comprar hojas de bisturí al por mayor desde China a través de INNOKANG?',answer:'Sí. INNOKANG es una empresa comercial de productos médicos en Qingdao que abastece a importadores y distribuidores internacionales. Solicite una cotización por referencia, material y cantidad; confirme el embalaje, pedido mínimo, condiciones de entrega y documentación de destino.'}
     ] : [
       {question:'Which blade numbers are available?',answer:'The catalogue lists ' + numbers + '. Include any letter suffix and confirm the steel option for each reference.'},
       {question:'Will each blade fit both handle sizes?',answer:'Fit depends on the blade reference. Send your handle model and request the matching specification before ordering.'},
+      {question:'What is the MOQ, lead time and shelf life?',answer:'100 boxes, 15–40 days, and 5 years in intact packaging under labeled storage conditions. Confirm mixed references, box quantities and shipping terms.'},
+      {question:'What quality documentation is available?',answer:'Request relevant ISO, CE and FDA-related documentation for the model and market, along with technical specifications and sterilization information. FDA registration or listing is not FDA approval.'},
       {question:'What should I include in a bulk order request?',answer:quoteTip + ' Use one line per reference and specify units per box.'},
       {question:'Can I source wholesale surgical blades from China through INNOKANG?',answer:'Yes. INNOKANG is a Qingdao-based medical products trading company supplying international importers and distributors. Request a quote by blade reference, material and quantity; confirm packaging, MOQ, delivery terms and destination-market documentation before ordering.'}
     ];
@@ -1041,8 +1077,11 @@ async function productPage(env, source, catalog, isSpanish = false) {
             description: meta, url: canonical, image,
             material: isSpanish ? 'Acero al carbono o inoxidable' : 'Carbon steel or stainless steel',
             additionalProperty: [
-              {'@type':'PropertyValue',name:isSpanish ? 'Números de hoja' : 'Blade numbers',value:'10, 10R, 11, 12, 15, 20, 21, 22, 23, 24'},
-              {'@type':'PropertyValue',name:isSpanish ? 'Esterilidad' : 'Sterility',value:isSpanish ? 'Esterilizadas' : 'Sterilized'}
+              {'@type':'PropertyValue',name:isSpanish ? 'Números de hoja' : 'Blade numbers',value:catalogueBladeNumbers},
+              {'@type':'PropertyValue',name:isSpanish ? 'Esterilización' : 'Sterilization',value:isSpanish ? 'Radiación gamma' : 'Gamma irradiation'},
+              {'@type':'PropertyValue',name:isSpanish ? 'Vida útil' : 'Shelf life',value:isSpanish ? '5 años' : '5 years'},
+              {'@type':'PropertyValue',name:isSpanish ? 'Pedido mínimo' : 'Minimum order quantity',value:isSpanish ? '100 cajas' : '100 boxes'},
+              {'@type':'PropertyValue',name:isSpanish ? 'Plazo de entrega' : 'Lead time',value:isSpanish ? '15–40 días' : '15–40 days'}
             ]
           } } : isMiniButton ? { mainEntity: {
             '@type':'Product', '@id':canonical+'#item', name: isSpanish ? 'Botón de gastrostomía de perfil bajo' : 'Mini Button Gastrostomy Tube', description:meta, url:canonical, image,
