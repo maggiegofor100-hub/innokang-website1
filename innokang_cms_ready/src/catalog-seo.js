@@ -1,5 +1,23 @@
 // Editorial copy keyed by the permanent product ID. Use the live catalogue if a name changes.
 export const productCopy = {
+  "dermaplaning-10r": {
+  "name": "10R Dermaplaning Blades",
+  "specifications": "No. 10R; carbon steel or stainless steel; individually sterile-packed; 100 blades per box; blade only.",
+  "en": {
+    "title": "10R Dermaplaning Blades – Wholesale",
+    "description": "Wholesale 10R dermaplaning blades from China, in carbon steel or stainless steel. Individually sterile-packed, 100 blades per box. Request a quote.",
+    "spec": "10R · Carbon or stainless steel · Individually sterile-packed · 100/box",
+    "intro": "No. 10R dermaplaning blades (butter blades) for professional beauty supply distributors and importers. Choose carbon steel or stainless steel. Each box contains 100 individually sterile-packed blades. Request a current specification, compatible handle reference, sample and applicable ISO, CE and FDA-related documentation for the exact configuration. Wholesale quotes depend on material and order quantity; international freight is excluded."
+  },
+  "es": {
+    "title": "Hojas 10R para dermaplaning al por mayor",
+    "description": "Hojas 10R al por mayor de China, de acero al carbono o inoxidable. Envases estériles individuales, 100 hojas por caja. Solicite cotización.",
+    "spec": "10R · Acero al carbono o inoxidable · Envase estéril individual · 100/caja",
+    "intro": "Hojas para dermaplaning n.º 10R (butter blades) para distribuidores profesionales e importadores. Disponibles en acero al carbono o inoxidable, en cajas de 100 hojas en envases estériles individuales. Solicite ficha técnica, referencia de mango compatible, muestras y documentación ISO, CE y de la FDA pertinente para la configuración exacta. La cotización depende del material y la cantidad; excluye el transporte internacional."
+  },
+  "related": [],
+  "revision": "2026-12-23T01:44:00.000Z"
+},
   "2ddfa0a2-72e1-4b2d-bc4d-ee026aa8ce13": {
     "name": "Plastibell Circumcision Ring",
     "specifications": "11mm-19mm",
@@ -1694,6 +1712,7 @@ export const guideLinks = {
   "/surgical-blades-guide": {
     "ids": [
       "surgical-blades-medico",
+      "dermaplaning-10r",
       "disposable-scalpels-medico",
       "b8a3a2e2-f9de-48a2-8498-45e7edc1e1b8"
     ],

@@ -1,7 +1,7 @@
 export const wholesale10rPath = '/how-to-source-wholesale-10r-dermaplaning-blades-from-china';
 export const wholesale10rDate = '2026-12-23';
 const photo = '/assets/10r-dermaplaning-blades-wholesale.png';
-const blade = '/product/surgical-blades-esmedico';
+const blade = '/product/10r-dermaplaning-blades';
 const en = {
   "headline": "How to Source Wholesale 10R Dermaplaning Blades from China",
   "description": "A wholesale sourcing guide for 10R dermaplaning blades from China. Compare carbon steel and stainless steel, sterile 100-piece packs, samples, documentation and freight terms.",

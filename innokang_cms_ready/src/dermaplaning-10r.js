@@ -1,7 +1,7 @@
 export const dermaPath = '/why-choose-10r-surgical-blade-in-dermaplaning';
 export const dermaDate = '2026-12-22';
 const photo = '/assets/10r-surgical-blade-dermaplaning.webp';
-const blade = '/product/surgical-blades-esmedico';
+const blade = '/product/10r-dermaplaning-blades';
 const clinic = 'https://my.clevelandclinic.org/health/treatments/22680-dermaplaning';
 const en = {
   headline: 'Why Choose a 10R Surgical Blade in Dermaplaning?',

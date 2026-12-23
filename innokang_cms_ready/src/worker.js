@@ -305,7 +305,7 @@ const staticPages = [supplyPath, ...focusedPenPaths, ...articlePaths, '/', '/pro
 const injectionCategory = 'cat-injection';
 const categoryDescriptions = {
   [injectionCategory]: 'Compare DI and D2 injection pens, insulin syringes, pen needles and biopsy needles. Find elastomeric pumps and veterinary IV sets by model.',
-  'cat-surgical': 'Compare surgical blades, disposable scalpels and absorbable or non-absorbable sutures. Request blade sizes, suture materials and packaging details.',
+  'cat-surgical': 'Compare surgical blades, 10R dermaplaning blades, disposable scalpels and sutures. Request wholesale quotes by blade reference, material and packaging.',
   'cat-gastro': 'Compare endoscopic biopsy forceps, hemoclips, snares, stone baskets and PEG tubes by working length, tip design or French size.',
   'cat-cleaning': 'Source urine leg bags, ostomy pouches, silicone enema kits, Foley catheters and hemodialysis kits. Compare sizes and included accessories.',
   'cat-circumcision': 'Review pediatric circumcision ring sizes, hydrogel dressings, lubricant sachets, pipette tips, specimen cups and ultrasound gel packaging.',
@@ -329,7 +329,7 @@ const slugPart = (value) => String(value ?? '').normalize('NFKD')
   .replace(/[\u0300-\u036f]/g, '').toLowerCase()
   .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const productIdSuffix = (product) => slugPart(product.id).replace(/-/g, '').slice(-8) || 'item';
-const productSlug = (product) => slugPart(product.name || 'medical-product') + '-' + productIdSuffix(product);
+const productSlug = (product) => product.id === 'dermaplaning-10r' ? '10r-dermaplaning-blades' : slugPart(product.name || 'medical-product') + '-' + productIdSuffix(product);
 const productPath = (product) => '/product/' + productSlug(product);
 const shortenText = (value, maxLength = 155) => {
   const text = String(value ?? '').replace(/\s+/g, ' ').trim();
@@ -363,7 +363,7 @@ const spanishCategoryTitles = {
 };
 const spanishCategoryDescriptions = {
   'cat-injection': 'Compare plumas DI y D2, jeringas de insulina, agujas de biopsia, bombas elastoméricas y equipos de infusión veterinaria por modelo.',
-  'cat-surgical': 'Consulte hojas de bisturí y suturas quirúrgicas para distribuidores médicos. Revise números de hoja, compatibilidad de mangos, materiales y embalaje.',
+  'cat-surgical': 'Consulte hojas de bisturí, hojas 10R para dermaplaning y suturas. Solicite precios al por mayor por referencia, material y embalaje.',
   'cat-gastro': 'Compare pinzas de biopsia, hemoclips, asas de polipectomía, cestas de extracción y sondas PEG por longitud, forma y calibre.',
   'cat-circumcision': 'Consulte anillos de circuncisión pediátricos, apósitos de hidrogel, sobres de lubricante, puntas de pipeta, recipientes de orina y gel de ultrasonido.',
   'cat-cleaning': 'Compare bolsas de orina, bolsas de colostomía, kits de enema, sondas Foley, catéteres de hemodiálisis y resucitadores manuales.',
@@ -488,7 +488,7 @@ async function sitemap(env) {
     ['/silicone-enema-bag-guide', '2026-12-18'],
     ['/products', '2026-12-18'],
     ['/injection-pen-guide', penDate],
-    ['/surgical-blades-guide', bladeRevision],
+    ['/surgical-blades-guide', wholesale10rDate],
     ['/surgical-sutures-guide', '2026-12-18'],
     ['/plastibell-circumcision-guide', chartDate]
   ]);
@@ -661,18 +661,18 @@ function matchingCopy(product) {
     copy.revision === product.updated_at ? copy : undefined;
 }
 
-function ringGallery(es) {
-  const labels = es ? ['Anillo de circuncisión pediátrico con mango', 'Anillo y ligadura'] :
-    ['Clear pediatric circumcision ring with handle', 'Circumcision ring with separate ligature'];
+function ringGallery(es, pictures = ringImages, customLabels = null) {
+  const labels = customLabels || (es ? ['Anillo de circuncisión pediátrico con mango', 'Anillo y ligadura'] :
+    ['Clear pediatric circumcision ring with handle', 'Circumcision ring with separate ligature']);
   const zoom = es ? 'Ampliar imagen' : 'Enlarge image';
   return `<section class="ring-gallery">
-    <a class="ring-main" href="${ringImages[0]}" target="_blank" rel="noopener" title="${zoom}">
-      <img src="${ringImages[0]}" alt="${labels[0]}" fetchpriority="high">
+    <a class="ring-main" href="${pictures[0]}" target="_blank" rel="noopener" title="${zoom}">
+      <img src="${pictures[0]}" alt="${labels[0]}" fetchpriority="high">
     </a>
-    <div class="ring-views">${ringImages.map((src,i) =>
+    <div class="ring-views">${pictures.map((src,i) =>
       `<a href="${src}" target="_blank" rel="noopener" aria-current="${i===0}" title="${labels[i]}"><img src="${src}" alt="${labels[i]}"></a>`).join('')}</div>
     <p aria-live="polite">${labels[0]}</p>
-    <dialog aria-label="${zoom}"><button type="button" aria-label="${es?'Cerrar':'Close'}">×</button><img src="${ringImages[0]}" alt="${labels[0]}"></dialog>
+    <dialog aria-label="${zoom}"><button type="button" aria-label="${es?'Cerrar':'Close'}">×</button><img src="${pictures[0]}" alt="${labels[0]}"></dialog>
   </section>`;
 }
 const ringStyles = `.product-overview table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.55;color:#12344a}
@@ -801,9 +801,23 @@ async function productPage(env, source, catalog, isSpanish = false) {
     { question: 'Can INNOKANG confirm regulatory documents for ' + name + '?', answer: 'Applicable documents and import requirements depend on the exact product and destination market. Request current model-specific documentation and verify local requirements before ordering.' }
   ];
   const isBlade = Boolean(searchCopy && id === 'surgical-blades-medico');
+  const is10R = Boolean(searchCopy && id === 'dermaplaning-10r');
   const isSuture = guide === '/surgical-sutures-guide';
   const isRing = Boolean(searchCopy && id === '2ddfa0a2-72e1-4b2d-bc4d-ee026aa8ce13');
-  const quoteTip = isRing
+  if (is10R) faqs = isSpanish ? [
+    {question:'¿Qué materiales están disponibles para las hojas 10R?',answer:'Acero al carbono y acero inoxidable. Indique el material y la cantidad de cajas en la consulta.'},
+    {question:'¿Cuántas hojas 10R contiene una caja?',answer:'100 hojas en envases estériles individuales.'},
+    {question:'¿Se incluye el transporte internacional?',answer:'La cotización de exportación excluye el transporte internacional. Envíe la cantidad y el destino para solicitar una estimación.'},
+    {question:'¿Qué documentación puedo solicitar?',answer:'Solicite la ficha técnica, referencia de mango compatible y documentación ISO, CE y de la FDA pertinente para el modelo y mercado.'}
+  ] : [
+    {question:'What materials are available for 10R dermaplaning blades?',answer:'Carbon steel and stainless steel. Specify your required material and number of boxes when requesting a quote.'},
+    {question:'How many 10R blades are in each box?',answer:'Each box contains 100 individually sterile-packed blades.'},
+    {question:'Is international shipping included in the wholesale quote?',answer:'International freight is excluded from the export quotation. Share your quantity and destination for a shipping estimate.'},
+    {question:'What documentation can buyers request?',answer:'Request the exact product specification, compatible handle reference and relevant ISO, CE and FDA-related documentation for the intended market.'}
+  ];
+  const quoteTip = is10R
+    ? (isSpanish ? 'Indique acero al carbono o inoxidable, cantidad de cajas y país de destino.' : 'Specify carbon steel or stainless steel, number of 100-piece boxes and destination country.')
+    : isRing
     ? (isSpanish ? 'Indique el tamaño en mm, las unidades por tamaño, el embalaje y el país de destino.' : 'List each ring size in mm, quantity per size, packaging preference and destination country.')
     : isBlade
     ? (isSpanish ? 'Indique número de hoja, referencia del mango, acero, cantidad por tamaño y país de destino.' : 'Send the blade number, handle reference, steel type, quantity per size and destination country.')
@@ -888,6 +902,19 @@ async function productPage(env, source, catalog, isSpanish = false) {
     (isSpanish ? 'Números de hoja' : 'Blade numbers') +
     '<input id="blade-numbers" dir="ltr" maxlength="90" placeholder="11, 15, 15C"></label>' : '';
   const showRingGallery = isRing && hasRingCover(product);
+  const show10RGallery = is10R && Boolean(photo);
+  const tenRPhoto = '/assets/10r-dermaplaning-blades-wholesale.png';
+  const tenRRows = isSpanish ? [
+    ['Referencia','10R (butter blade)'],['Material','Acero al carbono o acero inoxidable'],['Envase','Estéril individual'],['Unidades por caja','100 hojas'],['Contenido','Solo hojas; mango no incluido'],['Cotización','Por material y cantidad; transporte internacional excluido']
+  ] : [
+    ['Blade reference','No. 10R (Butter Blade)'],['Material','Carbon steel or stainless steel'],['Packaging','Individually sterile-packed'],['Box quantity','100 blades per box'],['Contents','Blades only; handle not included'],['Quotation','By material and order quantity; international freight excluded']
+  ];
+  const tenRDetails = is10R ? '<section class="product-overview"><h3>' + (isSpanish ? 'Especificaciones de compra' : '10R Blade Specifications') + '</h3><table><tbody>' +
+    tenRRows.map(([k,v]) => '<tr><th scope="row">' + escapeHtml(k) + '</th><td>' + escapeHtml(v) + '</td></tr>').join('') + '</tbody></table><p>' +
+    (isSpanish ? 'Solicite una muestra de la referencia exacta y confirme el mango compatible, el etiquetado y los requisitos de su mercado.' : 'For repeat purchases, request an approved sample and confirm the exact handle reference, labeling and destination-market requirements.') +
+    '</p><a class="btn" href="#request-now">' + (isSpanish ? 'Solicitar precio mayorista' : 'Request Wholesale Pricing') + '</a></section>' : '';
+  const tenRLinks = is10R ? '<section class="catalog-links"><h2>' + (isSpanish ? 'Guías de compra de hojas 10R' : '10R Dermaplaning Buyer Guides') + '</h2><ul><li>' + wholesale10rLink(isSpanish) + '</li><li>' + dermaLink(isSpanish) + '</li></ul></section>' : '';
+
   const injectionWholesaleCta = id === 'injection-pen-di-disposable-01'
     ? '<section class="buyer-checklist injection-wholesale-cta" aria-label="' +
       (isSpanish ? 'Compra al por mayor de plumas inyectoras vacías' : 'Empty injection pen wholesale purchasing') +
@@ -902,20 +929,20 @@ async function productPage(env, source, catalog, isSpanish = false) {
       (isSpanish ? 'Ver opciones de compra al por mayor →' : 'View Wholesale &amp; Bulk Purchasing →') +
       '</a></section>'
     : '';
-  const body = '<div>' + (showRingGallery ? ringGallery(isSpanish) : photo ? '<img fetchpriority="high" src="' + escapeHtml(photo) + '" alt="' + escapeHtml(name) + '">' : '') +
+  const body = '<div>' + (show10RGallery ? ringGallery(isSpanish, [photo,tenRPhoto], isSpanish ? ['Hoja 10R de acero inoxidable','Hojas 10R y envases individuales de 100 unidades por caja'] : ['10R stainless steel dermaplaning blade','10R blades and individually sterile-packed 100-piece boxes']) : showRingGallery ? ringGallery(isSpanish) : photo ? '<img fetchpriority="high" src="' + escapeHtml(photo) + '" alt="' + escapeHtml(name) + '">' : '') +
     bladeGallery + '</div><div class="detail-box"><a class="pill" href="' + localizedPath(categoryPath(product.category_id), isSpanish) + '">' +
     escapeHtml(product.category || (isSpanish ? 'Productos médicos' : 'Medical Products')) + '</a>' +
     (buyingNote ? '<h2 class="buying-question" id="buying-question">' + escapeHtml(buyingNote) + '</h2>' :
       (isBlade ? '<h2>' : '<h2 data-product-field="name">') + escapeHtml(isBlade ? (isSpanish ? 'Compare las hojas n.º 11 y 15' : 'Compare No. 11 and No. 15 blades') :
         isRing ? (isSpanish ? 'Componentes del anillo' : 'Ring and ligature') : name) + '</h2>') +
-    (isBlade ? bladeDetails : (product.specifications ? '<dl class="catalog-spec"><dt>' + (isSpanish ? 'Especificaciones' : 'Specifications') + '</dt><dd data-product-field="specifications">' + escapeHtml(product.specifications) + '</dd></dl>' : '') +
+    (isBlade ? bladeDetails : (is10R ? tenRDetails : product.specifications ? '<dl class="catalog-spec"><dt>' + (isSpanish ? 'Especificaciones' : 'Specifications') + '</dt><dd data-product-field="specifications">' + escapeHtml(product.specifications) + '</dd></dl>' : '') +
     '<p data-product-field="description"' + (buyingNote ? ' id="buying-answer"' : '') + '>' + escapeHtml(product.description || (isSpanish ? 'Contáctenos para obtener más información sobre el producto.' : 'Please contact us for more product information.')) + '</p>' + ringOverview) +
     (isSuture || buyingNote ? '<a class="btn quote-link" href="#request-now">' +
       (isSuture ? (isSpanish ? 'Cotizar esta sutura' : 'Request a Suture Quote') :
         (isSpanish ? 'Solicitar ficha técnica y cotización' : 'Request Specifications and a Quote')) + '</a>' : '') +
     injectionWholesaleCta +
     (searchCopy || isSuture ? '' : '<section class="buyer-checklist"><h3>' + (isSpanish ? 'Lista de verificación para compradores' : 'Buyer Checklist') + '</h3><p>' + checklist + '</p></section>') +
-    faqMarkup(faqs, 'buyer-faq', isSpanish) + links +
+    faqMarkup(faqs, 'buyer-faq', isSpanish) + links + tenRLinks +
     (isBlade ? '<section class="catalog-links"><h2>' + (isSpanish ? 'Recursos de compra de hojas de bisturí' : 'Surgical Blade Sourcing Resources') + '</h2><ul><li><a href="' + localizedPath('/china-surgical-blade-supplier', isSpanish) + '">' + (isSpanish ? 'Guía para importar hojas de bisturí desde China' : 'China Surgical Blade Supplier: Importer Guide') + '</a></li><li><a href="' + localizedPath('/surgical-blade-wholesale', isSpanish) + '">' + (isSpanish ? 'Compra al por mayor de hojas de bisturí' : 'Surgical Blade Wholesale: Bulk Buying Checklist') + '</a></li><li><a href="' + localizedPath('/surgical-blades-guide', isSpanish) + '">' + (isSpanish ? 'Tabla de tamaños y perfiles' : 'Surgical Blade Sizes and Profiles') + '</a></li></ul></section>' : '') +
     '<section class="request-now" id="request-now"><h3>' + (isSpanish ? 'SOLICITAR INFORMACIÓN' : 'REQUEST NOW') + '</h3><p class="request-intro">' + (quoteTip || (isSpanish ? 'Envíenos su consulta y nuestro equipo se pondrá en contacto con usted.' : 'Send us your inquiry and our team will get back to you.')) + '</p>' +
     '<form id="product-inquiry-form"><input type="hidden" name="product_id" value="' + escapeHtml(id) + '">' +
@@ -938,7 +965,7 @@ async function productPage(env, source, catalog, isSpanish = false) {
     productId: id,
     editorial: Boolean(searchCopy),
     isRing,
-    showRingGallery,
+    showRingGallery: showRingGallery || show10RGallery,
     isBlade,
     schema: {
       '@context': 'https://schema.org',
@@ -962,7 +989,7 @@ async function productPage(env, source, catalog, isSpanish = false) {
               alternateName: isSpanish ? 'Dispositivo de circuncisión pediátrico' : 'Pediatric circumcision device'
             }
           } : { mainEntity: { '@type':'Thing', '@id':canonical+'#item', name, url:canonical,
-            description: [name,product.specifications].filter(Boolean).join(' — '), image } })
+            description: [name,product.specifications].filter(Boolean).join(' — '), image: show10RGallery ? [image,siteOrigin + tenRPhoto] : image } })
         },
         { '@type': 'BreadcrumbList', itemListElement: [
           { '@type': 'ListItem', position: 1, name: isSpanish ? 'Inicio' : 'Home', item: siteOrigin + '/' },
