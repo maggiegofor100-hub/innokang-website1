@@ -604,18 +604,16 @@ export const productCopy = {
     "name": "Prefilled glass syringe",
     "specifications": "",
     "en": {
-      "title": "Prefilled Glass Syringe Components",
-      "description": "Request glass syringe barrel dimensions, nominal volume, closure specifications and details of the supplied configuration.",
-      "spec": "Glass barrel · Closure and plunger options by reference",
-      "question": "What does the glass syringe supply include?",
-      "answer": "Specify whether you are sourcing a glass barrel for a filling line or a complete syringe assembly. Request a component drawing showing the tip closure, stopper and plunger. Confirm the fill status and packing format in writing."
+      "title": "Prefilled Glass Syringe Supplier in China | 1–5 ml",
+      "description": "Source prefilled glass syringe components from China. Catalogue range 1–5 ml, Luer Lock. Request specifications, bulk pricing and packaging details.",
+      "spec": "Glass syringe · Catalogue range 1–5 ml · Luer Lock · Configuration by reference",
+      "intro": "INNOKANG is a Qingdao-based supplier of prefilled glass syringe components for medical-device importers, pharmaceutical packaging buyers and wholesale distributors. Our catalogue lists a 1–5 ml Luer Lock glass syringe range. Confirm the exact nominal volume, glass grade, closure, plunger assembly, fill status and packaging for each reference. Request technical drawings, compatibility information and a wholesale export quote before ordering."
     },
     "es": {
-      "title": "Componentes de jeringa precargada de vidrio",
-      "description": "Solicite las dimensiones del cuerpo de vidrio de la jeringa, el volumen nominal, el sistema de cierre y la presentación de suministro.",
-      "spec": "Cuerpo de vidrio · Cierre y émbolo según referencia",
-      "question": "¿Qué incluye el suministro de la jeringa de vidrio?",
-      "answer": "Indique si busca un cuerpo de vidrio para una línea de llenado o un conjunto completo. Solicite un plano con el cierre de la punta, el tapón y el émbolo. Confirme por escrito el estado de llenado y el embalaje."
+      "title": "Proveedor de jeringas precargadas de vidrio en China | 1–5 ml",
+      "description": "Componentes de jeringas precargadas de vidrio desde China. Gama de catálogo de 1–5 ml, Luer Lock. Solicite ficha técnica y cotización mayorista.",
+      "spec": "Jeringa de vidrio · Gama de catálogo 1–5 ml · Luer Lock · Configuración por referencia",
+      "intro": "INNOKANG es un proveedor de componentes de jeringas precargadas de vidrio de Qingdao, China, para importadores de dispositivos médicos, compradores de envases farmacéuticos y distribuidores mayoristas. El catálogo indica una gama Luer Lock de 1–5 ml. Confirme por referencia el volumen nominal, grado del vidrio, cierre, conjunto del émbolo, estado de llenado y embalaje. Solicite planos técnicos, información de compatibilidad y una cotización de exportación al por mayor."
     },
     "related": [
       "injection-pen-di-disposable-01",
