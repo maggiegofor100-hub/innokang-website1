@@ -1,3 +1,4 @@
+import { glassGuidePath, glassGuideDate, glassGuidePost, glassGuideCard, glassGuideArticle, glassGuideLink } from './glass-guide.js';
 import { stopComparePath, stopCompareDate, stopComparePost, stopCompareCard, stopCompareArticle, stopCompareLink } from './stop-compare.js';
 import { gastroComparePath, gastroCompareDate, gastroComparePost, gastroCompareCard, gastroCompareArticle, gastroCompareLink } from './gastro-compare.js';
 import { wholesale10rPath, wholesale10rDate, wholesale10rPost, wholesale10rCard, wholesale10rArticle, wholesale10rLink } from './wholesale-10r.js';
@@ -210,7 +211,7 @@ async function api(req,env,url){
 }
 
 const siteOrigin = 'https://www.innokang.com';
-const articlePaths = [stopComparePath, gastroComparePath, wholesale10rPath, dermaPath, sourcePath, chartPath, penPath, ...guidePaths];
+const articlePaths = [glassGuidePath, stopComparePath, gastroComparePath, wholesale10rPath, dermaPath, sourcePath, chartPath, penPath, ...guidePaths];
 const supplyPath = '/empty-injection-pen-supplier';
 const supplyLink = es => '<a href="' + localizedPath(supplyPath, es) + '">' +
   (es ? 'Comparar DI y D2 y solicitar una cotización' : 'Compare DI and D2 empty pens and request a quote') + '</a>';
@@ -465,6 +466,7 @@ async function sitemap(env) {
   const catalog = allProducts.filter(product => isPublished(product) && categoryIds.has(product.category_id));
   const paths = [...staticPages];
   const images = new Map([
+    [glassGuidePath, glassGuidePost(siteOrigin, false).image],
     [stopComparePath, stopComparePost(siteOrigin, false).image],
     [gastroComparePath, gastroComparePost(siteOrigin, false).image],
     [wholesale10rPath, wholesale10rPost(siteOrigin, false).image],
@@ -479,8 +481,9 @@ async function sitemap(env) {
     ['/surgical-blades-guide', siteOrigin + '/assets/scalpel-blade-profiles.webp'],
     ['/silicone-enema-bag-guide', siteOrigin + '/assets/silicone-enema-bag-kit.webp']]);
   const lastModified = new Map([
-    ['/', wholesale10rDate],
-    ['/blog', wholesale10rDate],
+    ['/', glassGuideDate],
+    ['/blog', glassGuideDate],
+    [glassGuidePath, glassGuideDate],
     [stopComparePath, stopCompareDate],
     [gastroComparePath, gastroCompareDate],
     [wholesale10rPath, wholesale10rDate],
@@ -1028,6 +1031,7 @@ async function productPage(env, source, catalog, isSpanish = false) {
     injectionWholesaleCta +
     (searchCopy || isSuture ? '' : '<section class="buyer-checklist"><h3>' + (isSpanish ? 'Lista de verificación para compradores' : 'Buyer Checklist') + '</h3><p>' + checklist + '</p></section>') +
     faqMarkup(faqs, 'buyer-faq', isSpanish) + links + tenRLinks +
+    (isGlassSyringe ? '<section class="catalog-links"><h2>' + (isSpanish ? 'Guía de compra de jeringas de vidrio' : 'Glass Syringe Buying Guide') + '</h2><p>' + glassGuideLink(isSpanish) + '</p></section>' : '') +
     (['045ce01e-18d6-4ee5-a26b-6547b7fd6272','9b9e5833-a21c-4db8-9944-6ab605b27b15'].includes(id) ? '<section class="catalog-links"><h2>' + (isSpanish ? 'Guía de compra de llaves de paso' : 'Medical Stopcock Buying Guide') + '</h2><p>' + stopCompareLink(isSpanish) + '</p></section>' : '') +
     (['gastro-13','3a23fccc-1921-421a-be6b-942627eb837a'].includes(id) ? '<section class="catalog-links"><h2>' + (isSpanish ? 'Guía de comparación' : 'Gastrostomy Tube Buying Guide') + '</h2><p>' + gastroCompareLink(isSpanish) + '</p></section>' : '') +
     (isBlade ? '<section class="catalog-links"><h2>' + (isSpanish ? 'Recursos de compra de hojas de bisturí' : 'Surgical Blade Sourcing Resources') + '</h2><ul><li><a href="' + localizedPath('/china-surgical-blade-supplier', isSpanish) + '">' + (isSpanish ? 'Guía para importar hojas de bisturí desde China' : 'China Surgical Blade Supplier: Importer Guide') + '</a></li><li><a href="' + localizedPath('/surgical-blade-wholesale', isSpanish) + '">' + (isSpanish ? 'Compra al por mayor de hojas de bisturí' : 'Surgical Blade Wholesale: Bulk Buying Checklist') + '</a></li><li><a href="' + localizedPath('/surgical-blades-guide', isSpanish) + '">' + (isSpanish ? 'Tabla de tamaños y perfiles' : 'Surgical Blade Sizes and Profiles') + '</a></li></ul></section>' : '') +
@@ -1202,6 +1206,7 @@ function staticPageSchema(pathname) {
       publisher,
       inLanguage: 'en',
       blogPost: [
+        glassGuidePost(siteOrigin, false),
         stopComparePost(siteOrigin, false),
         gastroComparePost(siteOrigin, false),
         wholesale10rPost(siteOrigin, false),
@@ -1237,6 +1242,7 @@ function staticPageSchema(pathname) {
     };
   }
   const articles = {
+    [glassGuidePath]: glassGuidePost(siteOrigin, false),
     [stopComparePath]: stopComparePost(siteOrigin, false),
     [gastroComparePath]: gastroComparePost(siteOrigin, false),
     [wholesale10rPath]: wholesale10rPost(siteOrigin, false),
@@ -1318,10 +1324,11 @@ function spanishStaticPageSchema(pathname) {
       description: spanishStaticSeo['/blog'].description,
       publisher,
       inLanguage: 'es',
-      blogPost: [stopComparePost(siteOrigin, true), gastroComparePost(siteOrigin, true), wholesale10rPost(siteOrigin, true), dermaPost(siteOrigin, true), sourcePost(siteOrigin, true), chartPost(siteOrigin, true), penPost(siteOrigin, true), ...bladePosts(siteOrigin, true), suturePost(true), enemaPost(true), ...posts]
+      blogPost: [glassGuidePost(siteOrigin, true), stopComparePost(siteOrigin, true), gastroComparePost(siteOrigin, true), wholesale10rPost(siteOrigin, true), dermaPost(siteOrigin, true), sourcePost(siteOrigin, true), chartPost(siteOrigin, true), penPost(siteOrigin, true), ...bladePosts(siteOrigin, true), suturePost(true), enemaPost(true), ...posts]
     };
   }
   const articles = {
+    [glassGuidePath]: glassGuidePost(siteOrigin, true),
     [stopComparePath]: stopComparePost(siteOrigin, true),
     [gastroComparePath]: gastroComparePost(siteOrigin, true),
     [wholesale10rPath]: wholesale10rPost(siteOrigin, true),
@@ -1596,10 +1603,10 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
     });
   }
   if (pathname === '/blog') {
-    writer.on('main .grid', { element(grid) { grid.prepend(stopCompareCard(isSpanish) + gastroCompareCard(isSpanish) + wholesale10rCard(isSpanish) + dermaCard(isSpanish) + sourceCard(isSpanish) + chartCard(isSpanish) + penCard(isSpanish) + bladeCards(isSpanish), {html:true}); } });
+    writer.on('main .grid', { element(grid) { grid.prepend(glassGuideCard(isSpanish) + stopCompareCard(isSpanish) + gastroCompareCard(isSpanish) + wholesale10rCard(isSpanish) + dermaCard(isSpanish) + sourceCard(isSpanish) + chartCard(isSpanish) + penCard(isSpanish) + bladeCards(isSpanish), {html:true}); } });
   }
   if (pathname === '/') {
-    writer.on('#home-latest-blogs', { element(grid) { grid.prepend(stopCompareCard(isSpanish, true) + gastroCompareCard(isSpanish, true) + wholesale10rCard(isSpanish, true) + dermaCard(isSpanish, true) + sourceCard(isSpanish, true) + chartCard(isSpanish, true) + penCard(isSpanish, true), {html:true}); } })
+    writer.on('#home-latest-blogs', { element(grid) { grid.prepend(glassGuideCard(isSpanish, true) + stopCompareCard(isSpanish, true) + gastroCompareCard(isSpanish, true) + wholesale10rCard(isSpanish, true) + dermaCard(isSpanish, true) + sourceCard(isSpanish, true) + chartCard(isSpanish, true) + penCard(isSpanish, true), {html:true}); } })
       .on('#home-latest-blogs .home-blog-card', { element(card) { card.remove(); } });
   }
   if (pathname === '/injection-pen-guide') {
@@ -1618,11 +1625,11 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
       }});
   }
   if (articlePaths.includes(pathname)) {
-    if (pathname === stopComparePath || pathname === gastroComparePath || pathname === wholesale10rPath || pathname === dermaPath || pathname === sourcePath || pathname === chartPath) writer.on("head", {element(head) { head.append("<style>@media(max-width:600px){.innokang-whatsapp-float span{display:none}.innokang-whatsapp-float{padding:10px;right:6px;bottom:8px}.page-hero h1{font-size:28px;text-wrap:balance}}</style>", {html:true}); }}); 
+    if (pathname === glassGuidePath || pathname === stopComparePath || pathname === gastroComparePath || pathname === wholesale10rPath || pathname === dermaPath || pathname === sourcePath || pathname === chartPath) writer.on("head", {element(head) { head.append("<style>@media(max-width:600px){.innokang-whatsapp-float span{display:none}.innokang-whatsapp-float{padding:10px;right:6px;bottom:8px}.page-hero h1{font-size:28px;text-wrap:balance}}</style>", {html:true}); }}); 
     // Reuse the bilingual chart shell. Only one localized article reaches the reader.
     writer.on('main[lang="' + (isSpanish ? 'en' : 'es') + '"]', { element(main) { main.remove(); } })
       .on('main[lang="' + (isSpanish ? 'es' : 'en') + '"]', { element(main) {
-        const markup = pathname === stopComparePath ? stopCompareArticle(isSpanish) : pathname === gastroComparePath ? gastroCompareArticle(isSpanish) : pathname === wholesale10rPath ? wholesale10rArticle(isSpanish) : pathname === dermaPath ? dermaArticle(isSpanish) + '<section class="wrap" style="padding-bottom:28px"><p>' + wholesale10rLink(isSpanish) + '</p></section>' : pathname === sourcePath ? sourceArticle(isSpanish) : pathname === chartPath ? chartArticle(isSpanish) : pathname === penPath ? penArticle(isSpanish) : bladeArticle(pathname, isSpanish);
+        const markup = pathname === glassGuidePath ? glassGuideArticle(isSpanish) : pathname === stopComparePath ? stopCompareArticle(isSpanish) : pathname === gastroComparePath ? gastroCompareArticle(isSpanish) : pathname === wholesale10rPath ? wholesale10rArticle(isSpanish) : pathname === dermaPath ? dermaArticle(isSpanish) + '<section class="wrap" style="padding-bottom:28px"><p>' + wholesale10rLink(isSpanish) + '</p></section>' : pathname === sourcePath ? sourceArticle(isSpanish) : pathname === chartPath ? chartArticle(isSpanish) : pathname === penPath ? penArticle(isSpanish) : bladeArticle(pathname, isSpanish);
          main.setInnerContent(markup + ([sourcePath, penPath].includes(pathname) ? '<section class="wrap" style="padding-bottom:32px"><h2>' + (isSpanish ? 'Recursos de compra' : 'Related sourcing pages') + '</h2><p>' + penClusterLinks(isSpanish) + '</p></section>' : ''), {html:true});
       }});
   }
