@@ -1,3 +1,5 @@
+import { priorityIds, priorityCopy } from './priority-buyers.js';
+import { sutureComparePath, sutureCompareDate, sutureComparePost, sutureCompareCard, sutureCompareArticle, sutureCompareLink } from './suture-compare.js';
 import { glassGuidePath, glassGuideDate, glassGuidePost, glassGuideCard, glassGuideArticle, glassGuideLink } from './glass-guide.js';
 import { stopComparePath, stopCompareDate, stopComparePost, stopCompareCard, stopCompareArticle, stopCompareLink } from './stop-compare.js';
 import { gastroComparePath, gastroCompareDate, gastroComparePost, gastroCompareCard, gastroCompareArticle, gastroCompareLink } from './gastro-compare.js';
@@ -211,7 +213,7 @@ async function api(req,env,url){
 }
 
 const siteOrigin = 'https://www.innokang.com';
-const articlePaths = [glassGuidePath, stopComparePath, gastroComparePath, wholesale10rPath, dermaPath, sourcePath, chartPath, penPath, ...guidePaths];
+const articlePaths = [sutureComparePath, glassGuidePath, stopComparePath, gastroComparePath, wholesale10rPath, dermaPath, sourcePath, chartPath, penPath, ...guidePaths];
 const supplyPath = '/empty-injection-pen-supplier';
 const supplyLink = es => '<a href="' + localizedPath(supplyPath, es) + '">' +
   (es ? 'Comparar DI y D2 y solicitar una cotización' : 'Compare DI and D2 empty pens and request a quote') + '</a>';
@@ -466,6 +468,7 @@ async function sitemap(env) {
   const catalog = allProducts.filter(product => isPublished(product) && categoryIds.has(product.category_id));
   const paths = [...staticPages];
   const images = new Map([
+    [sutureComparePath, sutureComparePost(siteOrigin, false).image],
     [glassGuidePath, glassGuidePost(siteOrigin, false).image],
     [stopComparePath, stopComparePost(siteOrigin, false).image],
     [gastroComparePath, gastroComparePost(siteOrigin, false).image],
@@ -481,8 +484,9 @@ async function sitemap(env) {
     ['/surgical-blades-guide', siteOrigin + '/assets/scalpel-blade-profiles.webp'],
     ['/silicone-enema-bag-guide', siteOrigin + '/assets/silicone-enema-bag-kit.webp']]);
   const lastModified = new Map([
-    ['/', glassGuideDate],
-    ['/blog', glassGuideDate],
+    ['/', sutureCompareDate],
+    ['/blog', sutureCompareDate],
+    [sutureComparePath, sutureCompareDate],
     [glassGuidePath, glassGuideDate],
     [stopComparePath, stopCompareDate],
     [gastroComparePath, gastroCompareDate],
@@ -498,7 +502,7 @@ async function sitemap(env) {
     ['/products', '2026-12-18'],
     ['/injection-pen-guide', penDate],
     ['/surgical-blades-guide', wholesale10rDate],
-    ['/surgical-sutures-guide', '2026-12-18'],
+    ['/surgical-sutures-guide', sutureCompareDate],
     ['/plastibell-circumcision-guide', chartDate]
   ]);
   const newestDate = (items) => items.map(item => item.updated_at).filter(value =>
@@ -519,7 +523,7 @@ async function sitemap(env) {
     const photo = imageUrl(product);
     if (photo) images.set(path, siteOrigin + photo);
     // The catalogue navigation and product template were revised on this date.
-    const revised = product.id === '0ebf00e8-c6f9-4189-a2dd-0a4c4e31e339' ? '2026-12-24' : ['surgical-blades-medico','3a23fccc-1921-421a-be6b-942627eb837a','045ce01e-18d6-4ee5-a26b-6547b7fd6272'].includes(product.id) ? '2026-12-23' : catalogRevision;
+    const revised = priorityIds.includes(product.id) ? sutureCompareDate : product.id === '0ebf00e8-c6f9-4189-a2dd-0a4c4e31e339' ? '2026-12-24' : ['surgical-blades-medico','3a23fccc-1921-421a-be6b-942627eb837a','045ce01e-18d6-4ee5-a26b-6547b7fd6272'].includes(product.id) ? '2026-12-23' : catalogRevision;
     lastModified.set(path, Date.parse(product.updated_at) > Date.parse(revised) ? product.updated_at : revised);
   }
   const uniquePaths = [...new Set(paths)];
@@ -742,7 +746,8 @@ async function productPage(env, source, catalog, isSpanish = false) {
   const product = { ...source };
   const id = product.id;
   const copy = matchingCopy(source);
-  const searchCopy = copy?.[isSpanish ? 'es' : 'en'];
+  const priority = copy ? priorityCopy(id, isSpanish) : undefined;
+  const searchCopy = priority ? {...copy[isSpanish ? 'es' : 'en'], ...priority} : copy?.[isSpanish ? 'es' : 'en'];
   const guide = Object.keys(guideLinks).find(path => guideLinks[path].ids.includes(id));
   const links = copy ? productLinks(copy.related, catalog, isSpanish,
     isSpanish ? 'Referencias relacionadas' : 'Related resources', guide) : '';
@@ -809,6 +814,7 @@ async function productPage(env, source, catalog, isSpanish = false) {
     { question: 'What information should I include in a quotation request for ' + name + '?', answer: 'Provide the product name or reference, required specifications, estimated order quantity, packaging and labeling needs, destination country and any documentation requirements.' },
     { question: 'Can INNOKANG confirm regulatory documents for ' + name + '?', answer: 'Applicable documents and import requirements depend on the exact product and destination market. Request current model-specific documentation and verify local requirements before ordering.' }
   ];
+  if (priority) faqs = priority.faqs.map(([question,answer]) => ({question,answer}));
   const isBlade = Boolean(searchCopy && id === 'surgical-blades-medico');
   const catalogueBladeNumbers = '10, 11, 12, 12D, 13, 14, 15, 15C, 16, 17, 18, 19, 20, 21, 22, 23, 24, 24D, 25, 26, 27, 34, 36, 36D';
   if (isBlade) product.description = isSpanish ? 'INNOKANG exporta hojas de bisturí estériles desde Qingdao, China, para importadores, mayoristas y distribuidores de dispositivos médicos. Ofrecemos hojas de acero al carbono o inoxidable en las referencias del catálogo indicadas abajo. Pedido mínimo de 100 cajas; plazo de entrega de 15–40 días. Solicite precios por referencia, material, cantidad y destino.' : 'INNOKANG is a Qingdao-based China surgical blade supplier and exporter serving medical-device importers, wholesalers and distributors. Our sterile surgical blades are supplied in carbon steel or stainless steel across the catalogue references below. Minimum order: 100 boxes. Lead time: 15–40 days. Request wholesale pricing by blade number, material, quantity and destination.';
@@ -959,7 +965,7 @@ async function productPage(env, source, catalog, isSpanish = false) {
     </table>
     <a class="btn" href="#request-now">${isSpanish?'Cotizar por tamaño':'Request a quote by ring size'}</a></section>` : '';
   const buyingNote = searchCopy?.question;
-  if (buyingNote) faqs = [];
+  if (buyingNote && !priority) faqs = [];
   const checklist = isSpanish
     ? 'Antes de realizar un pedido, confirme el modelo exacto, las especificaciones requeridas, el material, las dimensiones o el tamaño, los accesorios compatibles, el embalaje, el etiquetado, la esterilidad y las condiciones de almacenamiento cuando corresponda, la cantidad y la documentación exigida en el mercado de destino. Verifique los detalles específicos del producto con la documentación vigente del fabricante.'
     : 'Before ordering, confirm the exact model, required specifications, material, dimensions or size, compatible accessories, packaging, labeling, sterility and storage information where applicable, order quantity and destination-market documentation. Product-specific details must be checked against current manufacturer documents.';
@@ -1013,6 +1019,9 @@ async function productPage(env, source, catalog, isSpanish = false) {
     [['Configuration','Two way'],['Material','Polyethylene (PE) and polycarbonate (PC)'],['Sterilization','Ethylene oxide (EO), as listed in catalogue'],['Packaging','Individual blister'],['Connector type and compatibility','Confirm by exact reference']]).map(([k,v]) => '<tr><th scope="row">' + escapeHtml(k) + '</th><td>' + escapeHtml(v) + '</td></tr>').join('') +
     '</tbody></table><p>' + (isSpanish ? 'Solicite planos, conexiones, ficha técnica, presentación, pedido mínimo, plazo y documentación para el mercado de destino.' : 'For medical valve sourcing from China, request a reference drawing, connector specifications, intended-use documentation, packaging details, MOQ and lead time. Confirm whether a specific fitting is available before ordering.') +
     '</p><a class="btn quote-link" href="#request-now">' + (isSpanish ? 'Solicitar cotización al por mayor' : 'Request a Wholesale Stopcock Quote') + '</a></section>' : '';
+  const priorityDetails = priority ? '<section class="product-overview"><h3>' + (isSpanish ? 'Especificaciones para distribuidores' : 'Distributor Purchasing Specifications') + '</h3><table><tbody>' +
+    priority.rows.map(([k,v]) => '<tr><th scope="row">' + escapeHtml(k) + '</th><td>' + escapeHtml(v) + '</td></tr>').join('') +
+    '</tbody></table><p>' + escapeHtml(priority.note) + '</p></section>' : '';
   const body = '<div>' + (show10RGallery ? ringGallery(isSpanish, [photo,tenRPhoto], isSpanish ? ['Hoja 10R de acero inoxidable','Hojas 10R y envases individuales de 100 unidades por caja'] : ['10R stainless steel dermaplaning blade','10R blades and individually sterile-packed 100-piece boxes']) : showRingGallery ? ringGallery(isSpanish) : photo ? '<img fetchpriority="high" src="' + escapeHtml(photo) + '" alt="' + escapeHtml(name) + '">' : '') +
     bladeGallery + '</div><div class="detail-box"><a class="pill" href="' + localizedPath(categoryPath(product.category_id), isSpanish) + '">' +
     escapeHtml(product.category || (isSpanish ? 'Productos médicos' : 'Medical Products')) + '</a>' +
@@ -1024,13 +1033,14 @@ async function productPage(env, source, catalog, isSpanish = false) {
       (isSpanish ? 'Como empresa comercial exportadora, INNOKANG ayuda a los compradores a confirmar la referencia, el acero, el envase, el etiquetado y la documentación aplicable al mercado de destino. Solicite la cantidad mínima por referencia, el plazo de entrega y las condiciones de envío antes de realizar el pedido.' :
         'As a medical products trading company and export supplier, INNOKANG helps buyers confirm blade references, steel options, packaging, labeling and documentation for the destination market. Ask for the MOQ per reference, lead time and shipping terms before placing an order.') +
       '</p><a class="btn quote-link" href="#request-now">' + (isSpanish ? 'Solicitar cotización de exportación' : 'Request a Wholesale Export Quote') + '</a></section>' : (is10R ? tenRDetails : product.specifications ? '<dl class="catalog-spec"><dt>' + (isSpanish ? 'Especificaciones' : 'Specifications') + '</dt><dd data-product-field="specifications">' + escapeHtml(product.specifications) + '</dd></dl>' : '') +
-    '<p data-product-field="description"' + (buyingNote ? ' id="buying-answer"' : '') + '>' + escapeHtml(product.description || (isSpanish ? 'Contáctenos para obtener más información sobre el producto.' : 'Please contact us for more product information.')) + '</p>' + ringOverview + miniButtonDetails + stopcockDetails + glassDetails) +
+    '<p data-product-field="description"' + (buyingNote ? ' id="buying-answer"' : '') + '>' + escapeHtml(product.description || (isSpanish ? 'Contáctenos para obtener más información sobre el producto.' : 'Please contact us for more product information.')) + '</p>' + ringOverview + miniButtonDetails + stopcockDetails + glassDetails + priorityDetails) +
     (isSuture || buyingNote ? '<a class="btn quote-link" href="#request-now">' +
       (isSuture ? (isSpanish ? 'Cotizar esta sutura' : 'Request a Suture Quote') :
         (isSpanish ? 'Solicitar ficha técnica y cotización' : 'Request Specifications and a Quote')) + '</a>' : '') +
     injectionWholesaleCta +
     (searchCopy || isSuture ? '' : '<section class="buyer-checklist"><h3>' + (isSpanish ? 'Lista de verificación para compradores' : 'Buyer Checklist') + '</h3><p>' + checklist + '</p></section>') +
     faqMarkup(faqs, 'buyer-faq', isSpanish) + links + tenRLinks +
+    (['suture-pb-medico','suture-pds-pdo-medico','suture-cc-medico','suture-pga-medico','suture-pgla-medico'].includes(id) ? '<section class="catalog-links"><h2>' + (isSpanish ? 'Comparación de suturas' : 'Related Suture Comparison') + '</h2><p>' + sutureCompareLink(isSpanish) + '</p></section>' : '') +
     (isGlassSyringe ? '<section class="catalog-links"><h2>' + (isSpanish ? 'Guía de compra de jeringas de vidrio' : 'Glass Syringe Buying Guide') + '</h2><p>' + glassGuideLink(isSpanish) + '</p></section>' : '') +
     (['045ce01e-18d6-4ee5-a26b-6547b7fd6272','9b9e5833-a21c-4db8-9944-6ab605b27b15'].includes(id) ? '<section class="catalog-links"><h2>' + (isSpanish ? 'Guía de compra de llaves de paso' : 'Medical Stopcock Buying Guide') + '</h2><p>' + stopCompareLink(isSpanish) + '</p></section>' : '') +
     (['gastro-13','3a23fccc-1921-421a-be6b-942627eb837a'].includes(id) ? '<section class="catalog-links"><h2>' + (isSpanish ? 'Guía de comparación' : 'Gastrostomy Tube Buying Guide') + '</h2><p>' + gastroCompareLink(isSpanish) + '</p></section>' : '') +
@@ -1055,6 +1065,7 @@ async function productPage(env, source, catalog, isSpanish = false) {
     categoryLabel: product.category || (isSpanish ? 'Productos médicos' : 'Medical Products'),
     productId: id,
     editorial: Boolean(searchCopy),
+    priorityBuyer: Boolean(priority),
     isRing,
     showRingGallery: showRingGallery || show10RGallery,
     isBlade,
@@ -1068,7 +1079,7 @@ async function productPage(env, source, catalog, isSpanish = false) {
           inLanguage: isSpanish ? 'es' : 'en',
           primaryImageOfPage: image ? { '@type': 'ImageObject', contentUrl: image, caption: name } : undefined,
           publisher: {'@id':siteOrigin + '/#organization'},
-          dateModified: (isBlade || isMiniButton || isTwoWayStopcock) ? '2026-12-23' : (Date.parse(source.updated_at) > Date.parse(catalogRevision) ? source.updated_at : catalogRevision),
+          dateModified: priority ? sutureCompareDate : (isBlade || isMiniButton || isTwoWayStopcock) ? '2026-12-23' : (Date.parse(source.updated_at) > Date.parse(catalogRevision) ? source.updated_at : catalogRevision),
           isPartOf: {'@id':siteOrigin + categoryPath(product.category_id)},
           ...(buyingNote ? {hasPart:{'@type':'Question','@id':canonical+'#buying-question',name:buyingNote,
             acceptedAnswer:{'@type':'Answer','@id':canonical+'#buying-answer',text:product.description}}} : {}),
@@ -1206,6 +1217,7 @@ function staticPageSchema(pathname) {
       publisher,
       inLanguage: 'en',
       blogPost: [
+        sutureComparePost(siteOrigin, false),
         glassGuidePost(siteOrigin, false),
         stopComparePost(siteOrigin, false),
         gastroComparePost(siteOrigin, false),
@@ -1242,6 +1254,7 @@ function staticPageSchema(pathname) {
     };
   }
   const articles = {
+    [sutureComparePath]: sutureComparePost(siteOrigin, false),
     [glassGuidePath]: glassGuidePost(siteOrigin, false),
     [stopComparePath]: stopComparePost(siteOrigin, false),
     [gastroComparePath]: gastroComparePost(siteOrigin, false),
@@ -1324,10 +1337,11 @@ function spanishStaticPageSchema(pathname) {
       description: spanishStaticSeo['/blog'].description,
       publisher,
       inLanguage: 'es',
-      blogPost: [glassGuidePost(siteOrigin, true), stopComparePost(siteOrigin, true), gastroComparePost(siteOrigin, true), wholesale10rPost(siteOrigin, true), dermaPost(siteOrigin, true), sourcePost(siteOrigin, true), chartPost(siteOrigin, true), penPost(siteOrigin, true), ...bladePosts(siteOrigin, true), suturePost(true), enemaPost(true), ...posts]
+      blogPost: [sutureComparePost(siteOrigin, true), glassGuidePost(siteOrigin, true), stopComparePost(siteOrigin, true), gastroComparePost(siteOrigin, true), wholesale10rPost(siteOrigin, true), dermaPost(siteOrigin, true), sourcePost(siteOrigin, true), chartPost(siteOrigin, true), penPost(siteOrigin, true), ...bladePosts(siteOrigin, true), suturePost(true), enemaPost(true), ...posts]
     };
   }
   const articles = {
+    [sutureComparePath]: sutureComparePost(siteOrigin, true),
     [glassGuidePath]: glassGuidePost(siteOrigin, true),
     [stopComparePath]: stopComparePost(siteOrigin, true),
     [gastroComparePath]: gastroComparePost(siteOrigin, true),
@@ -1458,7 +1472,7 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
           const href = localizedPath(categoryPath('cat-surgical'), isSpanish);
           cta.before('<section class="catalog-links"><h2>' + (isSpanish ? 'Catálogo quirúrgico' : 'Surgical catalogue') +
             '</h2><a href="' + href + '">' + (isSpanish ? 'Ver todas las suturas y hojas de bisturí' : 'Browse surgical sutures and blades') +
-            '</a></section>', { html: true });
+            '</a><p>' + sutureCompareLink(isSpanish) + '</p></section>', { html: true });
           return;
         }
         const isRingGuide = pathname === '/plastibell-circumcision-guide';
@@ -1586,6 +1600,7 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
       p.setInnerContent(isSpanish ? 'Compare números de hoja, tipos de acero y envases para su pedido.' : 'Compare scalpel blade numbers, steel options and packaging for your order.');
     }});
   }
+  if (page.priorityBuyer) writer.on('head', { element(h) { h.append('<style>.product-overview table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px;line-height:1.5;margin:14px 0}.product-overview th,.product-overview td{border:1px solid #cfe1e7;padding:10px;text-align:left;vertical-align:top;overflow-wrap:anywhere}.product-overview th{background:#eef7f9;width:36%}.product-overview td{background:#fff}.product-overview p{margin-bottom:16px}</style>',{html:true}); } });
   if (page.showRingGallery) {
     writer.on('head', { element(h) { h.append('<style>'+ringStyles+'</style>', {html:true}); } })
       .on('body', { element(b) { b.append('<script>('+initRingGallery.toString()+')();</script>', {html:true}); } });
@@ -1603,10 +1618,10 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
     });
   }
   if (pathname === '/blog') {
-    writer.on('main .grid', { element(grid) { grid.prepend(glassGuideCard(isSpanish) + stopCompareCard(isSpanish) + gastroCompareCard(isSpanish) + wholesale10rCard(isSpanish) + dermaCard(isSpanish) + sourceCard(isSpanish) + chartCard(isSpanish) + penCard(isSpanish) + bladeCards(isSpanish), {html:true}); } });
+    writer.on('main .grid', { element(grid) { grid.prepend(sutureCompareCard(isSpanish) + glassGuideCard(isSpanish) + stopCompareCard(isSpanish) + gastroCompareCard(isSpanish) + wholesale10rCard(isSpanish) + dermaCard(isSpanish) + sourceCard(isSpanish) + chartCard(isSpanish) + penCard(isSpanish) + bladeCards(isSpanish), {html:true}); } });
   }
   if (pathname === '/') {
-    writer.on('#home-latest-blogs', { element(grid) { grid.prepend(glassGuideCard(isSpanish, true) + stopCompareCard(isSpanish, true) + gastroCompareCard(isSpanish, true) + wholesale10rCard(isSpanish, true) + dermaCard(isSpanish, true) + sourceCard(isSpanish, true) + chartCard(isSpanish, true) + penCard(isSpanish, true), {html:true}); } })
+    writer.on('#home-latest-blogs', { element(grid) { grid.prepend(sutureCompareCard(isSpanish, true) + glassGuideCard(isSpanish, true) + stopCompareCard(isSpanish, true) + gastroCompareCard(isSpanish, true) + wholesale10rCard(isSpanish, true) + dermaCard(isSpanish, true) + sourceCard(isSpanish, true) + chartCard(isSpanish, true) + penCard(isSpanish, true), {html:true}); } })
       .on('#home-latest-blogs .home-blog-card', { element(card) { card.remove(); } });
   }
   if (pathname === '/injection-pen-guide') {
@@ -1625,11 +1640,11 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
       }});
   }
   if (articlePaths.includes(pathname)) {
-    if (pathname === glassGuidePath || pathname === stopComparePath || pathname === gastroComparePath || pathname === wholesale10rPath || pathname === dermaPath || pathname === sourcePath || pathname === chartPath) writer.on("head", {element(head) { head.append("<style>@media(max-width:600px){.innokang-whatsapp-float span{display:none}.innokang-whatsapp-float{padding:10px;right:6px;bottom:8px}.page-hero h1{font-size:28px;text-wrap:balance}}</style>", {html:true}); }}); 
+    if (pathname === sutureComparePath || pathname === glassGuidePath || pathname === stopComparePath || pathname === gastroComparePath || pathname === wholesale10rPath || pathname === dermaPath || pathname === sourcePath || pathname === chartPath) writer.on("head", {element(head) { head.append("<style>@media(max-width:600px){.innokang-whatsapp-float span{display:none}.innokang-whatsapp-float{padding:10px;right:6px;bottom:8px}.page-hero h1{font-size:28px;text-wrap:balance}}</style>", {html:true}); }}); 
     // Reuse the bilingual chart shell. Only one localized article reaches the reader.
     writer.on('main[lang="' + (isSpanish ? 'en' : 'es') + '"]', { element(main) { main.remove(); } })
       .on('main[lang="' + (isSpanish ? 'es' : 'en') + '"]', { element(main) {
-        const markup = pathname === glassGuidePath ? glassGuideArticle(isSpanish) : pathname === stopComparePath ? stopCompareArticle(isSpanish) : pathname === gastroComparePath ? gastroCompareArticle(isSpanish) : pathname === wholesale10rPath ? wholesale10rArticle(isSpanish) : pathname === dermaPath ? dermaArticle(isSpanish) + '<section class="wrap" style="padding-bottom:28px"><p>' + wholesale10rLink(isSpanish) + '</p></section>' : pathname === sourcePath ? sourceArticle(isSpanish) : pathname === chartPath ? chartArticle(isSpanish) : pathname === penPath ? penArticle(isSpanish) : bladeArticle(pathname, isSpanish);
+        const markup = pathname === sutureComparePath ? sutureCompareArticle(isSpanish) : pathname === glassGuidePath ? glassGuideArticle(isSpanish) : pathname === stopComparePath ? stopCompareArticle(isSpanish) : pathname === gastroComparePath ? gastroCompareArticle(isSpanish) : pathname === wholesale10rPath ? wholesale10rArticle(isSpanish) : pathname === dermaPath ? dermaArticle(isSpanish) + '<section class="wrap" style="padding-bottom:28px"><p>' + wholesale10rLink(isSpanish) + '</p></section>' : pathname === sourcePath ? sourceArticle(isSpanish) : pathname === chartPath ? chartArticle(isSpanish) : pathname === penPath ? penArticle(isSpanish) : bladeArticle(pathname, isSpanish);
          main.setInnerContent(markup + ([sourcePath, penPath].includes(pathname) ? '<section class="wrap" style="padding-bottom:32px"><h2>' + (isSpanish ? 'Recursos de compra' : 'Related sourcing pages') + '</h2><p>' + penClusterLinks(isSpanish) + '</p></section>' : ''), {html:true});
       }});
   }
