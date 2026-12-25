@@ -6,6 +6,8 @@ const photo = '/media/db-4dbd7a77-0673-4040-aa6f-254271f7650c';
 const blade = '/product/surgical-blades-esmedico';
 const chart = '/surgical-blades-guide';
 export const revision = '2026-12-21';
+export const longTailRevision = '2026-12-25';
+export const longTailPaths = ['/china-surgical-blade-supplier','/surgical-blade-wholesale','/carbon-vs-stainless-steel-surgical-blades'];
 const guides = [
   {
     path: '/scalpel-blades-10-vs-11-vs-15', image: profiles, size: 760,
@@ -82,8 +84,8 @@ const guides = [
   {
     path: '/carbon-vs-stainless-steel-surgical-blades', image: photo,
     en: {
-      headline: 'Carbon Steel vs. Stainless Steel Surgical Blades',
-      description: 'Compare material specifications and quotes for carbon and stainless steel scalpel blades. See which details to hold constant when comparing prices.',
+      headline: 'Carbon Steel Surgical Blade Supplier: Carbon vs. Stainless Steel',
+      description: 'Buying carbon steel surgical blades from a China supplier? Compare carbon and stainless steel, sterile packaging, order terms and material-specific quotes.',
       alt: 'Surgical blade beside its labeled foil packet',
       body: `<p class="article-lead">A No. 11 blade can appear twice on a price list, once in carbon steel and once in stainless steel. Start with the material specified on the customer’s approved product sheet. If the sheet allows either option, ask for two prices for the same quantity.</p>
 <h2>What changes with the steel?</h2>
@@ -93,13 +95,16 @@ const guides = [
 <tr><th scope="row">Stainless steel</th><td>Which grade is used for this blade number? Does its order code differ from the carbon steel version?</td></tr></tbody></table>
 <h2>Can the material tell me which blade is sharper?</h2>
 <p>The steel name alone cannot settle that question. If edge performance is part of your tender, request the test method, acceptance criteria and sample results for each reference. Compare results obtained by the same method.</p>
+<h2>Carbon steel surgical blade supplier in China</h2>
+<p>INNOKANG supplies sterilized carbon steel surgical blades and stainless steel alternatives for distributors. Request a separate quote for each blade number and material. The ordinary blade catalogue lists individual aluminum foil packs, gamma sterilization and a five-year shelf life under labeled conditions. The stated minimum order is 100 boxes and the lead time is 15–40 days; confirm available references and order terms.</p>
+<p>See <a href="/product/surgical-blades-esmedico">surgical blade specifications and quotation</a>. For beauty supply buyers, the <a href="/product/10r-dermaplaning-blades">10R dermaplaning blade</a> is listed separately in carbon steel or stainless steel, 100 individually sterile-packed blades per box.</p>
 <h2>Ask for comparable prices</h2>
 <p>Keep the profile, handle fitting, pack count, sterilization specification, currency and delivery terms the same. Divide each line total by the number of individual blades and list freight separately. A lower price per box may simply reflect a smaller pack.</p>
 <aside class="article-note"><h2>Two-line quote request</h2><p>Line A — No. 11, carbon steel, [quantity] blades.<br>Line B — No. 11, stainless steel, same quantity and pack.<br>Please confirm available grades, order codes, minimum quantities and dispatch dates for both options.</p></aside>`
     },
     es: {
-      headline: 'Hojas de bisturí de acero al carbono o inoxidable',
-      description: 'Compare las fichas y cotizaciones de hojas de acero al carbono e inoxidable. Identifique qué datos mantener iguales para comparar precios.',
+      headline: 'Proveedor de hojas de bisturí de acero al carbono: comparación con acero inoxidable',
+      description: 'Compare hojas de bisturí de acero al carbono e inoxidable, envases estériles, condiciones de compra y cotizaciones por material desde China.',
       alt: 'Hoja de bisturí junto a su sobre de aluminio etiquetado',
       body: `<p class="article-lead">Una hoja n.º 11 puede figurar dos veces en la lista de precios, en acero al carbono y en acero inoxidable. Revise primero el material indicado en la ficha aprobada por su cliente. Si acepta ambos, solicite dos precios para la misma cantidad.</p>
 <h2>¿Qué cambia con el acero?</h2>
@@ -109,6 +114,9 @@ const guides = [
 <tr><th scope="row">Acero inoxidable</th><td>¿Qué grado se utiliza para este número de hoja? ¿Cambia el código respecto a la versión de acero al carbono?</td></tr></tbody></table>
 <h2>¿El material indica qué hoja tiene mejor filo?</h2>
 <p>El nombre del acero por sí solo no permite saberlo. Si el rendimiento del filo forma parte de la licitación, solicite el método de ensayo, los criterios de aceptación y los resultados de cada referencia. Compare resultados obtenidos con el mismo método.</p>
+<h2>Proveedor de hojas de bisturí de acero al carbono en China</h2>
+<p>INNOKANG suministra hojas estériles de acero al carbono y alternativas de acero inoxidable. Solicite cotizaciones separadas por número y material. El catálogo convencional indica sobres individuales de aluminio, esterilización gamma y vida útil de cinco años según la etiqueta. Pedido mínimo de 100 cajas y plazo de 15–40 días; confirmar referencias y condiciones.</p>
+<p>Consulte <a href="/product/surgical-blades-esmedico">especificaciones y cotización de hojas</a>. Para el canal de belleza, la <a href="/product/10r-dermaplaning-blades">hoja 10R para dermaplaning</a> figura por separado en ambos materiales, 100 hojas en envases estériles individuales por caja.</p>
 <h2>Cómo pedir precios comparables</h2>
 <p>Mantenga iguales el perfil, el acoplamiento, las unidades por caja, la esterilización, la moneda y las condiciones de entrega. Divida el total de cada partida por el número de hojas y desglose el flete. Una caja más económica puede contener menos unidades.</p>
 <aside class="article-note"><h2>Solicitud en dos partidas</h2><p>A — N.º 11, acero al carbono, [cantidad] hojas.<br>B — N.º 11, acero inoxidable, misma cantidad y envase.<br>Confirmen los grados disponibles, códigos, cantidades mínimas y fechas de despacho de ambas opciones.</p></aside>`
@@ -159,11 +167,15 @@ const guides = [
   {
     path: '/china-surgical-blade-supplier', image: sample, size: 760,
     en: {
-      headline: 'China Surgical Blade Supplier: What Importers Should Check',
-      description: 'A practical sourcing checklist for medical-device distributors comparing sterile surgical blades from China.',
+      headline: 'How to Choose a China Surgical Blade Manufacturer or Supplier',
+      description: 'Compare a China surgical blade manufacturer with an export supplier. Check quality documents, samples, traceability, bulk order terms and sterile blade specifications.',
       alt: 'Surgical blade supplier sample and sterile blade packaging',
       caption: 'Product presentation shown for sourcing reference. Confirm each specification against the current product documents.',
       body: `<p class="article-lead">When sourcing surgical blades from China, importers should compare more than the unit price. The blade reference, steel option, sterilization status, pack presentation and destination-market documentation all need to match the purchasing specification.</p>
+<h2>Manufacturer or export supplier: what is the difference?</h2>
+<p>A China surgical blade manufacturer produces blades and is responsible for the applicable production records and product specifications. An export supplier coordinates the sale, quotation, shipping and access to model-specific product documents. INNOKANG is a Qingdao-based medical products trading company and export supplier that coordinates purchasing and confirms manufacturer information for the selected reference.</p>
+<table class="compare"><thead><tr><th>Check</th><th>What to verify before approval</th></tr></thead><tbody><tr><th scope="row">Production identity</th><td>Legal manufacturer and manufacturing location on the product documentation.</td></tr><tr><th scope="row">Quality and traceability</th><td>Current model specifications, relevant ISO/CE/FDA-related documents, lot and sterilization information.</td></tr><tr><th scope="row">Commercial responsibility</th><td>Identify the quotation issuer, shipping terms, samples, complaint process and product change notification.</td></tr></tbody></table>
+<p>For an RFQ, send the approved blade reference and destination market. Ask the export supplier to confirm the legal manufacturer and provide applicable documents for the exact product. A regulatory listing is not proof of FDA approval.</p>
 <h2>Confirmed INNOKANG supply range</h2>
 <p>INNOKANG is an export supplier offering sterilized surgical blades in carbon steel and stainless steel. The currently confirmed blade numbers are 10, 10R, 11, 12, 15, 20, 21, 22, 23 and 24. Availability, packaging details and handle compatibility should be confirmed for each exact reference in the quotation.</p>
 <h2>What to include in a sourcing enquiry</h2>
@@ -176,11 +188,15 @@ const guides = [
 <p>Send INNOKANG your blade-number mix, steel preference, quantity by reference and destination market. The sales team can then confirm the applicable product configuration and quote details.</p>`
     },
     es: {
-      headline: 'Proveedor de hojas de bisturí en China: guía para importadores',
-      description: 'Lista práctica para distribuidores de dispositivos médicos que comparan hojas de bisturí esterilizadas de China.',
+      headline: 'Cómo elegir un fabricante o proveedor de hojas de bisturí en China',
+      description: 'Compare fabricantes y proveedores de exportación en China: documentos, muestras, trazabilidad, términos de compra y especificación de hojas estériles.',
       alt: 'Muestra de proveedor de hojas de bisturí y envase estéril',
       caption: 'Presentación del producto como referencia de compra. Confirme cada especificación con la documentación vigente.',
       body: `<p class="article-lead">Al comprar hojas de bisturí en China, los importadores deben comparar más que el precio unitario. La referencia, el tipo de acero, la esterilización, el envase y los documentos para el mercado de destino deben coincidir con la especificación de compra.</p>
+<h2>Fabricante o proveedor de exportación: ¿cuál es la diferencia?</h2>
+<p>El fabricante produce las hojas y es responsable de la documentación de producción y especificaciones aplicables. El proveedor de exportación coordina cotización, venta, envío y acceso a documentación por modelo. INNOKANG es una empresa comercial exportadora de productos médicos en Qingdao que coordina las compras y confirma la información del fabricante de la referencia seleccionada.</p>
+<table class="compare"><thead><tr><th>Control</th><th>Comprobar antes de aprobar</th></tr></thead><tbody><tr><th scope="row">Identidad de producción</th><td>Fabricante legal y lugar de producción en los documentos.</td></tr><tr><th scope="row">Calidad y trazabilidad</th><td>Ficha vigente, documentos ISO/CE/FDA pertinentes, lote y esterilización.</td></tr><tr><th scope="row">Responsabilidad comercial</th><td>Emisor de cotización, envío, muestras, reclamaciones y cambios de producto.</td></tr></tbody></table>
+<p>Envíe la referencia aprobada y el destino. Solicite al exportador confirmación del fabricante legal y documentos aplicables. El listado de FDA no equivale a aprobación.</p>
 <h2>Gama confirmada de INNOKANG</h2>
 <p>INNOKANG es un proveedor de exportación de hojas de bisturí esterilizadas en acero al carbono e inoxidable. Los números confirmados son 10, 10R, 11, 12, 15, 20, 21, 22, 23 y 24. Confirme en la cotización la disponibilidad, el embalaje y la compatibilidad con el mango de cada referencia.</p>
 <h2>Datos para solicitar una cotización</h2>
@@ -196,13 +212,16 @@ const guides = [
   {
     path: '/surgical-blade-wholesale', image: pack, size: 760,
     en: {
-      headline: 'Surgical Blade Wholesale: Bulk Buying Checklist',
-      description: 'Prepare a clear wholesale enquiry for sterile carbon steel and stainless steel surgical blades.',
+      headline: 'Wholesale Surgical Blades from China: Bulk Buying Guide',
+      description: 'Source wholesale surgical blades from China: sterile carbon or stainless steel, 100-box MOQ, 15–40 day lead time and an RFQ checklist for distributors.',
       alt: 'Sterile surgical blade boxes and individual foil packs',
       caption: 'Packaging illustration. Confirm the exact pack count and label for the quoted reference.',
       body: `<p class="article-lead">A useful wholesale enquiry makes it easy to quote each surgical blade reference accurately. Separate the requested blade numbers, material, quantity and destination instead of sending one combined estimate.</p>
 <h2>Wholesale range</h2>
 <p>INNOKANG currently confirms supply of sterilized carbon steel and stainless steel blades in numbers 10, 10R, 11, 12, 15, 20, 21, 22, 23 and 24. Confirm the selected material and current availability for each reference before order confirmation.</p>
+<h2>Wholesale order terms from INNOKANG</h2>
+<table class="compare"><tbody><tr><th scope="row">Minimum order</th><td>100 boxes; confirm the permitted mix of sizes and materials.</td></tr><tr><th scope="row">Lead time</th><td>15–40 days; confirm against order quantity and references.</td></tr><tr><th scope="row">Sterilization and shelf life</th><td>Gamma sterilization; 5 years in intact packaging under labeled storage conditions.</td></tr><tr><th scope="row">Export packaging</th><td>Individual foil packs; confirm blades per box, cartons, dimensions and gross weight.</td></tr></tbody></table>
+<p>Order terms apply to the listed ordinary surgical blades. For 10R, see the <a href="/product/10r-dermaplaning-blades">10R dermaplaning blades wholesale</a> product listing for its separate packaging and material options.</p>
 <h2>How to prepare a bulk order</h2>
 <table class="compare"><thead><tr><th>Order field</th><th>What to provide</th></tr></thead><tbody>
 <tr><th>Blade reference</th><td>One exact number per line, including suffixes such as 10R.</td></tr>
@@ -217,13 +236,16 @@ const guides = [
 <p>Use the product enquiry form or WhatsApp and include your blade-number mix, material, quantity per reference and destination country. Ask INNOKANG to confirm MOQ, units per box, carton packing, lead time and shipping terms in the quotation. These commercial details are confirmed per order rather than assumed on this page.</p>`
     },
     es: {
-      headline: 'Venta al por mayor de hojas de bisturí: lista para pedidos',
-      description: 'Prepare una solicitud clara para hojas esterilizadas de acero al carbono o inoxidable.',
+      headline: 'Hojas de bisturí al por mayor desde China: guía de compra',
+      description: 'Compra mayorista desde China de hojas estériles de acero al carbono o inoxidable; pedido mínimo de 100 cajas, plazo de 15–40 días y lista de cotización.',
       alt: 'Cajas de hojas de bisturí estériles y sobres individuales',
       caption: 'Imagen de embalaje ilustrativa. Confirme las unidades y la etiqueta de la referencia cotizada.',
       body: `<p class="article-lead">Una solicitud de compra al por mayor debe identificar cada referencia, el material, la cantidad y el destino. Separe los números de hoja para que la cotización sea precisa.</p>
 <h2>Gama al por mayor</h2>
 <p>INNOKANG confirma actualmente el suministro de hojas esterilizadas de acero al carbono e inoxidable en los números 10, 10R, 11, 12, 15, 20, 21, 22, 23 y 24. Confirme el material y la disponibilidad de cada referencia antes de cerrar el pedido.</p>
+<h2>Condiciones de compra al por mayor de INNOKANG</h2>
+<table class="compare"><tbody><tr><th scope="row">Pedido mínimo</th><td>100 cajas; confirmar combinación de tamaños y materiales.</td></tr><tr><th scope="row">Plazo</th><td>15–40 días; confirmar según cantidad y referencias.</td></tr><tr><th scope="row">Esterilización y vida útil</th><td>Radiación gamma; 5 años con envase intacto y según condiciones de la etiqueta.</td></tr><tr><th scope="row">Embalaje</th><td>Sobres de aluminio individuales; confirmar unidades, bultos, dimensiones y peso.</td></tr></tbody></table>
+<p>Condiciones de las hojas quirúrgicas convencionales. Para 10R, consulte <a href="/product/10r-dermaplaning-blades">hojas 10R al por mayor</a> y sus opciones específicas de envase y material.</p>
 <h2>Datos para preparar el pedido</h2>
 <table class="compare"><thead><tr><th>Campo</th><th>Información necesaria</th></tr></thead><tbody>
 <tr><th>Referencia</th><td>Un número exacto por línea, incluidos sufijos como 10R.</td></tr>
@@ -244,7 +266,7 @@ export const guidePaths = guides.map(g => g.path);
 export function bladePosts(origin, es) {
   return guides.map(g => {
     const {headline, description} = es ? g.es : g.en;
-    return {'@type':'BlogPosting', headline, description, datePublished:revision,
+    return {'@type':'BlogPosting', headline, description, datePublished:revision, ...(longTailPaths.includes(g.path) ? {dateModified:longTailRevision} : {}),
       url:origin + (es ? '/es' : '') + g.path, image:origin + g.image};
   });
 }
@@ -273,10 +295,11 @@ export function bladeArticle(path, es) {
 <div class="breadcrumbs"><a href="${prefix}/">${es?'Inicio':'Home'}</a> / <a href="${prefix}/blog">Blog</a> / ${es?'Hojas de bisturí':'Scalpel blades'}</div>
 <div class="eyebrow">${es?'Guía para distribuidores':'Distributor buying guide'}</div>
 <h1>${headline}</h1><p>${description}</p></div></section>
-<article class="article-wrap"><div class="article-meta">INNOKANG &nbsp;·&nbsp; <time datetime="${revision}">${es?'21 de diciembre de 2026':'December 21, 2026'}</time></div>
+<article class="article-wrap"><div class="article-meta">INNOKANG &nbsp;·&nbsp; <time datetime="${revision}">${es?'21 de diciembre de 2026':'December 21, 2026'}</time>${longTailPaths.includes(path)?(es?' · Actualizado: ':' · Updated: ')+'<time datetime="'+longTailRevision+'">'+longTailRevision+'</time>':''}</div>
 ${es ? content.replaceAll('href="/product/', 'href="/es/product/') : content}
 <section class="catalog-links"><h2>${es?'Referencias y especificaciones':'Blade numbers and specifications'}</h2>
 <ul><li><a href="${prefix + chart}">${es?'Tabla de tamaños y perfiles':'Surgical blade size chart'}</a></li>
+<li><a href="${prefix + blade}">${es?'Hojas quirúrgicas al por mayor desde China':'Wholesale surgical blades from China'}</a></li><li><a href="${prefix + '/product/10r-dermaplaning-blades'}">${es?'Hojas 10R para dermaplaning al por mayor':'10R Dermaplaning Blades Wholesale'}</a></li>
 <li><a href="${prefix + blade}#blade-11">${es?'Hoja de bisturí n.º 11':'No. 11 scalpel blade'}</a> · <a href="${prefix + blade}#blade-15">${es?'Hoja de bisturí n.º 15':'No. 15 scalpel blade'}</a></li></ul></section>
 <div class="article-cta"><h2>${es?'¿Necesita una cotización para su pedido?':'Need a quote for a mixed order?'}</h2>
 <p>${es?'Indique la cantidad de cada referencia, el acero y el país de destino.':'Include the number of blades per reference, steel preference and destination country.'}</p>

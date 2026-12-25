@@ -8,7 +8,7 @@ import { dermaPath, dermaDate, dermaPost, dermaCard, dermaArticle, dermaLink } f
 import { sourcePath, sourceDate, sourcePost, sourceCard, sourceArticle, sourceLink } from './pen-sourcing.js';
 import { chartPath, chartDate, chartPost, chartCard, chartArticle, chartLink } from './ring-chart.js';
 import { penPath, penDate, penPost, penLink, penCard, penArticle } from './pen-article.js';
-import { guidePaths, revision as bladeRevision, bladePosts, bladeArticle, bladeReading, bladeCards } from './blade-guides.js';
+import { guidePaths, revision as bladeRevision, longTailRevision, longTailPaths, bladePosts, bladeArticle, bladeReading, bladeCards } from './blade-guides.js';
 import { productCopy, guideLinks } from './catalog-seo.js';
 import { focusedPenPaths, penClusterLinks, focusedPenPage } from './pen-landing-pages.js';
 const COOKIE='innokang_admin';
@@ -497,7 +497,7 @@ async function sitemap(env) {
     [supplyPath, sourceDate],
     ...focusedPenPaths.map(path => [path, '2026-12-22']),
     [penPath, penDate],
-    ...guidePaths.map(path => [path, bladeRevision]),
+    ...guidePaths.map(path => [path, longTailPaths.includes(path) ? longTailRevision : bladeRevision]),
     ['/silicone-enema-bag-guide', '2026-12-18'],
     ['/products', '2026-12-18'],
     ['/injection-pen-guide', penDate],
@@ -523,7 +523,7 @@ async function sitemap(env) {
     const photo = imageUrl(product);
     if (photo) images.set(path, siteOrigin + photo);
     // The catalogue navigation and product template were revised on this date.
-    const revised = priorityIds.includes(product.id) ? sutureCompareDate : product.id === '0ebf00e8-c6f9-4189-a2dd-0a4c4e31e339' ? '2026-12-24' : ['surgical-blades-medico','3a23fccc-1921-421a-be6b-942627eb837a','045ce01e-18d6-4ee5-a26b-6547b7fd6272'].includes(product.id) ? '2026-12-23' : catalogRevision;
+    const revised = ['surgical-blades-medico','dermaplaning-10r'].includes(product.id) ? longTailRevision : priorityIds.includes(product.id) ? sutureCompareDate : product.id === '0ebf00e8-c6f9-4189-a2dd-0a4c4e31e339' ? '2026-12-24' : ['surgical-blades-medico','3a23fccc-1921-421a-be6b-942627eb837a','045ce01e-18d6-4ee5-a26b-6547b7fd6272'].includes(product.id) ? '2026-12-23' : catalogRevision;
     lastModified.set(path, Date.parse(product.updated_at) > Date.parse(revised) ? product.updated_at : revised);
   }
   const uniquePaths = [...new Set(paths)];
@@ -802,7 +802,7 @@ async function productPage(env, source, catalog, isSpanish = false) {
     (isSpanish ? 'Información y especificaciones del producto de INNOKANG.' : 'Product information and specifications for ' + name + ' from INNOKANG.')).replace(/\s+/g, ' ').trim();
   const canonical = siteOrigin + productUrlPath;
   const photo = imageUrl(product, env);
-  const meta = id === 'surgical-blades-medico' && searchCopy ? (isSpanish ? 'Hojas de bisturí estériles de acero al carbono o inoxidable desde China. Pedido mínimo de 100 cajas, plazo de 15–40 días. Solicite cotización.' : 'China surgical blade supplier: sterile carbon or stainless steel blades, 100-box MOQ, 15–40 day lead time. Request a wholesale quote.') : searchCopy?.description || shortenText(name + '. ' + description, 155);
+  const meta = id === 'surgical-blades-medico' && searchCopy ? (isSpanish ? 'Hojas de bisturí estériles de acero al carbono o inoxidable desde China. Pedido mínimo de 100 cajas, plazo de 15–40 días. Solicite cotización.' : 'Wholesale surgical blades from China: sterile carbon or stainless steel blades, 100-box MOQ, 15–40 day lead time. Request a wholesale quote.') : searchCopy?.description || shortenText(name + '. ' + description, 155);
   const title = searchCopy ? searchCopy.title + ' | INNOKANG' : productTitle(name);
   const image = photo ? siteOrigin + photo : undefined;
   let faqs = isSpanish ? [
@@ -937,6 +937,7 @@ async function productPage(env, source, catalog, isSpanish = false) {
       {question:'¿Cuál es el pedido mínimo, plazo de entrega y vida útil?',answer:'100 cajas; 15–40 días; vida útil de 5 años en envase intacto y según la etiqueta. Confirme la combinación de referencias, condiciones de transporte y cantidades por caja.'},
       {question:'¿Qué documentos de calidad puedo solicitar?',answer:'Documentación ISO, CE y relacionada con la FDA según modelo y mercado, además de ficha técnica e información de esterilización. El registro o listado FDA no equivale a aprobación.'},
       {question:'¿Cómo pido una cotización al por mayor?',answer:quoteTip + ' Utilice una línea por referencia y especifique las unidades por caja.'},
+      {question:'¿INNOKANG es fabricante de hojas de bisturí o proveedor exportador?',answer:'INNOKANG es una empresa comercial exportadora de productos médicos en Qingdao, China. Solicite la información del fabricante legal y documentación de la referencia exacta.'},
       {question:'¿Puedo comprar hojas de bisturí al por mayor desde China a través de INNOKANG?',answer:'Sí. INNOKANG es una empresa comercial de productos médicos en Qingdao que abastece a importadores y distribuidores internacionales. Solicite una cotización por referencia, material y cantidad; confirme el embalaje, pedido mínimo, condiciones de entrega y documentación de destino.'}
     ] : [
       {question:'Which blade numbers are available?',answer:'The catalogue lists ' + numbers + '. Include any letter suffix and confirm the steel option for each reference.'},
@@ -944,6 +945,7 @@ async function productPage(env, source, catalog, isSpanish = false) {
       {question:'What is the MOQ, lead time and shelf life?',answer:'100 boxes, 15–40 days, and 5 years in intact packaging under labeled storage conditions. Confirm mixed references, box quantities and shipping terms.'},
       {question:'What quality documentation is available?',answer:'Request relevant ISO, CE and FDA-related documentation for the model and market, along with technical specifications and sterilization information. FDA registration or listing is not FDA approval.'},
       {question:'What should I include in a bulk order request?',answer:quoteTip + ' Use one line per reference and specify units per box.'},
+      {question:'Is INNOKANG a China surgical blade manufacturer or an export supplier?',answer:'INNOKANG is a medical products trading company and export supplier in Qingdao, China. For an order, request the legal manufacturer information and model-specific product documentation.'},
       {question:'Can I source wholesale surgical blades from China through INNOKANG?',answer:'Yes. INNOKANG is a Qingdao-based medical products trading company supplying international importers and distributors. Request a quote by blade reference, material and quantity; confirm packaging, MOQ, delivery terms and destination-market documentation before ordering.'}
     ];
   }
@@ -990,8 +992,8 @@ async function productPage(env, source, catalog, isSpanish = false) {
   ];
   const tenRDetails = is10R ? '<section class="product-overview"><h3>' + (isSpanish ? 'Especificaciones de compra' : '10R Blade Specifications') + '</h3><table><tbody>' +
     tenRRows.map(([k,v]) => '<tr><th scope="row">' + escapeHtml(k) + '</th><td>' + escapeHtml(v) + '</td></tr>').join('') + '</tbody></table><p>' +
-    (isSpanish ? 'Solicite una muestra de la referencia exacta y confirme el mango compatible, el etiquetado y los requisitos de su mercado.' : 'For repeat purchases, request an approved sample and confirm the exact handle reference, labeling and destination-market requirements.') +
-    '</p><a class="btn" href="#request-now">' + (isSpanish ? 'Solicitar precio mayorista' : 'Request Wholesale Pricing') + '</a></section>' : '';
+    (isSpanish ? 'Para distribuidores y comercios de belleza, solicite una muestra aprobada de cada material. Confirme el mango, envase estéril individual, unidades por caja, etiqueta y requisitos del destino. Indique cantidades separadas de hojas 10R de acero al carbono e inoxidable; solicite precio por caja de 100 hojas y transporte internacional por separado.' : 'For retail beauty-supply and distributor orders, request an approved sample for each material. Confirm the exact handle reference, individual sterile packaging, box count, labeling and destination-market requirements. Send separate quantities for carbon steel and stainless steel 10R blades; request price per 100-blade box and international freight separately.') +
+    '</p><a class="btn" href="#request-now">' + (isSpanish ? 'Solicitar precio mayorista' : 'Request 10R Wholesale Pricing') + '</a></section>' : '';
   const tenRLinks = is10R ? '<section class="catalog-links"><h2>' + (isSpanish ? 'Guías de compra de hojas 10R' : '10R Dermaplaning Buyer Guides') + '</h2><ul><li>' + wholesale10rLink(isSpanish) + '</li><li>' + dermaLink(isSpanish) + '</li></ul></section>' : '';
 
   const injectionWholesaleCta = id === 'injection-pen-di-disposable-01'
@@ -1044,7 +1046,7 @@ async function productPage(env, source, catalog, isSpanish = false) {
     (isGlassSyringe ? '<section class="catalog-links"><h2>' + (isSpanish ? 'Guía de compra de jeringas de vidrio' : 'Glass Syringe Buying Guide') + '</h2><p>' + glassGuideLink(isSpanish) + '</p></section>' : '') +
     (['045ce01e-18d6-4ee5-a26b-6547b7fd6272','9b9e5833-a21c-4db8-9944-6ab605b27b15'].includes(id) ? '<section class="catalog-links"><h2>' + (isSpanish ? 'Guía de compra de llaves de paso' : 'Medical Stopcock Buying Guide') + '</h2><p>' + stopCompareLink(isSpanish) + '</p></section>' : '') +
     (['gastro-13','3a23fccc-1921-421a-be6b-942627eb837a'].includes(id) ? '<section class="catalog-links"><h2>' + (isSpanish ? 'Guía de comparación' : 'Gastrostomy Tube Buying Guide') + '</h2><p>' + gastroCompareLink(isSpanish) + '</p></section>' : '') +
-    (isBlade ? '<section class="catalog-links"><h2>' + (isSpanish ? 'Recursos de compra de hojas de bisturí' : 'Surgical Blade Sourcing Resources') + '</h2><ul><li><a href="' + localizedPath('/china-surgical-blade-supplier', isSpanish) + '">' + (isSpanish ? 'Guía para importar hojas de bisturí desde China' : 'China Surgical Blade Supplier: Importer Guide') + '</a></li><li><a href="' + localizedPath('/surgical-blade-wholesale', isSpanish) + '">' + (isSpanish ? 'Compra al por mayor de hojas de bisturí' : 'Surgical Blade Wholesale: Bulk Buying Checklist') + '</a></li><li><a href="' + localizedPath('/surgical-blades-guide', isSpanish) + '">' + (isSpanish ? 'Tabla de tamaños y perfiles' : 'Surgical Blade Sizes and Profiles') + '</a></li></ul></section>' : '') +
+    (isBlade ? '<section class="catalog-links"><h2>' + (isSpanish ? 'Recursos de compra de hojas de bisturí' : 'Surgical Blade Sourcing Resources') + '</h2><ul><li><a href="' + localizedPath('/china-surgical-blade-supplier', isSpanish) + '">' + (isSpanish ? 'Cómo elegir fabricante o proveedor de hojas en China' : 'How to Choose a China Surgical Blade Manufacturer or Supplier') + '</a></li><li><a href="' + localizedPath('/surgical-blade-wholesale', isSpanish) + '">' + (isSpanish ? 'Compra al por mayor de hojas de bisturí desde China' : 'Wholesale Surgical Blades from China: Bulk Buying Guide') + '</a></li><li><a href="' + localizedPath('/carbon-vs-stainless-steel-surgical-blades', isSpanish) + '">' + (isSpanish ? 'Proveedor de hojas de acero al carbono' : 'Carbon Steel Surgical Blade Supplier Guide') + '</a></li><li><a href="' + localizedPath('/product/10r-dermaplaning-blades', isSpanish) + '">' + (isSpanish ? 'Hojas 10R al por mayor' : '10R Dermaplaning Blades Wholesale') + '</a></li><li><a href="' + localizedPath('/surgical-blades-guide', isSpanish) + '">' + (isSpanish ? 'Tabla de tamaños y perfiles' : 'Surgical Blade Sizes and Profiles') + '</a></li></ul></section>' : '') +
     '<section class="request-now" id="request-now"><h3>' + (isSpanish ? 'SOLICITAR INFORMACIÓN' : 'REQUEST NOW') + '</h3><p class="request-intro">' + (quoteTip || (isSpanish ? 'Envíenos su consulta y nuestro equipo se pondrá en contacto con usted.' : 'Send us your inquiry and our team will get back to you.')) + '</p>' +
     '<form id="product-inquiry-form"><input type="hidden" name="product_id" value="' + escapeHtml(id) + '">' +
     '<div class="request-grid">' + bladeInput + '<label>' + (isSpanish ? 'Nombre completo *' : 'Full Name *') + '<input name="full_name" autocomplete="name" maxlength="120" required placeholder="' + (isSpanish ? 'Su nombre completo' : 'Your full name') + '"></label>' +
@@ -1079,7 +1081,7 @@ async function productPage(env, source, catalog, isSpanish = false) {
           inLanguage: isSpanish ? 'es' : 'en',
           primaryImageOfPage: image ? { '@type': 'ImageObject', contentUrl: image, caption: name } : undefined,
           publisher: {'@id':siteOrigin + '/#organization'},
-          dateModified: priority ? sutureCompareDate : (isBlade || isMiniButton || isTwoWayStopcock) ? '2026-12-23' : (Date.parse(source.updated_at) > Date.parse(catalogRevision) ? source.updated_at : catalogRevision),
+          dateModified: (isBlade || is10R) ? longTailRevision : priority ? sutureCompareDate : (isMiniButton || isTwoWayStopcock) ? '2026-12-23' : (Date.parse(source.updated_at) > Date.parse(catalogRevision) ? source.updated_at : catalogRevision),
           isPartOf: {'@id':siteOrigin + categoryPath(product.category_id)},
           ...(buyingNote ? {hasPart:{'@type':'Question','@id':canonical+'#buying-question',name:buyingNote,
             acceptedAnswer:{'@type':'Answer','@id':canonical+'#buying-answer',text:product.description}}} : {}),

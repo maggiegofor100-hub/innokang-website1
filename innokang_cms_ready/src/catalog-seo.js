@@ -4,8 +4,8 @@ export const productCopy = {
   "name": "10R Dermaplaning Blades",
   "specifications": "No. 10R; carbon steel or stainless steel; individually sterile-packed; 100 blades per box; blade only.",
   "en": {
-    "title": "10R Dermaplaning Blades – Wholesale",
-    "description": "Wholesale 10R dermaplaning blades from China, in carbon steel or stainless steel. Individually sterile-packed, 100 blades per box. Request a quote.",
+    "title": "10R Dermaplaning Blades Wholesale from China",
+    "description": "10R dermaplaning blades wholesale from China for beauty supply distributors. Carbon or stainless steel, individually sterile-packed, 100 per box. Request a quote.",
     "spec": "10R · Carbon or stainless steel · Individually sterile-packed · 100/box",
     "intro": "No. 10R dermaplaning blades (butter blades) for professional beauty supply distributors and importers. Choose carbon steel or stainless steel. Each box contains 100 individually sterile-packed blades. Request a current specification, compatible handle reference, sample and applicable ISO, CE and FDA-related documentation for the exact configuration. Wholesale quotes depend on material and order quantity; international freight is excluded."
   },
@@ -109,8 +109,8 @@ export const productCopy = {
     "name": "SURGICAL BLADES",
     "specifications": "Fitment No. 3 and No. 4 handles. Blade numbers shown in the catalogue: 10, 11, 12, 12D, 13, 14, 15, 15C, 16, 17, 18, 19, 20, 21, 22, 23, 24, 24D, 25, 26, 27, 34, 36 and 36D. Individually packed in aluminum foil bags. Gamma-ray sterilized. Material: carbon steel or stainless steel.",
     "en": {
-      "title": "China Surgical Blade Supplier | Wholesale Blades",
-      "description": "Source wholesale surgical blades from China: sterile carbon steel and stainless steel, sizes 10, 10R, 11, 12, 15 and 20–24. Request an export quote.",
+      "title": "Wholesale Surgical Blades from China | Carbon & Stainless Steel",
+      "description": "Wholesale surgical blades from China: sterile carbon and stainless steel, 100-box MOQ, 15–40 day lead time. Request a distributor quote.",
       "spec": "10, 10R, 11, 12, 15, 20–24 · Carbon steel or stainless steel · Sterilized",
       "intro": "INNOKANG is a surgical blade exporter in China, based in Qingdao and supplying medical-device importers, wholesalers and distributors. Our sterile surgical blade range includes No. 10, 10R, 11, 12, 15, 20, 21, 22, 23 and 24 in carbon steel or stainless steel. For a wholesale quotation, specify the blade number, material, quantity by size and destination market."
     },
