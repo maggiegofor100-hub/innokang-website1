@@ -10,7 +10,8 @@ import { chartPath, chartDate, chartPost, chartCard, chartArticle, chartLink } f
 import { penPath, penDate, penPost, penLink, penCard, penArticle } from './pen-article.js';
 import { guidePaths, revision as bladeRevision, longTailRevision, longTailPaths, bladePosts, bladeArticle, bladeReading, bladeCards } from './blade-guides.js';
 import { productCopy, guideLinks } from './catalog-seo.js';
-import { focusedPenPaths, penClusterLinks, focusedPenPage } from './pen-landing-pages.js';
+import { focusedPenPaths, penClusterLinks as originalPenLinks, focusedPenPage } from './pen-landing-pages.js';
+const penClusterLinks=(...args)=>originalPenLinks(...args).replace(/\bDI\b/g,'D1');
 const COOKIE='innokang_admin';
 const MAX_IMAGE=900*1024;
 const IMAGE_DIR='innokang_cms_ready/public/uploads/';
@@ -216,7 +217,7 @@ const siteOrigin = 'https://www.innokang.com';
 const articlePaths = [sutureComparePath, glassGuidePath, stopComparePath, gastroComparePath, wholesale10rPath, dermaPath, sourcePath, chartPath, penPath, ...guidePaths];
 const supplyPath = '/empty-injection-pen-supplier';
 const supplyLink = es => '<a href="' + localizedPath(supplyPath, es) + '">' +
-  (es ? 'Comparar DI y D2 y solicitar una cotización' : 'Compare DI and D2 empty pens and request a quote') + '</a>';
+  (es ? 'Comparar D1 y D2 y solicitar una cotización' : 'Compare D1 and D2 empty pens and request a quote') + '</a>';
 
 const penRequestScript = "(function preparePenRequest() {\n  const box = document.querySelector('#pen-request');\n  if (!box) return;\n  const fields = Array.from(box.querySelectorAll('select,input'));\n  const wa = box.querySelector('[data-wa]');\n  const mail = box.querySelector('[data-mail]');\n  const start = wa.href.split('?')[0];\n  const email = mail.href.split('&body=')[0];\n  const intro = box.dataset.intro;\n  function update() {\n    const lines = fields.filter(f => f.value.trim()).map(f => f.dataset.label + ': ' + f.value.trim());\n    const message = encodeURIComponent([intro, ...lines, box.dataset.page].join('\\n'));\n    wa.href = start + '?text=' + message;\n    const floating = document.querySelector('.innokang-whatsapp-float');\n    if (floating) floating.href = wa.href;\n    mail.href = email + '&body=' + message;\n  }\n  box.addEventListener('input', update);\n  box.addEventListener('change', update);\n  window.addEventListener('pageshow', update);\n  update();\n})();";
 const supplyCss = `
@@ -254,6 +255,8 @@ const supplyCss = `
 `;
 function wholesalePage(path, es, origin) {
   const page = focusedPenPage(path,es,origin);
+  for (const key of ['body','title','description','imageAlt']) if(page[key]) page[key]=page[key].replace(/\bDI\b/g,'D1');
+  page.schema.description=page.description;
   if (path !== '/empty-injection-pen-wholesale') return page;
   const t = (en,sp) => es ? sp : en;
   const specs = [
@@ -261,10 +264,10 @@ function wholesalePage(path, es, origin) {
     [t('Dose selector and scale','Selector y escala'), t('Specify fixed or variable settings. For a variable selector, list the required range, smallest increment and display markings separately.','Indique si necesita ajustes fijos o variables. Para un selector variable, detalle el intervalo, el incremento mínimo y las marcas de la escala.')],
     [t('Parts and assembly','Componentes y montaje'), t('Ask for an itemized parts list. Confirm whether the quote covers the pen body, cap, cartridge holder and assembly. Check cartridge and needle supply separately.','Solicite el desglose de cuerpo, tapa, portacartucho y montaje. Confirme por separado el suministro de cartuchos y agujas.')]
   ];
-  const intro = `<section id="pen-specifications" style="margin-bottom:32px"><h2>${t('How to compare DI and D2 empty injection pens','Cómo comparar las plumas vacías DI y D2')}</h2>
-  <p>${t('Start with the','Consulte la ficha de la')} <a href="${localizedPath('/product/di-disposable-injection-pen-osable01',es)}">${t('DI disposable pen','pluma desechable DI')}</a> ${t('or the','o la')} <a href="${localizedPath('/product/d2-disposable-injection-pen-0a96079d',es)}">${t('D2 disposable pen','pluma desechable D2')}</a>. ${t('For a side-by-side quote, send the same requirements for both models. Confirm compatibility against the current drawing and a sample before ordering.','Para comparar precios, envíe los mismos requisitos para ambos modelos. Verifique la compatibilidad con el plano vigente y una muestra antes de hacer el pedido.')}</p>
+  const intro = `<section id="pen-specifications" style="margin-bottom:32px"><h2>${t('How to compare D1 and D2 empty injection pens','Cómo comparar las plumas vacías D1 y D2')}</h2>
+  <p>${t('Start with the','Consulte la ficha de la')} <a href="${localizedPath('/product/di-disposable-injection-pen-osable01',es)}">${t('D1 disposable pen','pluma desechable D1')}</a> ${t('or the','o la')} <a href="${localizedPath('/product/d2-disposable-injection-pen-0a96079d',es)}">${t('D2 disposable pen','pluma desechable D2')}</a>. ${t('For a side-by-side quote, send the same requirements for both models. Confirm compatibility against the current drawing and a sample before ordering.','Para comparar precios, envíe los mismos requisitos para ambos modelos. Verifique la compatibilidad con el plano vigente y una muestra antes de hacer el pedido.')}</p>
   ${specs.map(([h,b])=>`<h3>${h}</h3><p>${b}</p>`).join('')}
-  <p><strong>${t('Example bulk enquiry','Ejemplo de solicitud')}</strong> &mdash; ${t('Please quote DI and D2 separately for 5,000 empty pens each as alternative orders. Include sample cost, minimum quantity per color, units per carton and lead time after sample approval.','Solicito dos ofertas alternativas para 5.000 plumas vacías, una para DI y otra para D2. Incluyan coste de muestra, mínimo por color, unidades por caja de transporte y plazo tras aprobar la muestra.')}</p></section>`;
+  <p><strong>${t('Example bulk enquiry','Ejemplo de solicitud')}</strong> &mdash; ${t('Please quote D1 and D2 separately for 5,000 empty pens each as alternative orders. Include sample cost, minimum quantity per color, units per carton and lead time after sample approval.','Solicito dos ofertas alternativas para 5.000 plumas vacías, una para D1 y otra para D2. Incluyan coste de muestra, mínimo por color, unidades por caja de transporte y plazo tras aprobar la muestra.')}</p></section>`;
   const fields=specs.slice(0,2).map(([h])=>`<label>${h}<input maxlength="120" data-label="${h}"></label>`).join('');
   page.body=page.body.replace('<div style="max-width:860px">',m=>m+intro)
     .replace('<div><label>',m=>'<div>'+fields+'<label>');
@@ -288,7 +291,7 @@ function guideOffer(path,es) {
   if(!pen&&!ten&&!guidePaths.includes(path)&&path!=='/surgical-blades-guide') return '';
   const t=(en,sp)=>es?sp:en;
   const target=pen?'/empty-injection-pen-wholesale':ten?'/product/10r-dermaplaning-blades':'/product/surgical-blades-esmedico';
-  const label=pen?t('Compare DI and D2 empty injection pens','Comparar plumas vacías DI y D2'):ten?t('View wholesale 10R dermaplaning blades','Ver hojas 10R al por mayor'):t('View surgical blade sizes and wholesale terms','Ver tamaños y condiciones de venta al por mayor');
+  const label=pen?t('Compare D1 and D2 empty injection pens','Comparar plumas vacías D1 y D2'):ten?t('View wholesale 10R dermaplaning blades','Ver hojas 10R al por mayor'):t('View surgical blade sizes and wholesale terms','Ver tamaños y condiciones de venta al por mayor');
   const note=pen?t('Check cartridge requirements, packaging and sample costs for your order.','Revise los requisitos del cartucho, el embalaje y el coste de las muestras.'):ten?t('100 individually packed blades per box. Compare carbon and stainless steel at the same volume.','100 hojas en envases individuales por caja. Compare ambos aceros al mismo volumen.'):t('Ordering several blade numbers? See a sample order by size, steel type and box count.','¿Necesita varios números de hoja? Consulte un ejemplo por tamaño, acero y número de cajas.');
   return `<aside data-buying-link style="max-width:850px;margin:24px auto;padding:18px 22px;background:#edf6fc;border-left:4px solid #126599;color:#163651;line-height:1.6"><a style="font-weight:700;color:#064e86;text-decoration:underline" href="${localizedPath(target,es)}">${label} →</a><div>${note}</div></aside>`;
 }
@@ -299,11 +302,11 @@ function penSupplyPage(catalog, es) {
   const canonical = siteOrigin + path(supplyPath);
   const hero = '/assets/injection-pen-lineup.webp';
   const alt = t('Empty injection pens with color-coded ends', 'Plumas inyectoras vacías con extremos de distintos colores');
-  const title = t('Empty Injection Pen | DI & D2 Disposable Pens | INNOKANG','Proveedor de plumas inyectoras vacías DI y D2 | INNOKANG');
-  const description = t('Compare DI and D2 empty disposable injection pens for pharmaceutical companies and distributors. Request specifications, samples, minimum quantities and bulk pricing.', 'Compare las plumas inyectoras vacías DI y D2 para laboratorios y distribuidores. Consulte fichas técnicas, muestras, pedidos mínimos y precios por volumen.');
+  const title = t('Empty Injection Pen | D1 & D2 Disposable Pens | INNOKANG','Proveedor de plumas inyectoras vacías D1 y D2 | INNOKANG');
+  const description = t('Compare D1 and D2 empty disposable injection pens for pharmaceutical companies and distributors. Request specifications, samples, minimum quantities and bulk pricing.', 'Compare las plumas inyectoras vacías D1 y D2 para laboratorios y distribuidores. Consulte fichas técnicas, muestras, pedidos mínimos y precios por volumen.');
   const models = [
-    ['DI', 'injection-pen-di-disposable-01',
-      t('The DI has a dose window, a rotary selector and color-coded ends.', 'La DI tiene visor de dosis, selector giratorio y extremos de distintos colores.'),
+    ['D1', 'injection-pen-di-disposable-01',
+      t('The D1 has a dose window, a rotary selector and color-coded ends.', 'La D1 tiene visor de dosis, selector giratorio y extremos de distintos colores.'),
       t('Specify the display markings and adjustment increments you need. Ask for the drawing that shows how the cartridge connects to the pen.', 'Indique las marcas del visor y los incrementos que necesita. Solicite el plano de la conexión entre el cartucho y la pluma.')],
     ['D2', 'bf07a8c6-0ce7-426b-8e43-e9590a96079d',
       t('The D2 catalogue lists two markings, 60 IU and 80 IU.', 'El catálogo D2 indica dos referencias, 60 UI y 80 UI.'),
@@ -322,19 +325,19 @@ function penSupplyPage(catalog, es) {
   const input = (label, hint) => `<label>${label}<input maxlength="100" data-label="${label}" placeholder="${hint}"></label>`;
   const body = `<div class="pen-page"><div class="pen-top"><div class="pw">
     <nav><a href="${path('/')}">${t('Home','Inicio')}</a> / <a href="${path(categoryPath(injectionCategory))}">${t('Injection &amp; Punctures','Inyección y punción')}</a></nav>
-    <div class="pair"><div><div class="pen-tag">INNOKANG · DI / D2</div>
-    <h1>${t('Empty Injection Pen – DI and D2','Plumas inyectoras vacías para laboratorios y distribuidores')}</h1>
+    <div class="pair"><div><div class="pen-tag">INNOKANG · D1 / D2</div>
+    <h1>${t('Empty Injection Pen – D1 and D2','Plumas inyectoras vacías para laboratorios y distribuidores')}</h1>
     <p><strong>${t('Empty devices only. No medication included.','Solo dispositivos vacíos. No incluyen medicamentos.')}</strong> ${t('Compare disposable pen models for pharmaceutical companies, medical device distributors and importers.','Compare modelos de plumas desechables para laboratorios, distribuidores e importadores.')}</p>
-    <div class="choices"><a class="action" href="#pen-request">${t('Request a bulk quote','Solicitar cotización')}</a><a href="#models">${t('Compare DI and D2','Comparar DI y D2')} ↓</a></div></div>
+    <div class="choices"><a class="action" href="#pen-request">${t('Request a bulk quote','Solicitar cotización')}</a><a href="#models">${t('Compare D1 and D2','Comparar D1 y D2')} ↓</a></div></div>
     <img fetchpriority="high" src="${hero}" alt="${alt}"></div></div></div>
-    <div class="pw"><section id="models" style="padding-top:36px"><h2>${t('DI and D2 compared','Comparación de DI y D2')}</h2>
+    <div class="pw"><section id="models" style="padding-top:36px"><h2>${t('D1 and D2 compared','Comparación de D1 y D2')}</h2>
     <p>${t('Both models are disposable. To check cartridge compatibility, provide the cartridge dimensions and a drawing of the interface. Capacity alone does not establish fit.', 'Ambos modelos son desechables. Para verificar la compatibilidad, facilite las dimensiones del cartucho y un plano de la conexión. La capacidad por sí sola no garantiza el ajuste.')}</p>
     <div class="pair models">${cards}</div></section>
     <section class="pair" id="pen-request" data-intro="${escapeHtml(intro)}" data-page="${canonical}"><div>
     <h2>${t('Request samples or a bulk quote','Solicite muestras o una cotización por volumen')}</h2>
     <p>${t('Choose a model or ask for both. Include your estimated order size and destination so we can quote the minimum order quantity (MOQ), price per pen and lead time for each model.', 'Elija una o ambas referencias. Indique la cantidad estimada y el destino para consultar el pedido mínimo, el precio unitario y el plazo de entrega por modelo.')}</p>
     <p>${t('For samples, tell us how many you need. For bulk orders, specify units per box and which components should arrive assembled.', 'Para muestras, indique cuántas necesita. Para pedidos por volumen, detalle las unidades por caja y los componentes que necesita ensamblados.')}</p></div>
-    <div><label>${model}<select data-label="${model}"><option>${t('DI and D2','DI y D2')}</option>${models.map(m=>'<option>'+m.code+'</option>').join('')}</select></label>
+    <div><label>${model}<select data-label="${model}"><option>${t('D1 and D2','D1 y D2')}</option>${models.map(m=>'<option>'+m.code+'</option>').join('')}</select></label>
     ${input(t('Estimated quantity','Cantidad estimada'),t('e.g. 5,000 pens','Ej. 5000 plumas'))}
     ${input(t('Destination country','País de destino'),t('Country','País'))}
     ${input(t('Sample or packaging requirements','Muestras o embalaje'),t('Optional','Opcional'))}
@@ -350,7 +353,7 @@ function penSupplyPage(catalog, es) {
 const staticPages = [supplyPath, ...focusedPenPaths, ...articlePaths, '/', '/products', '/about', '/contact', '/blog', '/injection-pen-guide', '/surgical-blades-guide', '/surgical-sutures-guide', '/silicone-enema-bag-guide', '/plastibell-circumcision-guide'];
 const injectionCategory = 'cat-injection';
 const categoryDescriptions = {
-  [injectionCategory]: 'Compare DI and D2 injection pens, insulin syringes, pen needles and biopsy needles. Find elastomeric pumps and veterinary IV sets by model.',
+  [injectionCategory]: 'Compare D1 and D2 injection pens, insulin syringes, pen needles and biopsy needles. Find elastomeric pumps and veterinary IV sets by model.',
   'cat-surgical': 'Compare surgical blades, 10R dermaplaning blades, disposable scalpels and sutures. Request wholesale quotes by blade reference, material and packaging.',
   'cat-gastro': 'Compare endoscopic biopsy forceps, hemoclips, snares, stone baskets and PEG tubes by working length, tip design or French size.',
   'cat-cleaning': 'Source urine leg bags, ostomy pouches, silicone enema kits, Foley catheters and hemodialysis kits. Compare sizes and included accessories.',
@@ -408,7 +411,7 @@ const spanishCategoryTitles = {
   'ebb3bf77-e2a5-40e1-9efc-10ecda88d353': 'Accesorios médicos'
 };
 const spanishCategoryDescriptions = {
-  'cat-injection': 'Compare plumas DI y D2, jeringas de insulina, agujas de biopsia, bombas elastoméricas y equipos de infusión veterinaria por modelo.',
+  'cat-injection': 'Compare plumas D1 y D2, jeringas de insulina, agujas de biopsia, bombas elastoméricas y equipos de infusión veterinaria por modelo.',
   'cat-surgical': 'Consulte hojas de bisturí, hojas 10R para dermaplaning y suturas. Solicite precios al por mayor por referencia, material y embalaje.',
   'cat-gastro': 'Compare pinzas de biopsia, hemoclips, asas de polipectomía, cestas de extracción y sondas PEG por longitud, forma y calibre.',
   'cat-circumcision': 'Consulte anillos de circuncisión pediátricos, apósitos de hidrogel, sobres de lubricante, puntas de pipeta, recipientes de orina y gel de ultrasonido.',
@@ -565,7 +568,7 @@ async function sitemap(env) {
     const photo = imageUrl(product);
     if (photo) images.set(path, siteOrigin + photo);
     // The catalogue navigation and product template were revised on this date.
-    const revised = ['surgical-blades-medico','dermaplaning-10r'].includes(product.id) ? '2026-12-29' : priorityIds.includes(product.id) ? sutureCompareDate : product.id === '0ebf00e8-c6f9-4189-a2dd-0a4c4e31e339' ? '2026-12-24' : ['surgical-blades-medico','3a23fccc-1921-421a-be6b-942627eb837a','045ce01e-18d6-4ee5-a26b-6547b7fd6272'].includes(product.id) ? '2026-12-23' : catalogRevision;
+    const revised = ['injection-pen-di-disposable-01','surgical-blades-medico','dermaplaning-10r'].includes(product.id) ? '2026-12-29' : priorityIds.includes(product.id) ? sutureCompareDate : product.id === '0ebf00e8-c6f9-4189-a2dd-0a4c4e31e339' ? '2026-12-24' : ['surgical-blades-medico','3a23fccc-1921-421a-be6b-942627eb837a','045ce01e-18d6-4ee5-a26b-6547b7fd6272'].includes(product.id) ? '2026-12-23' : catalogRevision;
     lastModified.set(path, Date.parse(product.updated_at) > Date.parse(revised) ? product.updated_at : revised);
   }
   const uniquePaths = [...new Set(paths)];
@@ -606,8 +609,8 @@ function categoryFaqs(id, es) {
        '¿Qué suturas puedo comparar?', 'El catálogo incluye PGA, poliglactina 910, polidioxanona, catgut, seda, nailon, poliéster y polipropileno. Indique el material, el calibre, la longitud y la configuración de la aguja.']
     ],
     'cat-injection': [
-      ['How do I request empty injection pens?', 'Specify the DI or D2 model, the empty pen configuration you need, the cartridge format and the order quantity. Ask for written confirmation of the supply configuration and compatibility.',
-       '¿Cómo puedo solicitar plumas inyectoras vacías?', 'Indique el modelo DI o D2, la configuración de la pluma vacía, el formato del cartucho y la cantidad. Solicite confirmación por escrito de la configuración y la compatibilidad.'],
+      ['How do I request empty injection pens?', 'Specify the D1 or D2 model, the empty pen configuration you need, the cartridge format and the order quantity. Ask for written confirmation of the supply configuration and compatibility.',
+       '¿Cómo puedo solicitar plumas inyectoras vacías?', 'Indique el modelo D1 o D2, la configuración de la pluma vacía, el formato del cartucho y la cantidad. Solicite confirmación por escrito de la configuración y la compatibilidad.'],
       ['What details help compare syringe and needle quotations?', 'List each syringe capacity separately. For needles, include the product type, gauge, length, units per pack and total quantity.',
        '¿Qué datos ayudan a comparar cotizaciones de jeringas y agujas?', 'Desglose las jeringas por capacidad. Para las agujas, indique el tipo, el calibre, la longitud, las unidades por envase y la cantidad total.']
     ],
@@ -709,8 +712,48 @@ function categoryPage(categoryId, categories, catalog, isSpanish) {
 }
 
 const catalogRevision = '2026-12-21';
+function d1Details(es) {
+  const t=(en,sp)=>es?sp:en;
+  const rows=[
+    ['Semaglutide','Semaglutida','0.01',74,'0.74'],
+    ['Semaglutide','Semaglutida','0.0125',30,'0.375'],
+    ['Semaglutide','Semaglutida','0.0125',60,'0.75'],
+    ['Semaglutide','Semaglutida','0.0156',48,'0.75'],
+    ['Liraglutide','Liraglutida','0.01',30,'0.3'],
+    ['Liraglutide','Liraglutida','0.01',50,'0.5'],
+    ['Teriparatide','Teriparatida','0.01',8,'0.08'],
+    ['Teriparatide','Teriparatida','0.005',16,'0.08'],
+    ['FSH','FSH','0.0208',36,'0.75'],
+    ['Insulin','Insulina','0.01',60,'0.60'],
+    ['Insulin degludec / insulin aspart','Insulina degludec / insulina asparta','0.01',80,'0.8'],
+    ['Insulin degludec / liraglutide','Insulina degludec / liraglutida','0.01',50,'0.5']
+  ];
+  const decimal=v=>es?v.replace('.',','):v;
+  return `<section class="product-overview" id="d1-specifications">
+  <h3>${t('D1 pen design','Diseño de la pluma D1')}</h3>
+  <ul><li>${t('A large window shows the setting selected with the rotary dial. The dial allows corrections before delivery.','El visor amplio muestra el ajuste del selector giratorio y permite comprobar las correcciones antes de la administración.')}</li>
+  <li>${t('The mechanism provides audible and tactile feedback during adjustment and delivery. An indicator shows the remaining dose.','El mecanismo ofrece señales sonoras y táctiles durante el ajuste y la administración. Un indicador muestra la dosis restante.')}</li>
+  <li>${t('A bayonet fitting secures the cartridge during assembly. Confirm the cartridge drawing and interface before ordering.','El acoplamiento de bayoneta sujeta el cartucho durante el montaje. Confirme el plano y la interfaz del cartucho antes del pedido.')}</li></ul>
+  <h3>${t('D1 configurations for 3 mL cartridges','Configuraciones D1 para cartuchos de 3 ml')}</h3>
+  <p>${t('Each row represents a separate device configuration. The values describe the selector mechanism, not a prescribed dose. Verify the specific formulation, cartridge and market requirements against the technical file for the selected version.','Cada fila corresponde a una versión distinta. Los valores describen el selector y no indican una dosis prescrita. Verifique la formulación, el cartucho y los requisitos del mercado en la documentación técnica de la versión elegida.')}</p>
+  <div style="overflow-x:auto" tabindex="0"><table style="width:100%;min-width:480px;font-variant-numeric:tabular-nums"><thead><tr>${[t('Application','Aplicación'),t('Step (mL)','Paso (ml)'),t('Total steps','Pasos totales'),t('Range (mL)','Intervalo (ml)')].map(v=>`<th scope="col">${v}</th>`).join('')}</tr></thead><tbody>${rows.map(([en,sp,inc,n,max])=>`<tr><th scope="row">${t(en,sp)}</th><td>${decimal(inc)}</td><td>${n}</td><td>0–${decimal(max)}</td></tr>`).join('')}</tbody></table></div>
+  <h3>${t('Colors, printing and samples','Colores, impresión y muestras')}</h3>
+  <p>${t('For a custom order, specify the colors of the cap, barrel and button and send your logo artwork. Ask which options are available for your D1 version and request a sample to check the scale, markings and packaging before bulk production.','Para personalizar el pedido, indique los colores del capuchón, el cuerpo y el botón y envíe el diseño del logotipo. Consulte las opciones de su versión D1 y solicite una muestra para revisar la escala, las marcas y el embalaje antes de la producción en serie.')}</p></section>`;
+}
 function matchingCopy(product) {
-  const copy = productCopy[product.id];
+  let copy = productCopy[product.id];
+  if (copy && product.id==='injection-pen-di-disposable-01') copy={...copy,
+    en:{title:'D1 Disposable Injection Pen | 3 mL Empty Pen Injector',
+      description:'Compare D1 empty disposable pen configurations for 3 mL cartridges. Review selector increments, volume ranges, custom colors and bulk supply options.',
+      spec:'D1 · Empty disposable pen · 3 mL cartridge format · Variable dose',
+      question:'What is the D1 disposable injection pen?',
+      answer:'The D1 is a disposable, variable-dose pen injector designed for a 3 mL cartridge. INNOKANG supplies the device empty, without medication. The D1 family includes distinct selector configurations for insulin, GLP-1 and other pharmaceutical projects. The smallest adjustment and maximum selectable volume depend on the version.'},
+    es:{title:'Pluma inyectora desechable D1 vacía de 3 ml',
+      description:'Compare las configuraciones de la pluma D1 para cartuchos de 3 ml, los incrementos del selector y las opciones de personalización al por mayor.',
+      spec:'D1 · Pluma desechable vacía · Cartucho de 3 ml · Dosis variable',
+      question:'¿Qué es la pluma inyectora desechable D1?',
+      answer:'La D1 es una pluma de dosis variable para cartuchos de 3 ml. INNOKANG la suministra vacía, sin medicamento. La familia D1 incluye configuraciones distintas para proyectos de insulina, GLP-1 y otros productos farmacéuticos. El incremento mínimo y el volumen máximo seleccionable dependen de la versión.'}
+  };
   // Do not mask later CMS edits. Fall back to the live record as soon as it changes.
   return copy && copy.name === product.name && copy.specifications === product.specifications &&
     copy.revision === product.updated_at ? copy : undefined;
@@ -1047,7 +1090,7 @@ async function productPage(env, source, catalog, isSpanish = false) {
       '</p><h3 style="margin:0 0 8px;color:#12304a">' +
       (isSpanish ? 'Compra al por mayor de plumas inyectoras vacías' : 'Empty Injection Pen Wholesale') +
       '</h3><p>' +
-      (isSpanish ? 'Consulte opciones de suministro al por mayor para el modelo DI. Indique la cantidad y el mercado de destino para solicitar una cotización.' : 'Explore bulk supply options for the DI model. Share your required quantity and destination market to request a quotation.') +
+      (isSpanish ? 'Consulte opciones de suministro al por mayor para el modelo D1. Indique la cantidad y el mercado de destino para solicitar una cotización.' : 'Explore bulk supply options for the D1 model. Share your required quantity and destination market to request a quotation.') +
       '</p><a class="btn quote-link" href="' + localizedPath('/empty-injection-pen-wholesale', isSpanish) + '">' +
       (isSpanish ? 'Ver opciones de compra al por mayor →' : 'View Wholesale &amp; Bulk Purchasing →') +
       '</a></section>'
@@ -1082,6 +1125,7 @@ async function productPage(env, source, catalog, isSpanish = false) {
       (isSuture ? (isSpanish ? 'Cotizar esta sutura' : 'Request a Suture Quote') :
         (isSpanish ? 'Solicitar ficha técnica y cotización' : 'Request Specifications and a Quote')) + '</a>' : '') +
     (isBlade || is10R ? bladeOrder(is10R,isSpanish) : '') +
+    (searchCopy && id==='injection-pen-di-disposable-01' ? d1Details(isSpanish) : '') +
     injectionWholesaleCta +
     (searchCopy || isSuture ? '' : '<section class="buyer-checklist"><h3>' + (isSpanish ? 'Lista de verificación para compradores' : 'Buyer Checklist') + '</h3><p>' + checklist + '</p></section>') +
     faqMarkup(faqs, 'buyer-faq', isSpanish) + links + tenRLinks +
@@ -1124,7 +1168,7 @@ async function productPage(env, source, catalog, isSpanish = false) {
           inLanguage: isSpanish ? 'es' : 'en',
           primaryImageOfPage: image ? { '@type': 'ImageObject', contentUrl: image, caption: name } : undefined,
           publisher: {'@id':siteOrigin + '/#organization'},
-          dateModified: (isBlade || is10R) ? '2026-12-29' : priority ? sutureCompareDate : (isMiniButton || isTwoWayStopcock) ? '2026-12-23' : (Date.parse(source.updated_at) > Date.parse(catalogRevision) ? source.updated_at : catalogRevision),
+          dateModified: (isBlade || is10R || id==='injection-pen-di-disposable-01') ? '2026-12-29' : priority ? sutureCompareDate : (isMiniButton || isTwoWayStopcock) ? '2026-12-23' : (Date.parse(source.updated_at) > Date.parse(catalogRevision) ? source.updated_at : catalogRevision),
           isPartOf: {'@id':siteOrigin + categoryPath(product.category_id)},
           ...(buyingNote ? {hasPart:{'@type':'Question','@id':canonical+'#buying-question',name:buyingNote,
             acceptedAnswer:{'@type':'Answer','@id':canonical+'#buying-answer',text:product.description}}} : {}),
@@ -1883,7 +1927,7 @@ async function handleRequest(req, env) {
     '/blog': 'Compare surgical blade sizes, surgical suture materials, empty injection pens and other medical supplies. Read product guides for distributors.',
     '/surgical-sutures-guide': suturePost().description,
     '/surgical-blades-guide': 'Compare common scalpel blade profiles, check blade numbers and handle references, then request a quote for carbon steel or stainless steel surgical blades.',
-    '/injection-pen-guide': 'Sourcing empty injection pens? Compare device formats, cartridge requirements, dose settings and documentation for DI and D2 model enquiries.',
+    '/injection-pen-guide': 'Sourcing empty injection pens? Compare device formats, cartridge requirements, dose settings and documentation for D1 and D2 model enquiries.',
     '/plastibell-circumcision-guide': 'Read a professional overview of the Plastibell circumcision device and follow the link to ring sizes, packaging enquiries and distributor quotations.'
   };
   const page = pathname === supplyPath ? penSupplyPage(catalog, isSpanish) : focusedPenPaths.includes(pathname) ? wholesalePage(pathname,isSpanish,siteOrigin) : categoryId ? categoryPage(categoryId, activeCategories, catalog, isSpanish) :
