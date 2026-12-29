@@ -809,7 +809,17 @@ function initRingGallery(){
   });
   dialog.addEventListener('click',()=>dialog.close());
 }
-function productLinks(ids, catalog, es, heading, guidePath = '') {
+function d2Sourcing(es) {
+  const rows = [
+    ['/empty-injection-pen-supplier', 'Empty Injection Pen', 'Compare D1 and D2 models', 'Plumas inyectoras vacías', 'Compare los modelos D1 y D2'],
+    ['/empty-injection-pen-wholesale', 'Empty Injection Pen Wholesale', 'Request bulk pricing and samples', 'Plumas vacías al por mayor', 'Solicite precios y muestras'],
+    ['/empty-peptide-pen', 'Empty Peptide Pen', 'Review cartridge and device requirements', 'Plumas vacías para péptidos', 'Revise los requisitos del cartucho y del dispositivo']
+  ];
+  return '<section class="catalog-links"><h2>' + (es ? 'Recursos de compra para la D2' : 'D2 purchasing resources') + '</h2><ul>' +
+    rows.map(([path,en,note,sp,nota]) => '<li><a href="' + localizedPath(path,es) + '">' + (es ? sp : en) + '</a> — ' + (es ? nota : note) + '</li>').join('') + '</ul></section>';
+}
+
+function productLinks(ids, catalog, es, heading, guidePath = '', includePenLinks = true) {
   const lang = es ? 'es' : 'en';
   const links = [];
   for (const id of ids) {
@@ -821,7 +831,7 @@ function productLinks(ids, catalog, es, heading, guidePath = '') {
     links.push('<li><a href="' + escapeHtml(href) + '">' + escapeHtml(label) + '</a></li>');
   }
   if (guidePath === '/plastibell-circumcision-guide') links.push('<li>' + chartLink(es) + '</li>');
-  if (guidePath === '/injection-pen-guide') links.push('<li>' + penClusterLinks(es) + '</li><li>' + sourceLink(es) + '</li><li>' + penLink(es) + '</li>');
+  if (guidePath === '/injection-pen-guide') links.push((includePenLinks ? '<li>' + penClusterLinks(es) + '</li>' : '') + '<li>' + sourceLink(es) + '</li><li>' + penLink(es) + '</li>');
   if (guidePath) {
     links.push('<li><a href="' + localizedPath(guidePath, es) + '">' + escapeHtml(guideLinks[guidePath][lang]) + '</a></li>');
   }
@@ -836,8 +846,9 @@ async function productPage(env, source, catalog, isSpanish = false) {
   const priority = copy ? priorityCopy(id, isSpanish) : undefined;
   const searchCopy = priority ? {...copy[isSpanish ? 'es' : 'en'], ...priority} : copy?.[isSpanish ? 'es' : 'en'];
   const guide = Object.keys(guideLinks).find(path => guideLinks[path].ids.includes(id));
+  const isD2 = id === 'bf07a8c6-0ce7-426b-8e43-e9590a96079d';
   const links = copy ? productLinks(copy.related, catalog, isSpanish,
-    isSpanish ? 'Referencias relacionadas' : 'Related resources', guide) : '';
+    isSpanish ? 'Referencias relacionadas' : 'Related resources', guide, !isD2) : '';
   const productUrlPath = productPath(product);
 
   if (searchCopy) {
@@ -1129,6 +1140,7 @@ async function productPage(env, source, catalog, isSpanish = false) {
     (isBlade || is10R ? bladeOrder(is10R,isSpanish) : '') +
     (searchCopy && id==='injection-pen-di-disposable-01' ? d1Details(isSpanish) : '') +
     injectionWholesaleCta +
+    (isD2 ? d2Sourcing(isSpanish) : '') +
     (searchCopy || isSuture ? '' : '<section class="buyer-checklist"><h3>' + (isSpanish ? 'Lista de verificación para compradores' : 'Buyer Checklist') + '</h3><p>' + checklist + '</p></section>') +
     faqMarkup(faqs, 'buyer-faq', isSpanish) + links + tenRLinks +
     (['suture-pb-medico','suture-pds-pdo-medico','suture-cc-medico','suture-pga-medico','suture-pgla-medico'].includes(id) ? '<section class="catalog-links"><h2>' + (isSpanish ? 'Comparación de suturas' : 'Related Suture Comparison') + '</h2><p>' + sutureCompareLink(isSpanish) + '</p></section>' : '') +
@@ -1654,11 +1666,8 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
       'cat-circumcision': '/plastibell-circumcision-guide' };
     const currentCategory = new URL(page.canonical).searchParams.get('category');
     const path = paths[currentCategory];
-    if (currentCategory === injectionCategory) writer.on('#catalogue', { element(grid) {
-      grid.before('<p style="margin:0 0 22px;font-weight:700;color:#00687a;text-decoration:underline">' + penClusterLinks(isSpanish) + '</p>', {html:true});
-    }});
     if (path && guideLinks[path]) writer.on('#catalogue', { element(grid) {
-      grid.after(productLinks([], catalog, isSpanish, isSpanish ? 'Guía de producto' : 'Product guide', path), {html:true});
+      grid.after(productLinks([], catalog, isSpanish, isSpanish ? 'Guía de producto' : 'Product guide', path, false), {html:true});
     }});
   }
   if (page.isSurgicalCategory) {
