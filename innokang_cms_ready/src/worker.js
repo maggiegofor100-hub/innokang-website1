@@ -1,3 +1,4 @@
+import {comparePensPath,comparePensPost,comparePensArticle,comparePensCard,comparePensDate} from './compare-pens.js';
 import { priorityIds, priorityCopy } from './priority-buyers.js';
 import { sutureComparePath, sutureCompareDate, sutureComparePost, sutureCompareCard, sutureCompareArticle, sutureCompareLink } from './suture-compare.js';
 import { glassGuidePath, glassGuideDate, glassGuidePost, glassGuideCard, glassGuideArticle, glassGuideLink } from './glass-guide.js';
@@ -214,7 +215,7 @@ async function api(req,env,url){
 }
 
 const siteOrigin = 'https://www.innokang.com';
-const articlePaths = [sutureComparePath, glassGuidePath, stopComparePath, gastroComparePath, wholesale10rPath, dermaPath, sourcePath, chartPath, penPath, ...guidePaths];
+const articlePaths = [comparePensPath, sutureComparePath, glassGuidePath, stopComparePath, gastroComparePath, wholesale10rPath, dermaPath, sourcePath, chartPath, penPath, ...guidePaths];
 const supplyPath = '/empty-injection-pen-supplier';
 const supplyLink = es => '<a href="' + localizedPath(supplyPath, es) + '">' +
   (es ? 'Comparar D1 y D2 y solicitar una cotización' : 'Compare D1 and D2 empty pens and request a quote') + '</a>';
@@ -512,6 +513,7 @@ async function sitemap(env) {
   const catalog = allProducts.filter(product => isPublished(product) && categoryIds.has(product.category_id));
   const paths = [...staticPages];
   const images = new Map([
+    [comparePensPath, comparePensPost(siteOrigin,false).image],
     [sutureComparePath, sutureComparePost(siteOrigin, false).image],
     [glassGuidePath, glassGuidePost(siteOrigin, false).image],
     [stopComparePath, stopComparePost(siteOrigin, false).image],
@@ -528,8 +530,8 @@ async function sitemap(env) {
     ['/surgical-blades-guide', siteOrigin + '/assets/scalpel-blade-profiles.webp'],
     ['/silicone-enema-bag-guide', siteOrigin + '/assets/silicone-enema-bag-kit.webp']]);
   const lastModified = new Map([
-    ['/', sutureCompareDate],
-    ['/blog', sutureCompareDate],
+    ['/', comparePensDate],
+    ['/blog', comparePensDate], [comparePensPath, comparePensDate],
     [sutureComparePath, sutureCompareDate],
     [glassGuidePath, glassGuideDate],
     [stopComparePath, stopCompareDate],
@@ -1306,7 +1308,7 @@ function staticPageSchema(pathname) {
       publisher,
       inLanguage: 'en',
       blogPost: [
-        sutureComparePost(siteOrigin, false),
+        comparePensPost(siteOrigin,false), sutureComparePost(siteOrigin, false),
         glassGuidePost(siteOrigin, false),
         stopComparePost(siteOrigin, false),
         gastroComparePost(siteOrigin, false),
@@ -1343,6 +1345,7 @@ function staticPageSchema(pathname) {
     };
   }
   const articles = {
+    [comparePensPath]: comparePensPost(siteOrigin,false),
     [sutureComparePath]: sutureComparePost(siteOrigin, false),
     [glassGuidePath]: glassGuidePost(siteOrigin, false),
     [stopComparePath]: stopComparePost(siteOrigin, false),
@@ -1426,10 +1429,11 @@ function spanishStaticPageSchema(pathname) {
       description: spanishStaticSeo['/blog'].description,
       publisher,
       inLanguage: 'es',
-      blogPost: [sutureComparePost(siteOrigin, true), glassGuidePost(siteOrigin, true), stopComparePost(siteOrigin, true), gastroComparePost(siteOrigin, true), wholesale10rPost(siteOrigin, true), dermaPost(siteOrigin, true), sourcePost(siteOrigin, true), chartPost(siteOrigin, true), penPost(siteOrigin, true), ...bladePosts(siteOrigin, true), suturePost(true), enemaPost(true), ...posts]
+      blogPost: [comparePensPost(siteOrigin,true),sutureComparePost(siteOrigin, true), glassGuidePost(siteOrigin, true), stopComparePost(siteOrigin, true), gastroComparePost(siteOrigin, true), wholesale10rPost(siteOrigin, true), dermaPost(siteOrigin, true), sourcePost(siteOrigin, true), chartPost(siteOrigin, true), penPost(siteOrigin, true), ...bladePosts(siteOrigin, true), suturePost(true), enemaPost(true), ...posts]
     };
   }
   const articles = {
+    [comparePensPath]: comparePensPost(siteOrigin,true),
     [sutureComparePath]: sutureComparePost(siteOrigin, true),
     [glassGuidePath]: glassGuidePost(siteOrigin, true),
     [stopComparePath]: stopComparePost(siteOrigin, true),
@@ -1707,10 +1711,10 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
     });
   }
   if (pathname === '/blog') {
-    writer.on('main .grid', { element(grid) { grid.prepend(sutureCompareCard(isSpanish) + glassGuideCard(isSpanish) + stopCompareCard(isSpanish) + gastroCompareCard(isSpanish) + wholesale10rCard(isSpanish) + dermaCard(isSpanish) + sourceCard(isSpanish) + chartCard(isSpanish) + penCard(isSpanish) + bladeCards(isSpanish), {html:true}); } });
+    writer.on('main .grid', { element(grid) { grid.prepend(comparePensCard(isSpanish) + sutureCompareCard(isSpanish) + glassGuideCard(isSpanish) + stopCompareCard(isSpanish) + gastroCompareCard(isSpanish) + wholesale10rCard(isSpanish) + dermaCard(isSpanish) + sourceCard(isSpanish) + chartCard(isSpanish) + penCard(isSpanish) + bladeCards(isSpanish), {html:true}); } });
   }
   if (pathname === '/') {
-    writer.on('#home-latest-blogs', { element(grid) { grid.prepend(sutureCompareCard(isSpanish, true) + glassGuideCard(isSpanish, true) + stopCompareCard(isSpanish, true) + gastroCompareCard(isSpanish, true) + wholesale10rCard(isSpanish, true) + dermaCard(isSpanish, true) + sourceCard(isSpanish, true) + chartCard(isSpanish, true) + penCard(isSpanish, true), {html:true}); } })
+    writer.on('#home-latest-blogs', { element(grid) { grid.prepend(comparePensCard(isSpanish,true) + sutureCompareCard(isSpanish, true) + glassGuideCard(isSpanish, true) + stopCompareCard(isSpanish, true) + gastroCompareCard(isSpanish, true) + wholesale10rCard(isSpanish, true) + dermaCard(isSpanish, true) + sourceCard(isSpanish, true) + chartCard(isSpanish, true) + penCard(isSpanish, true), {html:true}); } })
       .on('#home-latest-blogs .home-blog-card', { element(card) { card.remove(); } });
   }
   if (pathname === '/injection-pen-guide') {
@@ -1729,11 +1733,11 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
       }});
   }
   if (articlePaths.includes(pathname)) {
-    if (pathname === sutureComparePath || pathname === glassGuidePath || pathname === stopComparePath || pathname === gastroComparePath || pathname === wholesale10rPath || pathname === dermaPath || pathname === sourcePath || pathname === chartPath) writer.on("head", {element(head) { head.append("<style>@media(max-width:600px){.innokang-whatsapp-float span{display:none}.innokang-whatsapp-float{padding:10px;right:6px;bottom:8px}.page-hero h1{font-size:28px;text-wrap:balance}}</style>", {html:true}); }}); 
+    if (pathname === comparePensPath || pathname === sutureComparePath || pathname === glassGuidePath || pathname === stopComparePath || pathname === gastroComparePath || pathname === wholesale10rPath || pathname === dermaPath || pathname === sourcePath || pathname === chartPath) writer.on("head", {element(head) { head.append("<style>@media(max-width:600px){.innokang-whatsapp-float span{display:none}.innokang-whatsapp-float{padding:10px;right:6px;bottom:8px}.page-hero h1{font-size:28px;text-wrap:balance}}</style>", {html:true}); }}); 
     // Reuse the bilingual chart shell. Only one localized article reaches the reader.
     writer.on('main[lang="' + (isSpanish ? 'en' : 'es') + '"]', { element(main) { main.remove(); } })
       .on('main[lang="' + (isSpanish ? 'es' : 'en') + '"]', { element(main) {
-        const markup = pathname === sutureComparePath ? sutureCompareArticle(isSpanish) : pathname === glassGuidePath ? glassGuideArticle(isSpanish) : pathname === stopComparePath ? stopCompareArticle(isSpanish) : pathname === gastroComparePath ? gastroCompareArticle(isSpanish) : pathname === wholesale10rPath ? wholesale10rArticle(isSpanish) : pathname === dermaPath ? dermaArticle(isSpanish) + '<section class="wrap" style="padding-bottom:28px"><p>' + wholesale10rLink(isSpanish) + '</p></section>' : pathname === sourcePath ? sourceArticle(isSpanish) : pathname === chartPath ? chartArticle(isSpanish) : pathname === penPath ? penArticle(isSpanish) : bladeArticle(pathname, isSpanish);
+        const markup = pathname === comparePensPath ? comparePensArticle(isSpanish) : pathname === sutureComparePath ? sutureCompareArticle(isSpanish) : pathname === glassGuidePath ? glassGuideArticle(isSpanish) : pathname === stopComparePath ? stopCompareArticle(isSpanish) : pathname === gastroComparePath ? gastroCompareArticle(isSpanish) : pathname === wholesale10rPath ? wholesale10rArticle(isSpanish) : pathname === dermaPath ? dermaArticle(isSpanish) + '<section class="wrap" style="padding-bottom:28px"><p>' + wholesale10rLink(isSpanish) + '</p></section>' : pathname === sourcePath ? sourceArticle(isSpanish) : pathname === chartPath ? chartArticle(isSpanish) : pathname === penPath ? penArticle(isSpanish) : bladeArticle(pathname, isSpanish);
          main.setInnerContent(markup + guideOffer(pathname,isSpanish) + ([sourcePath, penPath].includes(pathname) ? '<section class="wrap" style="padding-bottom:32px"><h2>' + (isSpanish ? 'Recursos de compra' : 'Related sourcing pages') + '</h2><p>' + penClusterLinks(isSpanish) + '</p></section>' : ''), {html:true});
       }});
   }
