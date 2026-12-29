@@ -252,6 +252,47 @@ const supplyCss = `
 #pen-request small{display:block;margin-top:15px;overflow-wrap:anywhere}
 @media(max-width:760px){.pen-page .pair{grid-template-columns:minmax(0,1fr)}.pen-top img{max-height:230px}.pen-page article img{height:178px}.innokang-whatsapp-float span{display:none}.innokang-whatsapp-float{padding:10px}}
 `;
+function wholesalePage(path, es, origin) {
+  const page = focusedPenPage(path,es,origin);
+  if (path !== '/empty-injection-pen-wholesale') return page;
+  const t = (en,sp) => es ? sp : en;
+  const specs = [
+    [t('Cartridge drawing and volume','Plano y capacidad del cartucho'), t('Send the drawing revision, nominal volume and dimensions. Two cartridges with the same volume can have different dimensions.','Indique la versión del plano, el volumen nominal y las dimensiones. Dos cartuchos del mismo volumen pueden tener dimensiones distintas.')],
+    [t('Dose selector and scale','Selector y escala'), t('Specify fixed or variable settings. For a variable selector, list the required range, smallest increment and display markings separately.','Indique si necesita ajustes fijos o variables. Para un selector variable, detalle el intervalo, el incremento mínimo y las marcas de la escala.')],
+    [t('Parts and assembly','Componentes y montaje'), t('Ask for an itemized parts list. Confirm whether the quote covers the pen body, cap, cartridge holder and assembly. Check cartridge and needle supply separately.','Solicite el desglose de cuerpo, tapa, portacartucho y montaje. Confirme por separado el suministro de cartuchos y agujas.')]
+  ];
+  const intro = `<section id="pen-specifications" style="margin-bottom:32px"><h2>${t('How to compare DI and D2 empty injection pens','Cómo comparar las plumas vacías DI y D2')}</h2>
+  <p>${t('Start with the','Consulte la ficha de la')} <a href="${localizedPath('/product/di-disposable-injection-pen-osable01',es)}">${t('DI disposable pen','pluma desechable DI')}</a> ${t('or the','o la')} <a href="${localizedPath('/product/d2-disposable-injection-pen-0a96079d',es)}">${t('D2 disposable pen','pluma desechable D2')}</a>. ${t('For a side-by-side quote, send the same requirements for both models. Confirm compatibility against the current drawing and a sample before ordering.','Para comparar precios, envíe los mismos requisitos para ambos modelos. Verifique la compatibilidad con el plano vigente y una muestra antes de hacer el pedido.')}</p>
+  ${specs.map(([h,b])=>`<h3>${h}</h3><p>${b}</p>`).join('')}
+  <p><strong>${t('Example bulk enquiry','Ejemplo de solicitud')}</strong> &mdash; ${t('Please quote DI and D2 separately for 5,000 empty pens each as alternative orders. Include sample cost, minimum quantity per color, units per carton and lead time after sample approval.','Solicito dos ofertas alternativas para 5.000 plumas vacías, una para DI y otra para D2. Incluyan coste de muestra, mínimo por color, unidades por caja de transporte y plazo tras aprobar la muestra.')}</p></section>`;
+  const fields=specs.slice(0,2).map(([h])=>`<label>${h}<input maxlength="120" data-label="${h}"></label>`).join('');
+  page.body=page.body.replace('<div style="max-width:860px">',m=>m+intro)
+    .replace('<div><label>',m=>'<div>'+fields+'<label>');
+  return page;
+}
+
+function bladeOrder(ten,es) {
+  const t=(en,sp)=>es?sp:en;
+  const title=ten?t('10R wholesale orders by box','Pedidos de hojas 10R por caja'):t('How to quote a mixed surgical blade order','Cómo cotizar un pedido de varias referencias');
+  const body=ten?t('The 10R has a rounded tip. Specify 10R on the order so it can be distinguished from a standard No. 10 scalpel blade. For a repeat order, include the handle reference and a photo of the approved pouch label.','La hoja 10R tiene la punta redondeada. Indique 10R para distinguirla de la hoja de bisturí n.º 10. Para repetir un pedido, incluya la referencia del mango y una foto de la etiqueta del sobre aprobado.'):
+    t('List each blade number and steel type separately. If you are combining sizes to reach 100 boxes, ask whether the minimum applies to the full order or each reference.','Indique por separado cada número de hoja y tipo de acero. Si combina tamaños para alcanzar 100 cajas, confirme si el mínimo se aplica al pedido completo o a cada referencia.');
+  const rows=ten?[['10R',100,10000],['10R',100,10000]]:[['11',60],['15',40]];
+  return `<section class="product-overview" data-order-example><h3>${title}</h3><p>${body}</p>
+    <table><caption>${t('Example enquiry, subject to confirmation','Ejemplo de consulta sujeto a confirmación')}</caption><thead><tr><th>${t('Blade','Hoja')}</th><th>${t('Steel','Acero')}</th><th>${t('Boxes','Cajas')}</th>${ten?'<th>'+t('Blades','Hojas')+'</th>':''}</tr></thead><tbody>${rows.map(([ref,n,count],i)=>`<tr><th scope="row">${ref}</th><td>${i?t('Stainless','Inoxidable'):t('Carbon','Al carbono')}</td><td>${n}</td>${ten?`<td>${count.toLocaleString(es?'es-ES':'en-US')}</td>`:''}</tr>`).join('')}</tbody></table>
+    <p>${ten?t('Compare both steel options at the same volume. Divide each box price by 100 for the price per blade before freight. Ask for shipping to your postcode separately.','Compare ambos aceros con el mismo volumen. Divida el precio por caja entre 100 para calcular el precio por hoja sin transporte. Solicite el flete a su código postal por separado.'):t('Ask for the price and blade count per box for each line. Include the destination, required label language and minimum remaining shelf life on arrival.','Pida el precio y las unidades por caja de cada referencia. Indique destino, idioma del etiquetado y vida útil mínima restante a la llegada.')}</p></section>`;
+}
+
+function guideOffer(path,es) {
+  const pen=[sourcePath,penPath,'/injection-pen-guide'].includes(path);
+  const ten=[dermaPath,wholesale10rPath].includes(path);
+  if(!pen&&!ten&&!guidePaths.includes(path)&&path!=='/surgical-blades-guide') return '';
+  const t=(en,sp)=>es?sp:en;
+  const target=pen?'/empty-injection-pen-wholesale':ten?'/product/10r-dermaplaning-blades':'/product/surgical-blades-esmedico';
+  const label=pen?t('Compare DI and D2 empty injection pens','Comparar plumas vacías DI y D2'):ten?t('View wholesale 10R dermaplaning blades','Ver hojas 10R al por mayor'):t('View surgical blade sizes and wholesale terms','Ver tamaños y condiciones de venta al por mayor');
+  const note=pen?t('Check cartridge requirements, packaging and sample costs for your order.','Revise los requisitos del cartucho, el embalaje y el coste de las muestras.'):ten?t('100 individually packed blades per box. Compare carbon and stainless steel at the same volume.','100 hojas en envases individuales por caja. Compare ambos aceros al mismo volumen.'):t('Ordering several blade numbers? See a sample order by size, steel type and box count.','¿Necesita varios números de hoja? Consulte un ejemplo por tamaño, acero y número de cajas.');
+  return `<aside data-buying-link style="max-width:850px;margin:24px auto;padding:18px 22px;background:#edf6fc;border-left:4px solid #126599;color:#163651;line-height:1.6"><a style="font-weight:700;color:#064e86;text-decoration:underline" href="${localizedPath(target,es)}">${label} →</a><div>${note}</div></aside>`;
+}
+
 function penSupplyPage(catalog, es) {
   const t = (en, spanish) => es ? spanish : en;
   const path = p => localizedPath(p, es);
@@ -505,6 +546,7 @@ async function sitemap(env) {
     ['/surgical-sutures-guide', sutureCompareDate],
     ['/plastibell-circumcision-guide', chartDate]
   ]);
+  for (const path of ['/empty-injection-pen-wholesale','/injection-pen-guide','/surgical-blades-guide',sourcePath,penPath,dermaPath,wholesale10rPath,...guidePaths]) lastModified.set(path,'2026-12-29');
   const newestDate = (items) => items.map(item => item.updated_at).filter(value =>
     value && Number.isFinite(Date.parse(value))
   ).sort((a, b) => Date.parse(b) - Date.parse(a))[0] || '';
@@ -523,7 +565,7 @@ async function sitemap(env) {
     const photo = imageUrl(product);
     if (photo) images.set(path, siteOrigin + photo);
     // The catalogue navigation and product template were revised on this date.
-    const revised = ['surgical-blades-medico','dermaplaning-10r'].includes(product.id) ? longTailRevision : priorityIds.includes(product.id) ? sutureCompareDate : product.id === '0ebf00e8-c6f9-4189-a2dd-0a4c4e31e339' ? '2026-12-24' : ['surgical-blades-medico','3a23fccc-1921-421a-be6b-942627eb837a','045ce01e-18d6-4ee5-a26b-6547b7fd6272'].includes(product.id) ? '2026-12-23' : catalogRevision;
+    const revised = ['surgical-blades-medico','dermaplaning-10r'].includes(product.id) ? '2026-12-29' : priorityIds.includes(product.id) ? sutureCompareDate : product.id === '0ebf00e8-c6f9-4189-a2dd-0a4c4e31e339' ? '2026-12-24' : ['surgical-blades-medico','3a23fccc-1921-421a-be6b-942627eb837a','045ce01e-18d6-4ee5-a26b-6547b7fd6272'].includes(product.id) ? '2026-12-23' : catalogRevision;
     lastModified.set(path, Date.parse(product.updated_at) > Date.parse(revised) ? product.updated_at : revised);
   }
   const uniquePaths = [...new Set(paths)];
@@ -1039,6 +1081,7 @@ async function productPage(env, source, catalog, isSpanish = false) {
     (isSuture || buyingNote ? '<a class="btn quote-link" href="#request-now">' +
       (isSuture ? (isSpanish ? 'Cotizar esta sutura' : 'Request a Suture Quote') :
         (isSpanish ? 'Solicitar ficha técnica y cotización' : 'Request Specifications and a Quote')) + '</a>' : '') +
+    (isBlade || is10R ? bladeOrder(is10R,isSpanish) : '') +
     injectionWholesaleCta +
     (searchCopy || isSuture ? '' : '<section class="buyer-checklist"><h3>' + (isSpanish ? 'Lista de verificación para compradores' : 'Buyer Checklist') + '</h3><p>' + checklist + '</p></section>') +
     faqMarkup(faqs, 'buyer-faq', isSpanish) + links + tenRLinks +
@@ -1081,7 +1124,7 @@ async function productPage(env, source, catalog, isSpanish = false) {
           inLanguage: isSpanish ? 'es' : 'en',
           primaryImageOfPage: image ? { '@type': 'ImageObject', contentUrl: image, caption: name } : undefined,
           publisher: {'@id':siteOrigin + '/#organization'},
-          dateModified: (isBlade || is10R) ? longTailRevision : priority ? sutureCompareDate : (isMiniButton || isTwoWayStopcock) ? '2026-12-23' : (Date.parse(source.updated_at) > Date.parse(catalogRevision) ? source.updated_at : catalogRevision),
+          dateModified: (isBlade || is10R) ? '2026-12-29' : priority ? sutureCompareDate : (isMiniButton || isTwoWayStopcock) ? '2026-12-23' : (Date.parse(source.updated_at) > Date.parse(catalogRevision) ? source.updated_at : catalogRevision),
           isPartOf: {'@id':siteOrigin + categoryPath(product.category_id)},
           ...(buyingNote ? {hasPart:{'@type':'Question','@id':canonical+'#buying-question',name:buyingNote,
             acceptedAnswer:{'@type':'Answer','@id':canonical+'#buying-answer',text:product.description}}} : {}),
@@ -1628,11 +1671,11 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
   }
   if (pathname === '/injection-pen-guide') {
     writer.on('main .article-cta', { element(cta) {
-      cta.before('<p><strong>' + penClusterLinks(isSpanish) + '</strong></p><p>' + (isSpanish ? 'Lectura relacionada · ' : 'Related reading · ') + penLink(isSpanish) + '</p>', {html:true});
+      cta.before(guideOffer(pathname,isSpanish) + '<p><strong>' + penClusterLinks(isSpanish) + '</strong></p><p>' + (isSpanish ? 'Lectura relacionada · ' : 'Related reading · ') + penLink(isSpanish) + '</p>', {html:true});
     } });
   }
   if (pathname === '/surgical-blades-guide') {
-    writer.on('main .article-cta', { element(cta) { cta.before(bladeReading(isSpanish) + '<p>' + dermaLink(isSpanish) + '</p><p>' + wholesale10rLink(isSpanish) + '</p>', {html:true}); } });
+    writer.on('main .article-cta', { element(cta) { cta.before(guideOffer(pathname,isSpanish) + bladeReading(isSpanish) + '<p>' + dermaLink(isSpanish) + '</p><p>' + wholesale10rLink(isSpanish) + '</p>', {html:true}); } });
   }
   if (pathname === supplyPath || focusedPenPaths.includes(pathname)) {
     writer.on('head', { element(el) { el.append('<style>' + supplyCss + '</style>', {html:true}); } })
@@ -1647,7 +1690,7 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
     writer.on('main[lang="' + (isSpanish ? 'en' : 'es') + '"]', { element(main) { main.remove(); } })
       .on('main[lang="' + (isSpanish ? 'es' : 'en') + '"]', { element(main) {
         const markup = pathname === sutureComparePath ? sutureCompareArticle(isSpanish) : pathname === glassGuidePath ? glassGuideArticle(isSpanish) : pathname === stopComparePath ? stopCompareArticle(isSpanish) : pathname === gastroComparePath ? gastroCompareArticle(isSpanish) : pathname === wholesale10rPath ? wholesale10rArticle(isSpanish) : pathname === dermaPath ? dermaArticle(isSpanish) + '<section class="wrap" style="padding-bottom:28px"><p>' + wholesale10rLink(isSpanish) + '</p></section>' : pathname === sourcePath ? sourceArticle(isSpanish) : pathname === chartPath ? chartArticle(isSpanish) : pathname === penPath ? penArticle(isSpanish) : bladeArticle(pathname, isSpanish);
-         main.setInnerContent(markup + ([sourcePath, penPath].includes(pathname) ? '<section class="wrap" style="padding-bottom:32px"><h2>' + (isSpanish ? 'Recursos de compra' : 'Related sourcing pages') + '</h2><p>' + penClusterLinks(isSpanish) + '</p></section>' : ''), {html:true});
+         main.setInnerContent(markup + guideOffer(pathname,isSpanish) + ([sourcePath, penPath].includes(pathname) ? '<section class="wrap" style="padding-bottom:32px"><h2>' + (isSpanish ? 'Recursos de compra' : 'Related sourcing pages') + '</h2><p>' + penClusterLinks(isSpanish) + '</p></section>' : ''), {html:true});
       }});
   }
   if (isSpanish && (pathname === '/' || pathname === '/blog')) {
@@ -1843,7 +1886,7 @@ async function handleRequest(req, env) {
     '/injection-pen-guide': 'Sourcing empty injection pens? Compare device formats, cartridge requirements, dose settings and documentation for DI and D2 model enquiries.',
     '/plastibell-circumcision-guide': 'Read a professional overview of the Plastibell circumcision device and follow the link to ring sizes, packaging enquiries and distributor quotations.'
   };
-  const page = pathname === supplyPath ? penSupplyPage(catalog, isSpanish) : focusedPenPaths.includes(pathname) ? focusedPenPage(pathname,isSpanish,siteOrigin) : categoryId ? categoryPage(categoryId, activeCategories, catalog, isSpanish) :
+  const page = pathname === supplyPath ? penSupplyPage(catalog, isSpanish) : focusedPenPaths.includes(pathname) ? wholesalePage(pathname,isSpanish,siteOrigin) : categoryId ? categoryPage(categoryId, activeCategories, catalog, isSpanish) :
     isProductRoute ? (requestedProduct && await productPage(env, requestedProduct, catalog, isSpanish)) :
       {
         canonical: siteOrigin + pathname,
