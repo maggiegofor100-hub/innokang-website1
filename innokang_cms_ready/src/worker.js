@@ -1775,25 +1775,18 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
   }
   if (page.productId) {
     writer.on('head',{element(el){el.append('<style>'+detailLayoutCss+'</style>',{html:true});}});
-    writer.on('.page-hero h1',{element(el){el.remove();}}).on('.page-hero .eyebrow',{element(el){el.remove();}}).on('.page-hero p',{element(el){el.remove();}});
-    writer.on('.page-hero .wrap', { element(el) {
-      el.append('<a class="btn quick-quote" href="#request-now">' +
-        (isSpanish ? 'Solicitar cotización' : 'Get a Quote') + '</a>', {html:true});
+    writer.on('.page-hero .wrap',{element(el){
+      const home=isSpanish?'/es/':'/';
+      el.setInnerContent('<div class="breadcrumbs"><a href="'+home+'">'+(isSpanish?'Inicio':'Home')+'</a> / <a href="'+escapeHtml(page.categoryHref)+'">'+escapeHtml(page.categoryLabel)+'</a> / '+escapeHtml(page.heading)+'</div>',{html:true});
     }});
     writer.on('head', { element(el) {
       el.append('<style>.detail-box .catalog-spec{background:#f0f8fa;padding:13px 16px;border-left:3px solid #087e9b;margin:14px 0;overflow-wrap:anywhere}.catalog-spec dt{font-size:14px;color:#24526b;font-weight:600}.catalog-spec dd{margin:4px 0 0;color:#102f45;line-height:1.55}.detail-box [id^="buying-"]{scroll-margin-top:100px}.page-hero .quick-quote{display:inline-flex;align-items:center;min-height:44px;margin-top:14px;padding:10px 20px;border-radius:8px;color:white;background:#076782;font-weight:600;text-decoration:none}.page-hero .quick-quote:hover{background:#12304a}#request-now{scroll-margin-top:120px}@media(max-width:600px){.innokang-whatsapp-float span{display:none}.innokang-whatsapp-float{padding:12px}}</style>', {html:true});
     }});
-    writer.on('.page-hero .breadcrumbs', { element(el) {
-      const home = isSpanish ? '/es/' : '/';
-      el.setInnerContent('<a href="' + home + '">' + (isSpanish ? 'Inicio' : 'Home') + '</a> / <a href="' +
-        escapeHtml(page.categoryHref) + '">' + escapeHtml(page.categoryLabel) + '</a> / ' + escapeHtml(page.heading), {html:true});
-    }});
-    if (isSpanish) writer.on('.page-hero .eyebrow', { element(el) { el.setInnerContent('Información de producto INNOKANG'); } });
   }
-  if (page.editorial && !page.isBlade && !page.isRing) {
+  if (!page.productId && page.editorial && !page.isBlade && !page.isRing) {
     writer.on('.page-hero p', { element(p) { p.setInnerContent(page.description); } });
   }
-  if (page.isBlade) {
+  if (!page.productId && page.isBlade) {
     writer.on('.page-hero p', { element(p) {
       p.setInnerContent(isSpanish ? 'Compare números de hoja, tipos de acero y envases para su pedido.' : 'Compare scalpel blade numbers, steel options and packaging for your order.');
     }});
@@ -1803,7 +1796,7 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
     writer.on('head', { element(h) { h.append('<style>'+ringStyles+'</style>', {html:true}); } })
       .on('body', { element(b) { b.append('<script>('+initRingGallery.toString()+')();</script>', {html:true}); } });
   }
-  if (page.isRing) {
+  if (!page.productId && page.isRing) {
     writer.on('.page-hero p', { element(p) {
       p.setInnerContent(isSpanish ? 'Tamaños de 11 a 19 mm para pedidos de distribuidores.' : '11–19 mm catalogue range for distributors and importers.');
     }}).on('.page-hero .eyebrow', { element(label) {
@@ -1864,7 +1857,7 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
       .on(card + ' .pill', { element(el) { el.setInnerContent('Guía de producto'); } })
       .on(card + ' a.btn', { element(el) { el.setInnerContent('Leer la guía'); } });
   }
-  if (page.heading) writer.on('h1', { element(heading) { heading.setInnerContent(page.heading); } });
+  if (!page.productId && page.heading) writer.on('h1', { element(heading) { heading.setInnerContent(page.heading); } });
   if (isProductPage || page.isCategory) {
     writer
       .on(isProductPage ? '#detail' : '#catalogue', {
