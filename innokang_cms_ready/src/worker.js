@@ -850,7 +850,7 @@ function detailKnowledge(source, es) {
   const selectors=row ? row[es?6:5] : t('Product reference, dimensions, materials, compatibility and packaging','Referencia, dimensiones, materiales, compatibilidad y embalaje');
   const questions=[
     {question:t('What should distributors check when comparing '+alias+' options?','¿Qué deben verificar los distribuidores al comparar opciones de '+alias+'?'),answer:t('Compare '+selectors.charAt(0).toLowerCase()+selectors.slice(1)+'. Request the exact reference and supporting technical sheet before ordering.','Compare '+selectors.charAt(0).toLowerCase()+selectors.slice(1)+'. Solicite la ficha de la referencia exacta antes de realizar el pedido.')},
-    {question:t('How do I evaluate a '+alias+' manufacturer or supplier in China?','¿Cómo evalúo a un fabricante o proveedor de '+alias+' en China?'),answer:t('Verify the legal manufacturer, applicable model documentation, labeling, sample quality, confirmed packing and quotation terms. INNOKANG is a medical products export supplier based in Qingdao, China; it coordinates sourcing and quotations rather than claiming to manufacture every listed item.','Verifique el fabricante legal, documentos de la referencia, etiquetado, calidad de muestra, embalaje y condiciones de cotización. INNOKANG es un proveedor exportador de productos médicos en Qingdao, China; coordina el suministro y las cotizaciones sin afirmar que fabrica todos los artículos.')}
+    {question:t('How do I choose a manufacturer or supplier of '+alias+' in China?','¿Cómo evalúo a un fabricante o proveedor de '+alias+' en China?'),answer:t('Verify the legal manufacturer, applicable model documentation, labeling, sample quality, confirmed packing and quotation terms. INNOKANG is a medical products export supplier based in Qingdao, China. Ask for manufacturer-specific documentation for the exact product selected.','Verifique el fabricante legal, documentos de la referencia, etiquetado, calidad de muestra, embalaje y condiciones de cotización. INNOKANG es un proveedor exportador de productos médicos en Qingdao, China. Solicite los documentos del fabricante para la referencia elegida.')}
   ];
   const tableRows=[
     [t('Technical selection criteria','Criterios técnicos'),selectors],
@@ -873,6 +873,7 @@ function detailRelated(source,catalog,es) {
   }).join('')+'</div></section>';
 }
 const detailLayoutCss = `
+.page-hero{background:#f2f7f9!important;color:#375467!important;padding:16px 0!important;border-bottom:1px solid #dce6ea}.page-hero .breadcrumbs{color:#375467!important;margin:0!important;line-height:1.55}.page-hero .breadcrumbs a{color:#15546d!important}.page-hero .quick-quote{display:none!important}
 #detail[data-product-id]{display:block!important;max-width:none;color:#17374b}
 #detail[data-product-id]>.pd-intro{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,54px);align-items:center;min-height:0;margin-bottom:32px}
 #detail .pd-media{border:1px solid #e0e8ec;border-radius:18px;background:#fff;padding:clamp(16px,3vw,32px);min-width:0}
@@ -880,7 +881,7 @@ const detailLayoutCss = `
 #detail .pd-media>a>img{width:100%;height:auto;max-height:460px;aspect-ratio:1;object-fit:contain;display:block}
 #detail .pd-summary{min-width:0;padding:10px 0}
 #detail .pd-summary .pill{display:inline-block;max-width:100%;white-space:normal}
-#detail .pd-summary h2{font-size:clamp(24px,3vw,32px);line-height:1.2;margin:16px 0;color:#12304a}
+#detail .pd-summary h1{font-size:clamp(26px,3.2vw,39px);line-height:1.18;margin:15px 0;color:#12304a;overflow-wrap:anywhere}
 #detail .pd-summary p{line-height:1.7;color:#455f70;margin:12px 0;overflow-wrap:anywhere}
 #detail .pd-short-spec{border-left:3px solid #07819a;background:#f0f7f9;padding:14px 16px;margin:16px 0;color:#244458;line-height:1.6;overflow-wrap:anywhere}
 #detail .pd-short-spec strong{display:block;color:#12304a;font-size:13px;margin-bottom:4px}
@@ -1210,7 +1211,7 @@ async function productPage(env, source, catalog, isSpanish = false) {
       '<section class="buyer-checklist"><h3>' + (isSpanish ? 'Cómo comprar hojas de bisturí desde China' : 'Buying Surgical Blades from China') + '</h3><p>' +
       (isSpanish ? 'Como empresa comercial exportadora, INNOKANG ayuda a los compradores a confirmar la referencia, el acero, el envase, el etiquetado y la documentación aplicable al mercado de destino. Solicite la cantidad mínima por referencia, el plazo de entrega y las condiciones de envío antes de realizar el pedido.' :
         'As a medical products trading company and export supplier, INNOKANG helps buyers confirm blade references, steel options, packaging, labeling and documentation for the destination market. Ask for the MOQ per reference, lead time and shipping terms before placing an order.') +
-      '</p><a class="btn quote-link" href="#request-now">' + (isSpanish ? 'Solicitar cotización de exportación' : 'Request a Wholesale Export Quote') + '</a></section>' : (is10R ? tenRDetails : product.specifications ? '<div class="product-overview pd-catalog-spec"><h3>' + (isSpanish ? 'Especificaciones del modelo' : 'Model specifications') + '</h3><div class="pd-table-scroll"><table><tbody><tr><th scope="row">' + (isSpanish ? 'Referencia del catálogo' : 'Catalogue reference') + '</th><td>' + escapeHtml(source.name || name) + '</td></tr><tr><th scope="row">' + (isSpanish ? 'Especificaciones disponibles' : 'Available specifications') + '</th><td data-product-field="specifications">' + escapeHtml(product.specifications) + '</td></tr></tbody></table></div></div>' : '') +
+      '</p><a class="btn quote-link" href="#request-now">' + (isSpanish ? 'Solicitar cotización de exportación' : 'Request a Wholesale Export Quote') + '</a></section>' : (is10R ? tenRDetails : product.specifications ? '<div class="product-overview pd-catalog-spec"><h3>' + (isSpanish ? 'Especificaciones del modelo' : 'Model specifications') + '</h3><div class="pd-table-scroll"><table><tbody><tr><th scope="row">' + (isSpanish ? 'Referencia del catálogo' : 'Catalogue reference') + '</th><td>' + escapeHtml(id==='injection-pen-di-disposable-01'?'D1':name) + '</td></tr><tr><th scope="row">' + (isSpanish ? 'Especificaciones disponibles' : 'Available specifications') + '</th><td data-product-field="specifications">' + escapeHtml(product.specifications) + '</td></tr></tbody></table></div></div>' : '') +
     '<p data-product-field="description"' + (buyingNote ? ' id="buying-answer"' : '') + '>' + escapeHtml(product.description || (isSpanish ? 'Contáctenos para obtener más información sobre el producto.' : 'Please contact us for more product information.')) + '</p>' + ringOverview + miniButtonDetails + stopcockDetails + glassDetails + priorityDetails) +
     (isSuture || buyingNote ? '<a class="btn quote-link" href="#request-now">' +
       (isSuture ? (isSpanish ? 'Cotizar esta sutura' : 'Request a Suture Quote') :
@@ -1244,7 +1245,7 @@ async function productPage(env, source, catalog, isSpanish = false) {
   const tt=(en,sp)=>isSpanish?sp:en;
   const body='<div class="pd-intro"><div class="pd-media">'+media+'</div><div class="pd-summary">'+
     '<a class="pill" href="'+escapeHtml(localizedPath(categoryPath(product.category_id),isSpanish))+'">'+escapeHtml(product.category||tt('Medical products','Productos médicos'))+'</a>'+
-    '<h2>'+tt('Product overview','Resumen del producto')+'</h2><p>'+escapeHtml(summary)+'</p>'+
+    '<h1 id="title">'+escapeHtml(isBlade?tt('China Surgical Blade Supplier','Proveedor de hojas de bisturí en China'):name)+'</h1><p>'+escapeHtml(summary)+'</p>'+
     (product.specifications?'<div class="pd-short-spec"><strong>'+tt('Catalogue specifications','Especificaciones del catálogo')+'</strong>'+escapeHtml(shortenText(String(product.specifications),220))+'</div>':'')+
     '<div class="pd-actions"><a class="btn" href="#request-now">'+tt('Request wholesale pricing','Solicitar precio mayorista')+'</a><a class="btn pd-outline" href="#model-specifications">'+tt('View specifications','Ver especificaciones')+'</a></div></div></div>'+
     '<nav class="pd-nav" aria-label="'+tt('Product sections','Secciones del producto')+'"><a href="#model-specifications">'+tt('Specifications','Especificaciones')+'</a><a href="#product-knowledge">'+tt('Product knowledge','Información del producto')+'</a><a href="#request-now">'+tt('Get a quote','Solicitar cotización')+'</a>'+(related?'<a href="#related-products">'+tt('Related products','Productos relacionados')+'</a>':'')+'</nav>'+
@@ -1774,6 +1775,7 @@ function rewritePage(response, page, pathname, activeCategories = [], catalog = 
   }
   if (page.productId) {
     writer.on('head',{element(el){el.append('<style>'+detailLayoutCss+'</style>',{html:true});}});
+    writer.on('.page-hero h1',{element(el){el.remove();}}).on('.page-hero .eyebrow',{element(el){el.remove();}}).on('.page-hero p',{element(el){el.remove();}});
     writer.on('.page-hero .wrap', { element(el) {
       el.append('<a class="btn quick-quote" href="#request-now">' +
         (isSpanish ? 'Solicitar cotización' : 'Get a Quote') + '</a>', {html:true});
